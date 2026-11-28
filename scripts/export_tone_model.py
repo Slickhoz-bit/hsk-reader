@@ -54,7 +54,8 @@ if test_wav and os.path.exists(test_wav):
     import soundfile as sf
     a, sr = sf.read(test_wav, dtype="float32")
     if a.ndim > 1: a = a[:, 0]
-    assert sr == 16000, sr
+    if sr != 16000:   # linear resampling is enough for a sanity run
+        n = int(round(len(a) * 16000 / sr)); a = np.interp(np.arange(n) * sr / 16000, np.arange(len(a)), a).astype(np.float32); sr = 16000
 else:
     a = np.random.randn(16000 * 3).astype(np.float32) * 0.01; sr = 16000
 a = (a - a.mean()) / (a.std() + 1e-7)
