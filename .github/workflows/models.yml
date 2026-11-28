@@ -42,7 +42,7 @@ jobs:
         run: |
           set -e
           pip install -q --index-url https://download.pytorch.org/whl/cpu torch
-          pip install -q "transformers<5" onnx onnxruntime soundfile numpy
+          pip install -q "transformers<5" onnx onnxscript onnxruntime soundfile numpy
           mkdir -p work/tone-zh
           python3 scripts/export_tone_model.py work/tone-zh zh-test.wav
           (cd work/tone-zh && zip -q -r ../../out/tone-zh.zip .)

@@ -31,8 +31,9 @@ class Wrap(torch.nn.Module):
 
 x = torch.randn(1, 16000 * 2)
 fp32 = os.path.join(out, "model.fp32.onnx")
-torch.onnx.export(Wrap(model), x, fp32, input_names=["input_values"], output_names=["logits"],
-                  dynamic_axes={"input_values": {1: "samples"}, "logits": {1: "frames"}}, opset_version=14, do_constant_folding=True)
+kw = dict(input_names=["input_values"], output_names=["logits"], dynamic_axes={"input_values": {1: "samples"}, "logits": {1: "frames"}}, opset_version=14, do_constant_folding=True)
+try: torch.onnx.export(Wrap(model), x, fp32, dynamo=False, **kw)      # the TorchScript exporter (torch >= 2.9 defaults to dynamo, which needs onnxscript)
+except TypeError: torch.onnx.export(Wrap(model), x, fp32, **kw)
 print("fp32 onnx: %.1f MB" % (os.path.getsize(fp32) / 1e6))
 from onnxruntime.quantization import quantize_dynamic, QuantType
 q = os.path.join(out, "model.onnx")
