@@ -225,6 +225,15 @@ public class MainActivity extends Activity {
         web.loadUrl("file:///android_asset/index.html");
     }
 
+    private void discardDownloadedPage(String toast) {
+        try { pageFile().delete(); } catch (Exception ignored) { }
+        prefs.edit().putInt("pageVersion", 0).apply();
+        usingDownloaded = false;
+        pageReady = false;
+        try { Toast.makeText(this, toast, Toast.LENGTH_LONG).show(); } catch (Exception ignored) { }
+        web.loadUrl("file:///android_asset/index.html");
+    }
+
     private int effectivePage() { return usingDownloaded ? prefs.getInt("pageVersion", 0) : builtinPage; }
 
     private long myVersionCode() {
@@ -382,8 +391,19 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void startListen() { runOnUiThread(MainActivity.this::beginListening); }
 
         @JavascriptInterface public void stopListen() {
-            runOnUiThread(() -> { if (recognizer != null && listening && !dialogOpen) { try { recognizer.stopListening(); } catch (Exception ignored) { } } });
+            runOnUiThread(() -> {
+                if (recognizer != null && listening && !dialogOpen) { try { recognizer.stopListening(); } catch (Exception ignored) { } }
+                else if (!listening) emit("end", "");   // nothing was running: let the page settle
+            });
         }
+
+        /** The downloaded page failed while starting (reported by its own error handler): fall back to the built-in page. */
+        @JavascriptInterface public void pageFailed(String why) {
+            Log.w("HSK", "downloaded page failed: " + why);
+            runOnUiThread(() -> { if (usingDownloaded) discardDownloadedPage("The downloaded content failed to start; using the built-in content."); });
+        }
+        /** User asked to go back to the built-in content. */
+        @JavascriptInterface public void discardPage() { runOnUiThread(() -> discardDownloadedPage("Using the content built into this version.")); }
 
         @JavascriptInterface public void speechCheck() { runOnUiThread(MainActivity.this::beginDiag); }
 
@@ -501,7 +521,7 @@ public class MainActivity extends Activity {
     }
 
     private void beginListening() {
-        if (listening || diagRunning) return;
+        if (listening || diagRunning) { emit("error", "busy"); emit("end", ""); return; }
         if (!hasAnyRecognizer()) { emit("error", "unavailable"); emit("end", ""); return; }
         if (!ensureMic(false)) return;
         int m = modeAvailable(preferredMode) ? preferredMode : nextMode(-1);
@@ -726,7 +746,7 @@ public class MainActivity extends Activity {
         try {
             JSONObject o = new JSONObject();
             o.put("device", Build.MANUFACTURER + " " + Build.MODEL + ", Android " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")");
-            o.put("app", "2.0");
+            o.put("app", "2.1");
             o.put("services", new JSONArray(serviceNames));
             o.put("google", googleService != null ? googleService.getPackageName() : "none");
             o.put("dialog", dialogAvailable);

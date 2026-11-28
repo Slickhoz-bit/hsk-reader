@@ -1,0 +1,23 @@
+const {JSDOM}=require('jsdom');const fs=require('fs');
+const html=fs.readFileSync(process.env.HSK_PAGE||'/home/claude/hsk-reader.html','utf8');
+const calls=[];
+const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://x.test/',beforeParse(w){w.scrollTo=()=>{};
+  w.Android={hasRecognizer:()=>true,ttsReady:()=>true,startListen(){calls.push('startListen')},stopListen(){calls.push('stopListen')},speak(t,r){calls.push('speak:'+t)},stopSpeak(){},installVoice(){},copy(t){},speechCheck(){}};}});
+const w=dom.window,d=w.document,errs=[];w.addEventListener('error',e=>errs.push(e.message));
+const click=sel=>{const el=d.querySelector(sel);if(!el)throw new Error('missing '+sel);el.dispatchEvent(new w.MouseEvent('click',{bubbles:true}))};
+const ev=(n,v)=>w.__nativeEvent(n,v);
+setTimeout(()=>{
+  click('#mic');
+  console.log('meter present:',!!d.getElementById('lvl'),'| live:',d.getElementById('live').textContent);
+  ev('speech','ready');ev('rms','4.5');console.log('level width:',d.getElementById('lvl').style.width,'| live:',d.getElementById('live').textContent);
+  ev('speech','begin');ev('partial','我是');
+  console.log('live heard:',d.getElementById('live').textContent,'| highlighted words:',[...d.querySelectorAll('#stage .w.heard')].map(b=>b.textContent).join(','));
+  ev('speech','end');ev('final','我四学');ev('end','');
+  console.log('score:',d.querySelector('.score b').textContent,'|',d.querySelector('.sumline').textContent);
+  console.log('classes:',[...d.querySelectorAll('#stage .w')].map(b=>b.textContent+':'+b.className.replace('w ','')).join(' '));
+  click('#stage .w[data-i="1"]');
+  console.log('sheet:',d.getElementById('sH').textContent,'|',d.querySelector('.cmpw')?d.querySelector('.cmpw').textContent.replace(/\s+/g,' ').slice(0,160):'NO CMP','| listen btn hidden:',d.getElementById('sSay').hidden);
+  click('#sSay');console.log('calls:',calls.join(','));
+  click('#stage .w[data-i="2"]');console.log('sheet 2:',d.querySelector('.cmpw').textContent.replace(/\s+/g,' ').slice(0,200));
+  click('[data-g="1"]');console.log('next card ok:',!!d.querySelector('#stage .zh'),'| errors:',errs);
+},100);
