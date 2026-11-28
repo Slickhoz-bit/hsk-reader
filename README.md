@@ -2,10 +2,13 @@
 
 A spaced-repetition Chinese learning app built around the HSK levels. Each word is tracked across four skills, each with its own schedule: **read** (see it and know it), **hear** (hear it and know it), **say** (pronounce it, graded by the phone's speech recognizer) and **write** (type the pinyin with tones).
 
-- **Read:** graded sentences with tap-to-look-up words and read-aloud grading; stories to read or read aloud sentence by sentence.
-- **Listen:** sentences (pick the meaning or type the pinyin) and stories with comprehension questions, then marking the words you didn't catch.
-- **Words:** one deck per skill plus a mastery view of every word you've met.
-- **Progress:** stats, speech check, theme, auto-rating, backup and restore, updates.
+- **Today:** one Start button runs every due deck in order, with a daily goal and streak; target setting (HSK levels, DLPT listening/reading or OPI speaking on the ILR scale); placement test.
+- **Read:** graded sentences with tap-to-look-up words and read-aloud grading; stories to read or read aloud sentence by sentence; a DLPT drill (timed passage, no lookups, questions, readiness per ILR level).
+- **Listen:** sentences (pick the meaning or type the pinyin), stories with comprehension questions and marking the words you didn't catch, and a DLPT drill (one hearing, timed questions).
+- **Words:** one deck per skill plus a mastery view; under Say, pronunciation drills, tone minimal-pair drills and OPI-style speaking prompts with a transcript and band estimate.
+- **Progress:** stats, parked leeches, speech check, voice and speed, theme, auto-rating, backup and restore, updates.
+
+Content: about 650 sentences and 30 stories across HSK 1–6, written for the app and tagged with the matching ILR level; stories are written as ILR-style tasks (notices and schedules at 0+, announcements at 1+, reports at 2, analysis at 2+) with DLPT-style questions.
 
 Everything runs on the phone. Progress stays on the phone (use Back up before switching phones).
 

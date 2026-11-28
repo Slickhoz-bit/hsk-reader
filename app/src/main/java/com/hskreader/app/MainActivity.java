@@ -25,6 +25,7 @@ import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
+import android.speech.tts.Voice;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -129,6 +130,8 @@ public class MainActivity extends Activity {
             if (status == TextToSpeech.SUCCESS) {
                 int r = tts.setLanguage(Locale.SIMPLIFIED_CHINESE);
                 ttsOk = r != TextToSpeech.LANG_MISSING_DATA && r != TextToSpeech.LANG_NOT_SUPPORTED;
+                String want = getSharedPreferences("hsk", MODE_PRIVATE).getString("voice", "");
+                if (ttsOk && !want.isEmpty()) applyVoice(want);
             }
             emit("ttsready", ttsOk ? "yes" : "no");
         });
@@ -459,6 +462,14 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface public void stopSpeak() { if (tts != null) tts.stop(); }
 
+        /** Voice picker: list Chinese voices, choose one (empty = engine default). Remembered across launches. */
+        @JavascriptInterface public String voices() { return voicesJson(); }
+        @JavascriptInterface public boolean setVoice(String name) {
+            boolean ok = applyVoice(name);
+            if (ok) getSharedPreferences("hsk", MODE_PRIVATE).edit().putString("voice", name == null ? "" : name).apply();
+            return ok;
+        }
+
         @JavascriptInterface public void installVoice() {
             runOnUiThread(() -> {
                 try {
@@ -715,7 +726,7 @@ public class MainActivity extends Activity {
         try {
             JSONObject o = new JSONObject();
             o.put("device", Build.MANUFACTURER + " " + Build.MODEL + ", Android " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")");
-            o.put("app", "1.8");
+            o.put("app", "1.9");
             o.put("services", new JSONArray(serviceNames));
             o.put("google", googleService != null ? googleService.getPackageName() : "none");
             o.put("dialog", dialogAvailable);
@@ -750,6 +761,36 @@ public class MainActivity extends Activity {
 
     /* ---------------- theme ---------------- */
 
+    /** Chinese voices the engine offers, as JSON for the page's voice picker. */
+    private String voicesJson() {
+        JSONArray a = new JSONArray();
+        try {
+            if (tts != null && ttsOk) {
+                java.util.Set<Voice> vs = tts.getVoices();
+                Voice cur = tts.getVoice();
+                if (vs != null) for (Voice v : vs) {
+                    Locale l = v.getLocale();
+                    if (l == null || !"zh".equals(l.getLanguage())) continue;
+                    JSONObject o = new JSONObject();
+                    o.put("name", v.getName());
+                    o.put("locale", l.toString());
+                    o.put("quality", v.getQuality());
+                    o.put("network", v.isNetworkConnectionRequired());
+                    o.put("current", cur != null && cur.getName().equals(v.getName()));
+                    a.put(o);
+                }
+            }
+        } catch (Exception e) { Log.w("HSK", "voices " + e); }
+        return a.toString();
+    }
+    private boolean applyVoice(String name) {
+        try {
+            if (tts == null || !ttsOk) return false;
+            if (name == null || name.isEmpty()) { tts.setLanguage(Locale.SIMPLIFIED_CHINESE); return true; }
+            for (Voice v : tts.getVoices()) if (name.equals(v.getName())) { return tts.setVoice(v) == TextToSpeech.SUCCESS; }
+        } catch (Exception e) { Log.w("HSK", "setVoice " + e); }
+        return false;
+    }
     private void applyBars(boolean dark) {
         Window w = getWindow();
         w.setStatusBarColor(dark ? Color.parseColor("#3a1412") : Color.parseColor("#9e1d16"));
