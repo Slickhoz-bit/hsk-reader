@@ -104,6 +104,8 @@ public class MainActivity extends Activity {
     private boolean dialogOpen = false;
     private boolean pendingListen = false;
     private PermissionRequest pendingWebPermission = null;   // the page asked for the microphone (getUserMedia)
+    private SherpaEngine sherpa;                               // on-device recognizer + forced aligner (opt-in models)
+    private boolean sherpaListening = false;
     private boolean pendingDiag = false;
 
     // Speech check
@@ -128,6 +130,8 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "Android");
 
         findRecognizers();
+        sherpa = new SherpaEngine(getFilesDir(), this::emit);
+        if (useSherpaPref() && sherpa.installed(SherpaEngine.ASR_ID)) new Thread(() -> { if (sherpa.load()) emit("asr", "ready"); }, "hsk-asr-load").start();
 
         tts = new TextToSpeech(this, status -> {
             if (status == TextToSpeech.SUCCESS) {
@@ -332,8 +336,10 @@ public class MainActivity extends Activity {
     }
 
     private boolean hasAnyRecognizer() {
-        return SpeechRecognizer.isRecognitionAvailable(this) || googleService != null || dialogAvailable;
+        return (sherpa != null && sherpa.ready()) || SpeechRecognizer.isRecognitionAvailable(this) || googleService != null || dialogAvailable;
     }
+    private boolean useSherpaPref() { return !getSharedPreferences("hsk", MODE_PRIVATE).getBoolean("engineGoogle", false); }
+    private boolean useSherpa() { return sherpa != null && sherpa.ready() && useSherpaPref(); }
 
     private boolean modeAvailable(int m) {
         switch (m) {
@@ -412,6 +418,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface public void stopListen() {
             runOnUiThread(() -> {
+                if (sherpa != null && sherpa.isRunning()) { sherpa.stop(); return; }
                 if (recognizer != null && listening && !dialogOpen) { try { recognizer.stopListening(); } catch (Exception ignored) { } }
                 else if (!listening) emit("end", "");   // nothing was running: let the page settle
             });
@@ -430,6 +437,31 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void recognitionSupport() { runOnUiThread(MainActivity.this::recognitionSupport); }
         /** Android 13+: ask the system to download the Chinese on-device pack. */
         @JavascriptInterface public void downloadModel() { runOnUiThread(MainActivity.this::downloadModel); }
+
+        /* ---- on-device engines (sherpa-onnx) ---- */
+        @JavascriptInterface public String asrStatus() { return sherpa == null ? "{}" : sherpa.status(); }
+        /** Download and unpack the recognizer and aligner models (events "install"), then load them (event "asr"). */
+        @JavascriptInterface public void asrInstall() {
+            if (sherpa == null) return;
+            new Thread(() -> {
+                sherpa.install(new String[]{SherpaEngine.ASR_ID, SherpaEngine.FA_ID});
+                // wait for the installer thread to finish, then load
+                for (int i = 0; i < 1800; i++) { try { Thread.sleep(500); } catch (InterruptedException ignored) { } if (!sherpa.status().contains("\"installing\":true")) break; }
+                if (sherpa.installed(SherpaEngine.ASR_ID)) emit("asr", sherpa.load() ? "ready" : "failed");
+            }, "hsk-asr-install").start();
+        }
+        @JavascriptInterface public void asrLoad() { if (sherpa != null) new Thread(() -> emit("asr", sherpa.load() ? "ready" : "failed"), "hsk-asr-load").start(); }
+        @JavascriptInterface public void asrRemove() { if (sherpa != null) { sherpa.remove(); emit("asr", "removed"); } }
+        /** Engine preference: "auto" (on-device when installed) or "google". */
+        @JavascriptInterface public void asrEngine(String pref) {
+            getSharedPreferences("hsk", MODE_PRIVATE).edit().putBoolean("engineGoogle", "google".equals(pref)).apply();
+            if (!"google".equals(pref) && sherpa != null && !sherpa.ready() && sherpa.installed(SherpaEngine.ASR_ID)) asrLoad();
+        }
+        /** Forced alignment of the last on-device utterance against the text that was read (event "align"). */
+        @JavascriptInterface public void align(String text) {
+            if (sherpa == null) { emit("align", ""); return; }
+            new Thread(() -> emit("align", sherpa.align(text)), "hsk-align").start();
+        }
 
         /** A silent copy of the learner's progress, kept in the app's files (part of Android's app backup). */
         @JavascriptInterface public void persist(String json) {
@@ -481,6 +513,7 @@ public class MainActivity extends Activity {
                 JSONObject o = new JSONObject();
                 o.put("app", myVersionName()); o.put("code", myVersionCode()); o.put("page", effectivePage());
                 o.put("builtin", builtinPage); o.put("downloaded", prefs.getInt("pageVersion", 0)); o.put("usingDownloaded", usingDownloaded);
+                o.put("engine", useSherpa() ? "sherpa" : "google"); o.put("sherpaLib", SherpaEngine.libAvailable());
                 return o.toString();
             } catch (Exception e) { return "{}"; }
         }
@@ -545,9 +578,14 @@ public class MainActivity extends Activity {
     }
 
     private void beginListening() {
-        if (listening || diagRunning) { emit("error", "busy"); emit("end", ""); return; }
+        if (listening || diagRunning || (sherpa != null && sherpa.isRunning())) { emit("error", "busy"); emit("end", ""); return; }
         if (!hasAnyRecognizer()) { emit("error", "unavailable"); emit("end", ""); return; }
         if (!ensureMic(false)) return;
+        if (useSherpa()) {
+            emit("recognizer", "on-device recognizer");
+            if (!sherpa.start(true, 30)) { emit("error", "busy"); emit("end", ""); }
+            return;
+        }
         int m = modeAvailable(preferredMode) ? preferredMode : nextMode(-1);
         if (m < 0) { emit("error", "unavailable"); emit("end", ""); return; }
         listening = true;
@@ -824,7 +862,7 @@ public class MainActivity extends Activity {
         try {
             JSONObject o = new JSONObject();
             o.put("device", Build.MANUFACTURER + " " + Build.MODEL + ", Android " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")");
-            o.put("app", "2.2");
+            o.put("app", "2.3");
             o.put("services", new JSONArray(serviceNames));
             o.put("google", googleService != null ? googleService.getPackageName() : "none");
             o.put("dialog", dialogAvailable);

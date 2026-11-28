@@ -1,0 +1,53 @@
+name: Publish speech models
+
+# Repackages the on-device speech models the app can download (sherpa-onnx streaming zipformer for Chinese,
+# and the Mandarin forced-alignment model) as plain zips with only the files the app needs, and publishes them
+# with a manifest to the "models" release. Run it manually when the model versions change.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  models:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Repackage models
+        run: |
+          set -e
+          mkdir -p work out && cd work
+          ASR=sherpa-onnx-streaming-zipformer-zh-14M-2023-02-23
+          curl -sSL -o asr.tar.bz2 "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/$ASR.tar.bz2"
+          tar xjf asr.tar.bz2
+          mkdir -p asr-zh-14M
+          cp $ASR/encoder-epoch-99-avg-1.int8.onnx asr-zh-14M/encoder.onnx
+          cp $ASR/decoder-epoch-99-avg-1.int8.onnx asr-zh-14M/decoder.onnx
+          cp $ASR/joiner-epoch-99-avg-1.int8.onnx asr-zh-14M/joiner.onnx
+          cp $ASR/tokens.txt $ASR/README.md asr-zh-14M/
+          (cd asr-zh-14M && zip -q -r ../../out/asr-zh-14M.zip .)
+          FA=zh-aishell3-pinyin
+          curl -sSL -o fa.tar.bz2 "https://github.com/k2-fsa/sherpa-onnx/releases/download/fa-models/$FA.tar.bz2"
+          tar xjf fa.tar.bz2
+          mkdir -p fa-zh
+          cp $FA/final.alimdl $FA/lda.mat $FA/lexicon.txt $FA/meta.json $FA/phones.txt $FA/tree $FA/README.md fa-zh/
+          (cd fa-zh && zip -q -r ../../out/fa-zh.zip .)
+          cd ../out
+          python3 - <<'PY'
+          import hashlib, json, os
+          m = {}
+          for id_, f in (("asr-zh-14M", "asr-zh-14M.zip"), ("fa-zh", "fa-zh.zip")):
+              h = hashlib.sha256(open(f, "rb").read()).hexdigest()
+              m[id_] = {"file": f, "bytes": os.path.getsize(f), "sha256": h, "source": "k2-fsa/sherpa-onnx releases (asr-models, fa-models)"}
+          json.dump(m, open("models.json", "w"), indent=1)
+          print(json.dumps(m, indent=1))
+          PY
+          ls -la
+      - name: Publish to the "models" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view models >/dev/null 2>&1 || gh release create models --title "Speech models" --notes "On-device speech models for HSK Reader (opt-in download inside the app). Recognizer: sherpa-onnx streaming zipformer zh-14M (Apache-2.0). Forced aligner: zh-aishell3-pinyin from lars76/forced-alignment-chinese via sherpa-onnx fa-models."
+          gh release upload models out/asr-zh-14M.zip out/fa-zh.zip out/models.json --clobber
