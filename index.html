@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="hsk-page-version" content="1">
+<title>HSK Reading SRS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Manrope:wght@400;600;700&display=swap">
+<style>
+/* VOICE: calm study tool, a graded reader you open daily
+   IDEA: a sheet of 田字格 practice paper stamped with a cinnabar seal
+   PICTURE: the reading card itself, large hanzi on grid paper
+   COLOUR and TYPE: cinnabar band, white paper, ink; Noto Serif SC + Manrope
+   LAYOUT: one column, card first, rating row pinned under it */
+:root{color-scheme:light dark;
+--bg:#ffffff;--ink:#1c1a1d;--mute:#6c666b;--red:#b3261e;--band:#9e1d16;--paper:#ffffff;--grid:#f1d9d6;--line:#e6e1e2;--soft:#faf3f2;
+--redsoft:#f4d9d7;--redfaint:#f9ebea;--teal-soft:#dfeef1;--red-mid:#e8a9a4}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141113;--ink:#efeaea;--mute:#a59ea2;--red:#ff6b5c;--band:#3a1412;--paper:#1d191b;--grid:#3a2b2c;--line:#332d30;--soft:#241d1f;--redsoft:#4a2622;--redfaint:#33201e;--teal-soft:#1b3238;--red-mid:#7a3a34}}
+:root[data-theme=dark]{--bg:#141113;--ink:#efeaea;--mute:#a59ea2;--red:#ff6b5c;--band:#3a1412;--paper:#1d191b;--grid:#3a2b2c;--line:#332d30;--soft:#241d1f;--redsoft:#4a2622;--redfaint:#33201e;--teal-soft:#1b3238;--red-mid:#7a3a34}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+header{background:var(--band);color:#fff;padding:10px max(4vw,12px) 0}
+.top{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.seal{width:32px;height:32px;border:2px solid #fff;border-radius:6px;display:grid;place-items:center;font:700 18px "Noto Serif SC","Noto Serif CJK SC",serif;flex:none}
+h1{font-size:17px;line-height:1.1;margin:0;flex:1}
+.sync{font-size:12px;opacity:.8}
+@media (max-width:420px){.sync{display:none}}
+nav{max-width:640px;margin:8px auto 0;display:flex;gap:2px}
+nav a{color:#fff;text-decoration:none;padding:9px 10px;border-radius:10px 10px 0 0;font-weight:600;opacity:.75;flex:1;text-align:center;font-size:15px}
+nav a.on{background:var(--bg);color:var(--ink);opacity:1}
+main{max-width:640px;margin:0 auto;padding:10px max(3vw,10px) 40px}
+.chips{display:flex;gap:5px;flex-wrap:nowrap;align-items:center;margin-bottom:8px}
+.chips .wl{font-size:12px;font-weight:700;color:var(--mute);margin-right:2px}
+.chip{min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--line);background:none;font-weight:600;font-size:14px}
+.chip.lvl{min-height:36px;min-width:40px;padding:0;flex:1 1 0;font-size:14px}
+.modes.rm{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 0 8px;padding-bottom:2px}.modes.rm::-webkit-scrollbar{display:none}.modes.rm .chip{flex:none;min-height:36px;font-size:13px;padding:0 12px}
+.chip.on{background:var(--red);border-color:var(--red);color:#fff}
+.meta{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-bottom:6px;gap:8px;flex-wrap:wrap}
+.meta b{color:var(--ink)}
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:22px 16px 16px;position:relative;
+background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:44px 44px;background-position:-1px -1px;box-shadow:0 10px 30px -18px rgb(0 0 0/.35)}
+.lv{position:absolute;top:12px;right:12px;font:700 12px Manrope;color:var(--red);border:1.5px solid var(--red);border-radius:5px;padding:2px 7px;background:var(--paper)}
+.tag{position:absolute;top:12px;left:12px;font-size:12px;color:var(--mute);background:var(--paper);padding:2px 6px;border-radius:5px}
+.zh{font:500 clamp(26px,7.5vw,38px)/1.8 "Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC",serif;margin:12px 0 4px;text-align:center;text-wrap:balance}
+.w{background:none;border:0;padding:0 1px;border-radius:6px;font:inherit;line-height:inherit}
+.w:hover,.w.sel{background:var(--redsoft)}
+ruby rt{font:600 .36em Manrope;color:var(--red);letter-spacing:0}
+.p{color:var(--ink)}
+.ans{border-top:1.5px dashed var(--grid);margin-top:14px;padding-top:14px;text-align:center}
+.ans .py{color:var(--red);font-weight:600}
+.ans .en{font-size:17px;margin-top:4px}
+.tools{display:flex;justify-content:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);font-weight:600}
+.btn.main{background:var(--ink);color:var(--bg);border-color:var(--ink);min-width:200px}
+.rate{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.rate button{min-height:54px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);font-weight:700;display:grid;place-content:center;line-height:1.2}
+.rate small{font-weight:600;color:var(--mute);font-size:13px}
+.rate .a{color:var(--red);border-color:var(--red)}
+.rate .g{background:var(--ink);color:var(--bg);border-color:var(--ink)}.rate .g small{color:inherit;opacity:.7}
+.sheet{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:2px solid var(--red);padding:18px max(5vw,16px) calc(18px + env(safe-area-inset-bottom));transform:translateY(110%);transition:transform .22s ease;z-index:5;box-shadow:0 -10px 30px -10px rgb(0 0 0/.3)}
+.sheet.open{transform:none}
+.sheet .in{max-width:640px;margin:0 auto;display:flex;gap:16px;align-items:center}
+.sheet .h{font:700 44px/1 "Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC",serif;flex:none}
+.sheet .pp{color:var(--red);font-weight:700;font-size:18px}
+.sheet .x{margin-left:auto;width:44px;height:44px;border-radius:22px;border:1.5px solid var(--line);background:none;flex:none;font-size:20px}
+.done{text-align:center;padding:30px 10px}
+.done .zh{margin:0}
+.done p{color:var(--mute);margin:6px 0 18px}
+h2{font-size:20px;margin:22px 0 10px}
+.row{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.row b{font-size:15px}
+.bar{height:14px;border-radius:7px;background:var(--soft);display:flex;overflow:hidden}
+.bar i{display:block;height:100%}
+.m{background:var(--red)}.l{background:var(--red-mid)}
+.row span{font-size:13px;color:var(--mute);white-space:nowrap;text-align:right}
+.key{display:flex;gap:14px;font-size:13px;color:var(--mute);margin-top:8px;flex-wrap:wrap}
+.key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stat{background:var(--soft);border-radius:12px;padding:12px}
+.stat b{display:block;font-size:26px;line-height:1.1}.stat span{font-size:13px;color:var(--mute)}
+.set{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.seg{display:flex;gap:4px}
+.note{font-size:13px;color:var(--mute);margin-top:18px}
+.w.ok{text-decoration:underline 3px #1f7a8c;text-underline-offset:8px}
+.w.part{text-decoration:underline dotted 3px #c98a00;text-underline-offset:8px}
+.w.miss{text-decoration:underline wavy 2px var(--red);text-underline-offset:8px}
+.w.heard{background:var(--teal-soft)}
+.meter{height:6px;border-radius:3px;background:var(--soft);overflow:hidden;margin:8px auto 0;max-width:260px}.meter i{display:block;height:100%;background:var(--red);width:0;transition:width .12s linear}
+.sumline{text-align:center;font-weight:600;margin-top:10px}
+.cmpw{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
+.cmph{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.cmpr{font-size:14px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.cmpp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cmpl{display:flex;align-items:center;gap:10px;margin-top:4px;flex-wrap:wrap}
+.cmpr .arr{color:var(--mute)}
+.pb{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:4px 12px 4px 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);font:inherit;color:inherit;text-align:start}
+button.pb:active{background:var(--soft)}
+.pb .pl{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin-right:2px}
+.pb b{font:700 22px/1 "Noto Serif SC","Noto Serif CJK SC",serif;color:var(--ink)}
+.pb.both{min-height:34px;padding:2px 10px;font-size:13px;font-weight:600}
+.pb.dim{color:var(--mute)}
+.spk{width:16px;height:16px;flex:none;color:var(--red)}
+.cmpr em{font-style:normal;font-weight:700;font-size:12px}
+#hearSlips .spk{margin-right:6px}
+.auto{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);position:relative;overflow:hidden}
+.auto span{flex:1 1 160px;font-size:14px}.auto .btn.main{min-width:0}.auto .back{padding:10px 6px}
+.autobar{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--soft)}.autobar i{display:block;height:100%;width:100%;background:var(--red);transform-origin:left;animation:shrink linear forwards}
+@keyframes shrink{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.autobar i{animation:none}}
+.rate.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sen.cur{background:var(--teal-soft);border-radius:8px;box-shadow:0 0 0 6px var(--teal-soft)}
+.text.step .sen{display:block;margin-bottom:14px}
+.sen.todo{opacity:.45}
+.sen.hid .w,.sen.hid .p{color:transparent;text-shadow:0 0 16px var(--ink);pointer-events:none}
+.sen.hid rt{visibility:hidden}
+.w.missed{text-decoration:underline wavy 2px var(--red);text-underline-offset:8px}
+.sctl{margin-top:14px}
+.mlist{display:grid;gap:4px}
+.mrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--paper);min-height:44px}
+.mrow b{font:700 20px "Noto Serif SC","Noto Serif CJK SC",serif}
+.mrow .mi{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dots{display:flex;gap:4px}.dots i,.key i.d0,.key i.d1,.key i.d2,.key i.d3{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;font:700 11px Manrope,sans-serif;font-style:normal;color:#fff}
+.d0{background:var(--line);color:var(--mute)!important}.d1{background:var(--red)}.d2{background:#c98a00}.d3{background:#1f7a8c}
+.key i.d0,.key i.d1,.key i.d2,.key i.d3{width:14px;height:14px;font-size:0;margin-right:5px}
+.weak{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.weak .wl{font-size:13px;color:var(--mute);font-weight:600;margin-right:2px}
+.chip.sm{min-height:34px;padding:0 10px;font-size:13px}
+.w.target{outline:2px dashed var(--red);outline-offset:3px;border-radius:6px}
+.wcard .cmpw{text-align:start}.wcard .exe{margin-top:4px}
+.tip{margin:6px 0 0;font-size:14px;line-height:1.45;color:var(--ink)}
+.guide{margin-top:10px;font-size:14px;line-height:1.5}.guide summary{cursor:pointer;font-weight:700;color:var(--red);min-height:44px;display:flex;align-items:center}
+.guide p{margin:6px 0}.guide ol,.guide ul{margin:4px 0 8px;padding-left:20px}.guide li{margin:3px 0}
+.sheet{max-height:80vh;overflow-y:auto}
+.cmpr.match em{color:#1f7a8c}.cmpr.tone em{color:#c98a00}.cmpr.sound em,.cmpr.different em,.cmpr.missing em{color:var(--red)}
+.cmpr .dim{color:var(--mute)}
+.sheet .in .btn{min-height:40px;padding:0 14px;margin-left:auto}.sheet .x{margin-left:8px}
+.w.look::after{content:"";display:inline-block;width:6px;height:6px;border-radius:3px;background:var(--mute);vertical-align:super;margin-left:1px}
+.mic{display:inline-flex;align-items:center;gap:8px}
+.mic svg{width:18px;height:18px}
+.mic.on{background:var(--red);border-color:var(--red);color:#fff;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px var(--redsoft)}}
+.live{min-height:24px;text-align:center;color:var(--mute);font:500 18px "Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC",serif;margin-top:10px}
+.score{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.score div{background:var(--soft);border-radius:12px;padding:8px 12px}
+.score b{display:block;font-size:22px;line-height:1.1}
+.score span{font-size:13px;color:var(--mute)}
+.heard{font-size:14px;color:var(--mute);margin-top:8px;text-align:center}
+.heard q{font-family:"Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC",serif;color:var(--ink)}
+.msg{font-size:14px;color:var(--mute);text-align:center;margin-top:10px}
+.rate .sug{outline:3px solid #1f7a8c;outline-offset:2px}
+.legend{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:8px}
+.words{display:flex;flex-wrap:wrap;gap:6px}
+.wd{background:var(--soft);border-radius:10px;padding:6px 10px;font-size:13px;color:var(--mute)}
+.wd b{font:700 18px "Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC",serif;color:var(--ink);margin-right:6px}
+.stats.l3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.diag{white-space:pre-wrap;font:13px/1.45 ui-monospace,monospace;background:var(--soft);border-radius:12px;padding:12px;margin:10px 0 0;overflow-wrap:anywhere}
+.diag .ok{color:#1f7a8c;font-weight:700}.diag .bad{color:var(--red);font-weight:700}
+#bkTxt{width:100%;min-height:120px;margin-top:10px;font:13px/1.4 ui-monospace,monospace;padding:10px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink)}
+.modes.rm{justify-content:flex-start;margin:0 0 14px}
+.chars{max-width:640px;margin:12px auto 0;display:grid;gap:6px}
+.chars:empty{display:none}
+.ch{display:flex;gap:10px;align-items:baseline;font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-top:6px}
+.ch b{font:700 24px "Noto Serif SC","Noto Serif CJK SC",serif;color:var(--ink)}
+.ch i{font-style:normal;color:var(--red);font-weight:700;min-width:3em}
+.sadd{max-width:640px;margin:8px auto 0;font-size:13px;color:#1f7a8c;font-weight:600}
+.sadd:empty{display:none}
+.lib{display:grid;gap:10px}
+.sc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;text-align:start;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);min-height:72px}
+.sc .t{font:700 20px "Noto Serif SC","Noto Serif CJK SC",serif;line-height:1.2}
+.sc .e{font-size:14px;color:var(--mute)}
+.sc .lvb{font:700 12px Manrope;color:var(--red);border:1.5px solid var(--red);border-radius:5px;padding:2px 7px}
+.sc .r{font-size:13px;color:var(--mute);text-align:right;white-space:nowrap}
+.back{background:none;border:0;color:var(--red);font-weight:700;padding:10px 0;min-height:44px}
+.story h3{font:700 clamp(26px,7vw,34px)/1.2 "Noto Serif SC","Noto Serif CJK SC",serif;margin:4px 0 2px}
+.story .sub{color:var(--mute);margin-bottom:12px}
+.sbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.text{font:500 24px/2.1 "Noto Serif SC","Noto Serif CJK SC",serif;padding:18px 16px}
+.text.tr .sen{display:block;margin-bottom:14px}
+.sen .en{display:block;font:15px/1.5 Manrope,system-ui,sans-serif;color:var(--mute)}
+.qs{margin-top:16px}
+.qs .q{text-align:start}
+.sum{text-align:center;padding:6px 0}
+.sum .words{justify-content:center;margin:10px 0}
+.wcard{text-align:center}
+.wcard .big{font:700 clamp(48px,15vw,72px)/1.1 "Noto Serif SC","Noto Serif CJK SC",serif;margin:14px 0 6px}
+.wcard .py{color:var(--red);font-weight:700;font-size:22px}
+.wcard .ex{margin-top:14px;font:500 20px/1.7 "Noto Serif SC","Noto Serif CJK SC",serif}
+.wcard .exe{font-size:14px;color:var(--mute)}
+.wcard .chars{text-align:start}
+@media (max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats.l3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.plays{display:flex;justify-content:center;align-items:center;gap:12px;margin:14px 0 4px;flex-wrap:wrap}
+.play{width:72px;height:72px;border-radius:36px;border:0;background:var(--red);color:#fff;display:grid;place-items:center;box-shadow:0 10px 24px -10px var(--red)}
+.play svg{width:36px;height:36px;margin-left:4px}
+.play.on{animation:pulse 1.2s ease-in-out infinite}
+.pc{text-align:center;font-size:13px;color:var(--mute)}
+.modes{display:flex;justify-content:center;gap:6px;margin:16px 0 4px}
+.q{font-weight:700;text-align:center;margin:12px 0 8px}
+.opts{display:grid;gap:8px}
+.opt{text-align:start;min-height:52px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);font-size:16px;line-height:1.35}
+.opt.right{border-color:#1f7a8c;background:var(--teal-soft)}
+.opt.wrong{border-color:var(--red);background:var(--redfaint)}
+.opt:disabled{cursor:default;color:inherit}
+.tin{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+.tin input{flex:1 1 220px;min-height:48px;font:16px Manrope,sans-serif;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink)}
+.tin input:focus-visible{outline:3px solid var(--red);outline-offset:1px}
+.hint{font-size:13px;color:var(--mute);margin-top:6px;text-align:center}
+.cmp{margin-top:10px;font-size:16px;text-align:center;line-height:1.8}
+.cmp .ok{color:#1f7a8c}.cmp .part{color:#c98a00}.cmp .miss{color:var(--red);text-decoration:line-through wavy 1px}
+.verdict{text-align:center;font-weight:700;font-size:18px;margin-top:12px}
+.reveal{text-align:center;font:500 clamp(24px,7vw,34px)/1.6 "Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC",serif;margin-top:6px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.sheet{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><div class="seal">读</div><h1>HSK Reading</h1><span class="sync" id="sync">Saved on this device</span></div>
+  <nav><a href="#" id="tRead" class="on">Read</a><a href="#listen" id="tListen">Listen</a><a href="#words" id="tWords">Words</a><a href="#progress" id="tProg">Progress</a></nav>
+</header>
+
+<main>
+  <div class="chips" id="lvChips"></div>
+  <section id="listen" hidden>
+    <div class="modes rm" id="lModes"></div>
+    <div id="lSent"><div class="meta"><span>Due <b id="lDue">0</b> · New <b id="lNew">0</b></span><span id="lToday"></span></div>
+    <div id="lstage"></div></div>
+    <div id="lStory" hidden></div>
+  </section>
+  <section id="read">
+    <div class="modes rm" id="rModes"></div>
+    <div id="rSent">
+      <div class="meta"><span>Due <b id="nDue">0</b> · New <b id="nNew">0</b></span><span id="nToday"></span></div>
+      <div id="stage"></div>
+    </div>
+    <div id="rStory" hidden></div>
+  </section>
+  <section id="words" hidden>
+    <div class="modes rm" id="wModes"></div>
+    <div id="rWords" hidden></div>
+    <div id="lWords" hidden></div>
+    <div id="rPractice" hidden></div>
+    <div id="wWrite" hidden></div>
+    <div id="wMaster" hidden></div>
+  </section>
+
+  <section id="prog" hidden>
+    <h2 style="margin-top:0">Reading</h2>
+    <div class="stats" id="stats"></div>
+    <h2>Stories &amp; word review</h2>
+    <div class="stats l3" id="wstats"></div>
+    <h2>Listening</h2>
+    <div class="stats l3" id="lstats"></div>
+    <h2>By level (reading)</h2>
+    <div id="rows"></div>
+    <div class="key"><span><i class="m"></i>Mature (21+ days)</span><span><i class="l"></i>Learning</span><span><i style="background:var(--soft);border:1px solid var(--line)"></i>Unseen</span></div>
+    <h2>Words to practise</h2>
+    <div class="words" id="weak"></div>
+    <h2>Settings</h2>
+    <div class="set"><span>New sentences per day</span><div class="seg" id="perSeg"></div></div>
+    <div class="set"><span>Show pinyin above words</span><button class="chip" id="pyT"></button></div>
+    <div class="set" id="updRow" hidden><span>Updates<br><small class="hint" style="display:block;text-align:left" id="updInfo"></small></span><button class="btn" id="updBtn">Check now</button></div>
+    <div id="updBox" hidden><p class="msg" id="updMsg" style="text-align:left"></p><div class="tools" id="updTools" style="justify-content:flex-start"></div></div>
+    <div class="set"><span>Theme</span><div class="seg" id="themeSeg"></div></div>
+    <div class="set"><span>Rate automatically and move on<br><small class="hint" style="display:block;text-align:left">After a graded reading or a listening answer, the app applies the suggested rating itself. You can still tap Change.</small></span><button class="chip" id="autoT"></button></div>
+    <div class="set" id="diagRow" hidden><span>Speech check<br><small class="hint" style="text-align:left;display:block">Tries every speech recognizer on this phone with Chinese and reports what each one said. Takes up to a minute; stay quiet or talk, either is fine.</small></span><button class="btn" id="diagBtn">Run speech check</button></div>
+    <div id="diagBox" hidden><pre id="diagOut" class="diag"></pre><div class="tools"><button class="btn main" id="diagCopy">Copy report</button></div></div>
+    <div class="set"><span>Back up or move progress</span><div class="seg"><button class="btn" id="bk">Back up</button><button class="btn" id="rsT">Restore</button></div></div>
+    <div id="bkBox" hidden>
+      <textarea id="bkTxt" aria-label="Backup text" spellcheck="false"></textarea>
+      <div class="tools"><button class="btn main" id="bkGo">Copy</button></div>
+      <p class="msg" id="bkMsg"></p>
+    </div>
+    <div class="set"><span>Start over</span><button class="btn" id="reset">Reset progress</button></div>
+    <p class="note">50 sample sentences and 6 graded stories (HSK 1–6), all written for this app. Every word you look up, in a sentence or a story, joins your word review. Words you read without help count as a successful review. Read each sentence aloud: speech accuracy compares what the recognizer heard against the sentence, character by character. Vocabulary counts the words you read without tapping for help. Speech grading needs a microphone the page can use, such as Chrome on a computer or Android, or the Claude desktop app. Progress is synced to your Claude account when available.</p>
+  </section>
+</main>
+
+<div class="sheet" id="sheet" aria-live="polite"><div class="in"><div class="h" id="sH"></div><div><div class="pp" id="sP"></div><div id="sM"></div></div><button class="btn" id="sSay" hidden>Listen</button><button class="x" id="sX" aria-label="Close">×</button></div><div class="chars" id="sC"></div><div class="sadd" id="sA"></div></div>
+
+<script>
+{
+const RAW=[
+[1,"我/wǒ/I|是/shì/to be|学生/xuésheng/student|。","I am a student."],
+[1,"你/nǐ/you|叫/jiào/to be called|什么/shénme/what|名字/míngzi/name|？","What's your name?"],
+[1,"今天/jīntiān/today|天气/tiānqì/weather|很/hěn/very|好/hǎo/good|。","The weather is nice today."],
+[1,"我/wǒ/I|想/xiǎng/to want|喝/hē/to drink|茶/chá/tea|。","I'd like to drink tea."],
+[1,"他/tā/he|在/zài/at|医院/yīyuàn/hospital|工作/gōngzuò/to work|。","He works at a hospital."],
+[1,"这/zhè/this|本/běn/(measure word for books)|书/shū/book|多少/duōshao/how much|钱/qián/money|？","How much is this book?"],
+[1,"明天/míngtiān/tomorrow|我们/wǒmen/we|去/qù/to go|商店/shāngdiàn/store|买/mǎi/to buy|东西/dōngxi/things|。","Tomorrow we're going to the store to buy some things."],
+[1,"我/wǒ/I|的/de/(possessive)|猫/māo/cat|在/zài/to be at|桌子/zhuōzi/table|下面/xiàmiàn/under|。","My cat is under the table."],
+[1,"你/nǐ/you|会/huì/can|说/shuō/to speak|汉语/Hànyǔ/Chinese|吗/ma/(question particle)|？","Can you speak Chinese?"],
+[1,"现在/xiànzài/now|几/jǐ/how many|点/diǎn/o'clock|？","What time is it now?"],
+[2,"我/wǒ/I|每天/měitiān/every day|早上/zǎoshang/morning|六/liù/six|点/diǎn/o'clock|起床/qǐchuáng/to get up|。","I get up at six every morning."],
+[2,"外面/wàimiàn/outside|下雨/xiàyǔ/to rain|了/le/(change of state)|，|你/nǐ/you|别/bié/don't|出去/chūqu/to go out|了/le/(particle)|。","It's started raining outside, don't go out."],
+[2,"这/zhè/this|件/jiàn/(measure word for clothes)|衣服/yīfu/clothes|比/bǐ/than|那/nà/that|件/jiàn/(measure word)|便宜/piányi/cheap|。","This piece of clothing is cheaper than that one."],
+[2,"我/wǒ/I|已经/yǐjīng/already|等/děng/to wait|了/le/(completed action)|你/nǐ/you|半/bàn/half|个/gè/(measure word)|小时/xiǎoshí/hour|了/le/(particle)|。","I've already been waiting for you for half an hour."],
+[2,"因为/yīnwèi/because|他/tā/he|生病/shēngbìng/to fall ill|了/le/(particle)|，|所以/suǒyǐ/so|没/méi/did not|来/lái/to come|上课/shàngkè/to attend class|。","Because he got sick, he didn't come to class."],
+[2,"我们/wǒmen/we|一起/yìqǐ/together|去/qù/to go|跑步/pǎobù/to jog|吧/ba/(suggestion particle)|。","Let's go jogging together."],
+[2,"她/tā/she|正在/zhèngzài/in the middle of|准备/zhǔnbèi/to prepare|考试/kǎoshì/exam|。","She is preparing for an exam."],
+[2,"从/cóng/from|这儿/zhèr/here|到/dào/to|机场/jīchǎng/airport|要/yào/to take (time)|多/duō/how|长/cháng/long|时间/shíjiān/time|？","How long does it take to get from here to the airport?"],
+[2,"你/nǐ/you|觉得/juéde/to think|这个/zhège/this|电影/diànyǐng/movie|怎么样/zěnmeyàng/how is it|？","What do you think of this movie?"],
+[2,"我/wǒ/I|妹妹/mèimei/younger sister|比/bǐ/than|我/wǒ/me|高/gāo/tall|一点儿/yìdiǎnr/a little|。","My younger sister is a little taller than me."],
+[3,"我/wǒ/I|对/duì/towards|中国/Zhōngguó/China|历史/lìshǐ/history|很/hěn/very|感兴趣/gǎn xìngqù/to be interested|。","I'm very interested in Chinese history."],
+[3,"如果/rúguǒ/if|明天/míngtiān/tomorrow|不/bù/not|下雨/xiàyǔ/to rain|，|我们/wǒmen/we|就/jiù/then|去/qù/to go|爬山/páshān/to climb a mountain|。","If it doesn't rain tomorrow, we'll go hiking."],
+[3,"他/tā/he|把/bǎ/(object marker)|作业/zuòyè/homework|忘/wàng/to forget|在/zài/at|家里/jiālǐ/home|了/le/(particle)|。","He left his homework at home."],
+[3,"这个/zhège/this|问题/wèntí/question|太/tài/too|难/nán/difficult|了/le/(particle)|，|我/wǒ/I|回答/huídá/to answer|不了/buliǎo/unable to|。","This question is too hard, I can't answer it."],
+[3,"为了/wèile/in order to|身体/shēntǐ/body|健康/jiànkāng/healthy|，|她/tā/she|每天/měitiān/every day|都/dōu/all|锻炼/duànliàn/to exercise|。","To stay healthy, she exercises every day."],
+[3,"虽然/suīrán/although|很/hěn/very|累/lèi/tired|，|但是/dànshì/but|他/tā/he|还是/háishi/still|很/hěn/very|高兴/gāoxìng/happy|。","Although he's very tired, he's still very happy."],
+[3,"请/qǐng/please|把/bǎ/(object marker)|空调/kōngtiáo/air conditioner|关上/guānshang/to turn off|，|有点儿/yǒudiǎnr/a bit|冷/lěng/cold|。","Please turn off the air conditioner, it's a bit cold."],
+[3,"我/wǒ/I|终于/zhōngyú/finally|找到/zhǎodào/to find|了/le/(particle)|我/wǒ/I|的/de/(possessive)|护照/hùzhào/passport|。","I finally found my passport."],
+[3,"这/zhè/this|家/jiā/(measure word for businesses)|饭馆/fànguǎn/restaurant|的/de/(possessive)|菜/cài/dishes|又/yòu/both|便宜/piányi/cheap|又/yòu/and|好吃/hǎochī/tasty|。","The food at this restaurant is both cheap and tasty."],
+[3,"除了/chúle/besides|游泳/yóuyǒng/swimming|以外/yǐwài/apart from|，|我/wǒ/I|还/hái/also|喜欢/xǐhuan/to like|踢/tī/to kick|足球/zúqiú/football|。","Besides swimming, I also like playing soccer."],
+[4,"随着/suízhe/along with|经济/jīngjì/economy|的/de/(possessive)|发展/fāzhǎn/development|，|人们/rénmen/people|的/de/(possessive)|生活/shēnghuó/life|水平/shuǐpíng/standard|越来越/yuèláiyuè/more and more|高/gāo/high|。","With economic development, people's living standards keep rising."],
+[4,"无论/wúlùn/no matter|遇到/yùdào/to encounter|什么/shénme/what|困难/kùnnan/difficulty|，|他/tā/he|都/dōu/all|不/bù/not|会/huì/will|放弃/fàngqì/to give up|。","No matter what difficulties he meets, he won't give up."],
+[4,"这/zhè/this|份/fèn/(measure word for jobs)|工作/gōngzuò/job|虽然/suīrán/although|收入/shōurù/income|不/bù/not|高/gāo/high|，|但是/dànshì/but|很/hěn/very|有意思/yǒu yìsi/interesting|。","Although this job doesn't pay much, it's very interesting."],
+[4,"他/tā/he|的/de/(possessive)|建议/jiànyì/suggestion|对/duì/to|我们/wǒmen/us|很/hěn/very|有/yǒu/to have|帮助/bāngzhù/help|。","His suggestion was very helpful to us."],
+[4,"由于/yóuyú/due to|天气/tiānqì/weather|原因/yuányīn/reason|，|航班/hángbān/flight|推迟/tuīchí/to postpone|了/le/(particle)|两/liǎng/two|个/gè/(measure word)|小时/xiǎoshí/hours|。","Because of the weather, the flight was delayed by two hours."],
+[4,"只要/zhǐyào/as long as|坚持/jiānchí/to persist|下去/xiàqu/to keep going|，|你/nǐ/you|一定/yídìng/certainly|能/néng/can|成功/chénggōng/to succeed|。","As long as you keep at it, you will definitely succeed."],
+[4,"我们/wǒmen/we|应该/yīnggāi/should|尊重/zūnzhòng/to respect|别人/biérén/others|的/de/(possessive)|选择/xuǎnzé/choice|。","We should respect other people's choices."],
+[4,"这/zhè/this|本/běn/(measure word)|小说/xiǎoshuō/novel|的/de/(possessive)|内容/nèiróng/content|让/ràng/to make|我/wǒ/me|很/hěn/very|感动/gǎndòng/moved|。","The story of this novel really moved me."],
+[5,"他/tā/he|在/zài/at|会议/huìyì/meeting|上/shàng/(on)|提出/tíchū/to put forward|了/le/(particle)|一个/yí gè/a|非常/fēicháng/extremely|有/yǒu/to have|创意/chuàngyì/creativity|的/de/(attributive)|方案/fāng'àn/plan|。","At the meeting he proposed a very creative plan."],
+[5,"面对/miànduì/to face|激烈/jīliè/fierce|的/de/(attributive)|竞争/jìngzhēng/competition|，|公司/gōngsī/company|决定/juédìng/to decide|调整/tiáozhěng/to adjust|发展/fāzhǎn/development|战略/zhànlüè/strategy|。","Facing fierce competition, the company decided to adjust its growth strategy."],
+[5,"这个/zhège/this|地区/dìqū/region|的/de/(possessive)|气候/qìhòu/climate|特别/tèbié/especially|适合/shìhé/suitable for|种植/zhòngzhí/to cultivate|水果/shuǐguǒ/fruit|。","The climate in this region is especially suited to growing fruit."],
+[5,"她/tā/she|毕业/bìyè/to graduate|以后/yǐhòu/after|一直/yìzhí/all along|从事/cóngshì/to be engaged in|教育/jiàoyù/education|工作/gōngzuò/work|。","Since graduating she has worked in education."],
+[5,"与其/yǔqí/rather than|在/zài/at|家里/jiālǐ/home|抱怨/bàoyuàn/to complain|，|不如/bùrú/better to|出去/chūqu/to go out|找找/zhǎozhao/to look around for|机会/jīhuì/opportunity|。","Rather than complaining at home, it's better to go out and look for opportunities."],
+[5,"保护/bǎohù/to protect|环境/huánjìng/environment|是/shì/to be|每个/měi gè/every|人/rén/person|的/de/(possessive)|责任/zérèn/responsibility|。","Protecting the environment is everyone's responsibility."],
+[6,"这/zhè/this|项/xiàng/(measure word for items)|技术/jìshù/technology|的/de/(possessive)|突破/tūpò/breakthrough|将/jiāng/will|对/duì/on|整个/zhěnggè/entire|行业/hángyè/industry|产生/chǎnshēng/to produce|深远/shēnyuǎn/far-reaching|的/de/(attributive)|影响/yǐngxiǎng/impact|。","This technological breakthrough will have a far-reaching impact on the entire industry."],
+[6,"他/tā/he|做事/zuòshì/to handle matters|一向/yíxiàng/always|小心/xiǎoxīn/careful|谨慎/jǐnshèn/cautious|，|从不/cóngbù/never|轻易/qīngyì/lightly|下/xià/to draw|结论/jiélùn/conclusion|。","He is always careful and cautious, and never jumps to conclusions."],
+[6,"在/zài/in|全球化/quánqiúhuà/globalization|的/de/(possessive)|背景/bèijǐng/background|下/xià/(under)|，|文化/wénhuà/cultural|交流/jiāoliú/exchange|日益/rìyì/increasingly|频繁/pínfán/frequent|。","Against the backdrop of globalization, cultural exchange is becoming ever more frequent."],
+[6,"尽管/jǐnguǎn/despite|遭到/zāodào/to meet with|许多/xǔduō/many|人/rén/people|的/de/(possessive)|反对/fǎnduì/opposition|，|他/tā/he|依然/yīrán/still|坚持/jiānchí/to stick to|自己/zìjǐ/own|的/de/(possessive)|主张/zhǔzhāng/position|。","Despite opposition from many people, he still holds to his position."],
+[6,"这/zhè/this|座/zuò/(measure word for cities)|古城/gǔchéng/ancient city|保存/bǎocún/to preserve|得/de/(complement particle)|相当/xiāngdāng/quite|完整/wánzhěng/intact|，|吸引/xīyǐn/to attract|了/le/(particle)|大批/dàpī/large numbers of|游客/yóukè/tourists|。","This ancient city is remarkably well preserved and has drawn crowds of tourists."],
+[6,"学问/xuéwen/learning|不/bù/not|在于/zàiyú/to lie in|记住/jìzhù/to memorize|多少/duōshao/how much|，|而/ér/but rather|在于/zàiyú/to lie in|能否/néngfǒu/whether one can|灵活/línghuó/flexibly|运用/yùnyòng/to apply|。","Learning isn't about how much you memorize, but whether you can apply it flexibly."]
+];
+const CARDS=RAW.map((r,i)=>({id:"s"+i,lv:r[0],en:r[2],toks:r[1].split("|").map(s=>{const p=s.split("/");return p.length>2?{h:p[0],p:p[1],m:p[2]}:{h:p[0]}})}));
+/* Graded stories: [level, Chinese title, English title, sentences [[tokens, English]], questions [[q, [options], answer]]] */
+const SRAW=[
+[1,"我的家","My family",[
+ ["我/wǒ/I|叫/jiào/to be called|王小明/Wáng Xiǎomíng/Wang Xiaoming (a name)|。","My name is Wang Xiaoming."],
+ ["我/wǒ/I|家/jiā/family|有/yǒu/to have|四/sì/four|口/kǒu/(measure word for family members)|人/rén/people|。","There are four people in my family."],
+ ["爸爸/bàba/dad|是/shì/to be|医生/yīshēng/doctor|，|妈妈/māma/mom|是/shì/to be|老师/lǎoshī/teacher|。","My dad is a doctor and my mom is a teacher."],
+ ["我/wǒ/I|有/yǒu/to have|一/yí/one|个/gè/(measure word)|姐姐/jiějie/older sister|，|她/tā/she|很/hěn/very|漂亮/piàoliang/pretty|。","I have an older sister. She's very pretty."],
+ ["我们/wǒmen/we|都/dōu/all|喜欢/xǐhuan/to like|吃/chī/to eat|米饭/mǐfàn/rice|。","We all like eating rice."],
+ ["星期天/xīngqītiān/Sunday|，|我们/wǒmen/we|一起/yìqǐ/together|去/qù/to go|看/kàn/to watch|电影/diànyǐng/movie|。","On Sundays we go to see a movie together."],
+ ["我/wǒ/I|很/hěn/very|爱/ài/to love|我/wǒ/my|的/de/(possessive)|家/jiā/family|。","I love my family very much."]],
+ [["What does Wang Xiaoming's mom do?",["She's a doctor","She's a teacher","She's a student","She's a driver"],1],
+  ["How many people are in his family?",["Three","Four","Five","Six"],1],
+  ["What does the family like to eat?",["Noodles","Rice","Dumplings","Fish"],1],
+  ["When do they go to the movies together?",["Saturday","Sunday","Friday","Every day"],1]]],
+[2,"去机场","Going to the airport",[
+ ["今天/jīntiān/today|早上/zǎoshang/morning|，|李/Lǐ/Li (surname)|先生/xiānsheng/Mr.|要/yào/to be going to|去/qù/to go|北京/Běijīng/Beijing|。","This morning Mr. Li is going to Beijing."],
+ ["他/tā/he|六/liù/six|点/diǎn/o'clock|就/jiù/already|起床/qǐchuáng/to get up|了/le/(particle)|。","He was up by six o'clock."],
+ ["外面/wàimiàn/outside|下雪/xiàxuě/to snow|了/le/(change of state)|，|路上/lùshang/on the road|的/de/(possessive)|车/chē/cars|很/hěn/very|多/duō/many|。","It has started snowing, and there are lots of cars on the road."],
+ ["他/tā/he|觉得/juéde/to feel|坐/zuò/to take (a vehicle)|出租车/chūzūchē/taxi|太/tài/too|慢/màn/slow|了/le/(particle)|，|所以/suǒyǐ/so|坐/zuò/to take|地铁/dìtiě/subway|去/qù/to go to|机场/jīchǎng/airport|。","He felt a taxi would be too slow, so he took the subway to the airport."],
+ ["到/dào/to arrive|机场/jīchǎng/airport|的/de/(particle)|时候/shíhou/time|，|已经/yǐjīng/already|九/jiǔ/nine|点/diǎn/o'clock|了/le/(particle)|。","By the time he got to the airport, it was already nine."],
+ ["还好/háihǎo/luckily|，|飞机/fēijī/plane|晚/wǎn/late|了/le/(particle)|一个/yí gè/one|小时/xiǎoshí/hour|。","Luckily, the plane was an hour late."],
+ ["李/Lǐ/Li|先生/xiānsheng/Mr.|笑/xiào/to smile|着/zhe/(ongoing action)|说/shuō/to say|：|“|下雪/xiàxuě/snow|也/yě/also|有/yǒu/to have|好/hǎo/good|的/de/(particle)|地方/dìfang/side|。|”","Mr. Li said with a smile, “Even snow has its good side.”"]],
+ [["How did Mr. Li get to the airport?",["By taxi","By subway","By bus","On foot"],1],
+  ["Why didn't he miss his flight?",["He got up very early","The plane was delayed","The airport was nearby","There was no traffic"],1],
+  ["What was the weather like?",["Raining","Snowing","Sunny","Windy"],1],
+  ["What time did he reach the airport?",["Six o'clock","Eight o'clock","Nine o'clock","Ten o'clock"],2]]],
+[3,"新同事","A new colleague",[
+ ["上个月/shàng ge yuè/last month|，|我们/wǒmen/our|公司/gōngsī/company|来/lái/to come|了/le/(particle)|一个/yí gè/a|新/xīn/new|同事/tóngshì/colleague|。","Last month a new colleague joined our company."],
+ ["她/tā/she|叫/jiào/to be called|小张/Xiǎo Zhāng/Xiao Zhang (a name)|，|是/shì/to be|从/cóng/from|南方/nánfāng/the south|来/lái/to come|的/de/(particle)|。","Her name is Xiao Zhang, and she's from the south."],
+ ["刚/gāng/just|开始/kāishǐ/to start|的/de/(particle)|时候/shíhou/time|，|她/tā/she|不/bù/not|太/tài/very|习惯/xíguàn/to be used to|这里/zhèlǐ/here|的/de/(possessive)|天气/tiānqì/weather|。","At first she wasn't used to the weather here."],
+ ["她/tā/she|说/shuō/to say|北方/běifāng/the north|的/de/(possessive)|冬天/dōngtiān/winter|又/yòu/both|干/gān/dry|又/yòu/and|冷/lěng/cold|。","She said winters in the north are both dry and cold."],
+ ["不过/búguò/however|，|她/tā/she|工作/gōngzuò/to work|很/hěn/very|认真/rènzhēn/conscientious|，|经常/jīngcháng/often|帮助/bāngzhù/to help|别人/biérén/others|。","But she works hard and often helps others."],
+ ["现在/xiànzài/now|大家/dàjiā/everyone|都/dōu/all|很/hěn/very|喜欢/xǐhuan/to like|她/tā/her|。","Now everyone really likes her."],
+ ["下个/xià ge/next|周末/zhōumò/weekend|，|我们/wǒmen/we|打算/dǎsuàn/to plan|带/dài/to take|她/tā/her|去/qù/to go|爬山/páshān/to climb a mountain|。","Next weekend we plan to take her hiking."]],
+ [["Where is Xiao Zhang from?",["The north","The south","Beijing","Another country"],1],
+  ["What did she find hard at first?",["The work","The food","The weather","Her colleagues"],2],
+  ["When did she join the company?",["Last week","Last month","Last year","Yesterday"],1],
+  ["What do they plan to do next weekend?",["Go hiking","Have dinner","Watch a movie","Go shopping"],0]]],
+[4,"网上购物","Shopping online",[
+ ["现在/xiànzài/nowadays|，|越来越/yuèláiyuè/more and more|多/duō/many|的/de/(particle)|人/rén/people|习惯/xíguàn/to be used to|在/zài/at|网上/wǎngshàng/online|购物/gòuwù/to shop|。","Nowadays more and more people are used to shopping online."],
+ ["网上/wǎngshàng/online|的/de/(particle)|东西/dōngxi/things|不但/búdàn/not only|种类/zhǒnglèi/variety|多/duō/many|，|而且/érqiě/but also|价格/jiàgé/price|往往/wǎngwǎng/often|比/bǐ/than|商店/shāngdiàn/stores|便宜/piányi/cheap|。","Online, there's not only a huge variety, but prices are often lower than in stores."],
+ ["另外/lìngwài/in addition|，|人们/rénmen/people|不用/búyòng/don't need to|出门/chūmén/to go out|，|在/zài/at|家里/jiālǐ/home|就/jiù/just|能/néng/can|收到/shōudào/to receive|东西/dōngxi/things|，|非常/fēicháng/very|方便/fāngbiàn/convenient|。","Also, people can get things delivered at home without going out, which is very convenient."],
+ ["但是/dànshì/but|，|网上/wǎngshàng/online|购物/gòuwù/shopping|也/yě/also|有/yǒu/to have|缺点/quēdiǎn/drawbacks|。","But online shopping has its drawbacks too."],
+ ["比如/bǐrú/for example|，|有时候/yǒu shíhou/sometimes|收到/shōudào/to receive|的/de/(particle)|衣服/yīfu/clothes|和/hé/and|照片/zhàopiàn/photo|上/shang/(on)|的/de/(particle)|不/bù/not|一样/yíyàng/the same|。","For example, sometimes the clothes you receive don't look like the photos."],
+ ["所以/suǒyǐ/so|，|购物/gòuwù/shopping|之前/zhīqián/before|最好/zuìhǎo/it's best to|先/xiān/first|看看/kànkan/to have a look|别人/biérén/other people|的/de/(possessive)|评价/píngjià/reviews|。","So before buying, it's best to read other people's reviews first."]],
+ [["What is one advantage of shopping online, according to the passage?",["It's convenient","Clothes always fit","Delivery is free","Stores are closed"],0],
+  ["What does the writer suggest before buying?",["Ask a friend","Read other people's reviews","Go to a store first","Wait for a sale"],1],
+  ["Besides variety, why do people like shopping online?",["Prices are often lower","Clothes fit better","Shops are far away","It's more fun"],0],
+  ["What problem is mentioned?",["Delivery is slow","Clothes may not match the photos","Websites crash","Returns are impossible"],1]]],
+[5,"熬夜的代价","The cost of staying up late",[
+ ["很多/hěn duō/many|年轻人/niánqīngrén/young people|都/dōu/all|有/yǒu/to have|熬夜/áoyè/to stay up late|的/de/(particle)|习惯/xíguàn/habit|。","Many young people have a habit of staying up late."],
+ ["他们/tāmen/they|白天/báitiān/daytime|忙于/mángyú/to be busy with|工作/gōngzuò/work|和/hé/and|学习/xuéxí/study|，|只有/zhǐyǒu/only|到了/dào le/when it gets to|晚上/wǎnshang/night|才/cái/only then|觉得/juéde/to feel|时间/shíjiān/time|属于/shǔyú/to belong to|自己/zìjǐ/oneself|。","Busy with work and study all day, they only feel their time is their own at night."],
+ ["然而/rán'ér/however|，|长期/chángqī/long-term|睡眠/shuìmián/sleep|不足/bùzú/insufficient|会/huì/can|对/duì/to|身体/shēntǐ/body|造成/zàochéng/to cause|严重/yánzhòng/serious|的/de/(particle)|伤害/shānghài/harm|。","However, long-term lack of sleep can seriously harm the body."],
+ ["研究/yánjiū/research|表明/biǎomíng/to show|，|经常/jīngcháng/often|熬夜/áoyè/to stay up late|的/de/(particle)|人/rén/people|更/gèng/more|容易/róngyì/easily|感到/gǎndào/to feel|疲劳/píláo/fatigue|，|注意力/zhùyìlì/attention|也/yě/also|难以/nányǐ/hard to|集中/jízhōng/to concentrate|。","Research shows people who often stay up late tire more easily and find it hard to concentrate."],
+ ["专家/zhuānjiā/experts|建议/jiànyì/to suggest|，|成年人/chéngniánrén/adults|每天/měitiān/every day|应该/yīnggāi/should|保证/bǎozhèng/to ensure|七/qī/seven|到/dào/to|八/bā/eight|个/gè/(measure word)|小时/xiǎoshí/hours|的/de/(particle)|睡眠/shuìmián/sleep|。","Experts suggest adults should get seven to eight hours of sleep a day."],
+ ["毕竟/bìjìng/after all|，|健康/jiànkāng/health|才/cái/(emphasis)|是/shì/to be|一切/yíqiè/everything|的/de/(possessive)|基础/jīchǔ/foundation|。","After all, health is the foundation of everything."]],
+ [["Why do many young people stay up late?",["Night is the only time that feels like their own","They sleep during the day","They work night shifts","Experts recommend it"],0],
+  ["How much sleep do experts suggest for adults?",["5–6 hours","6–7 hours","7–8 hours","9–10 hours"],2],
+  ["What happens to people who often stay up late?",["They tire easily and lose focus","They sleep better","They work faster","They eat more"],0],
+  ["What is called the foundation of everything?",["Money","Work","Health","Sleep"],2]]],
+[6,"慢生活","Slow living",[
+ ["在/zài/in|快节奏/kuài jiézòu/fast-paced|的/de/(particle)|城市/chéngshì/city|里/lǐ/in|，|“|慢生活/màn shēnghuó/slow living|”|逐渐/zhújiàn/gradually|成为/chéngwéi/to become|一种/yì zhǒng/a kind of|潮流/cháoliú/trend|。","In fast-paced cities, “slow living” is gradually becoming a trend."],
+ ["所谓/suǒwèi/so-called|慢生活/màn shēnghuó/slow living|，|并/bìng/(emphasis)|不/bù/not|意味着/yìwèizhe/to mean|懒惰/lǎnduò/lazy|或/huò/or|逃避/táobì/to escape|责任/zérèn/responsibility|。","So-called slow living doesn't mean being lazy or dodging responsibility."],
+ ["它/tā/it|提倡/tíchàng/to advocate|的/de/(particle)|是/shì/to be|放慢/fàngmàn/to slow down|脚步/jiǎobù/pace|，|用心/yòngxīn/attentively|体会/tǐhuì/to experience|生活/shēnghuó/life|中/zhōng/in|的/de/(particle)|每/měi/every|一个/yí gè/one|细节/xìjié/detail|。","What it advocates is slowing down and savoring every detail of life."],
+ ["比如/bǐrú/for example|，|亲手/qīnshǒu/with one's own hands|做/zuò/to make|一顿/yí dùn/a (meal)|饭/fàn/meal|，|或者/huòzhě/or|关掉/guāndiào/to switch off|手机/shǒujī/phone|，|安安静静/ān'ānjìngjìng/quietly|地/de/(adverb particle)|读/dú/to read|一/yì/one|本/běn/(measure word)|书/shū/book|。","For example, cooking a meal yourself, or switching off your phone and quietly reading a book."],
+ ["有人/yǒurén/some people|认为/rènwéi/to think|，|这种/zhè zhǒng/this kind of|生活方式/shēnghuó fāngshì/lifestyle|只/zhǐ/only|适合/shìhé/to suit|有钱/yǒuqián/wealthy|有/yǒu/to have|闲/xián/leisure|的/de/(particle)|人/rén/people|。","Some people think this lifestyle only suits those with money and free time."],
+ ["其实/qíshí/actually|，|慢/màn/slowness|不/bù/not|在于/zàiyú/to lie in|外在/wàizài/external|条件/tiáojiàn/conditions|，|而/ér/but rather|在于/zàiyú/to lie in|心态/xīntài/mindset|。","In fact, slowness isn't about outward circumstances but about your mindset."]],
+ [["According to the passage, slow living means…",["Being lazy","Avoiding responsibility","Savoring the details of life","Moving to the countryside"],2],
+  ["What does the writer say slow living really depends on?",["Money","Free time","Your mindset","Where you live"],2],
+  ["Which is given as an example of slow living?",["Cooking a meal yourself","Buying a new phone","Working overtime","Taking a taxi"],0],
+  ["Who do some people think slow living suits?",["Students","The wealthy with free time","City workers","Everyone"],1]]]
+];
+const parseToks=s=>s.split("|").map(x=>{const p=x.split("/");return p.length>2?{h:p[0],p:p[1],m:p[2]}:{h:p[0]}});
+const STORIES=SRAW.map((r,i)=>({id:"t"+i,lv:r[0],zh:r[1],en:r[2],sens:r[3].map(s=>({toks:parseToks(s[0]),en:s[1]})),qs:r[4]}));
+const WORDS={};
+CARDS.forEach(c=>c.toks.forEach(t=>{if(t.p&&!WORDS[t.h])WORDS[t.h]={p:t.p,m:t.m,lv:c.lv}}));
+STORIES.forEach(s=>s.sens.forEach(x=>x.toks.forEach(t=>{if(t.p&&!WORDS[t.h])WORDS[t.h]={p:t.p,m:t.m,lv:s.lv}})));
+/* split a word's pinyin into one syllable per character */
+const SYL=(()=>{const I=["","b","p","m","f","d","t","n","l","g","k","h","j","q","x","zh","ch","sh","r","z","c","s","y","w"],F=["a","o","e","i","u","ai","ei","ao","ou","an","en","ang","eng","ong","er","ia","ie","iao","iu","ian","in","iang","ing","iong","ua","uo","uai","ui","uan","un","uang","ue","ueng"],s=new Set(["r","er","ng","m","n"]);I.forEach(a=>F.forEach(b=>s.add(a+b)));return s})();
+function sylSplit(py,n){
+  const ch=[...py.normalize("NFC")],base=ch.map(c=>{const b=c.normalize("NFD")[0].toLowerCase();return /[a-z]/.test(b)?b:" "});
+  const memo={};
+  const go=(p,k)=>{while(p<base.length&&base[p]===" ")p++;if(k===0)return p>=base.length?[]:null;const key=p+","+k;if(key in memo)return memo[key];let r=null;
+    for(let l=Math.min(6,base.length-p);l>=1&&!r;l--){const sub=base.slice(p,p+l);if(sub.includes(" "))continue;if(SYL.has(sub.join(""))){const rest=go(p+l,k-1);if(rest)r=[ch.slice(p,p+l).join(""),...rest]}}
+    return memo[key]=r};
+  return go(0,n)||[];
+}
+const PYC="啊阿埃挨哎唉哀皑癌蔼矮艾碍爱隘鞍氨安俺按暗岸胺案肮昂盎凹敖熬翱袄傲奥懊澳芭捌扒叭吧笆八疤巴拔跋靶把耙坝霸罢爸白柏百摆佰败拜稗斑班搬扳般颁板版扮拌伴瓣半办绊邦帮梆榜膀绑棒磅蚌镑傍谤苞胞包褒剥薄雹保堡饱宝抱报暴豹鲍爆杯碑悲卑北辈背贝钡倍狈备惫焙被奔苯本笨崩绷甭泵蹦迸逼鼻比鄙笔彼碧蓖蔽毕毙毖币庇痹闭敝弊必辟壁臂避陛鞭边编贬扁便变卞辨辩辫遍标彪膘表鳖憋别瘪彬斌濒滨宾摈兵冰柄丙秉饼炳病并玻菠播拨钵波博勃搏铂箔伯帛舶脖膊渤泊驳捕卜哺补埠不布步簿部怖擦猜裁材才财睬踩采彩菜蔡餐参蚕残惭惨灿苍舱仓沧藏操糙槽曹草厕策侧册测层蹭插叉茬茶查碴搽察岔差诧拆柴豺搀掺蝉馋谗缠铲产阐颤昌猖场尝常长偿肠厂敞畅唱倡超抄钞朝嘲潮巢吵炒车扯撤掣彻澈郴臣辰尘晨忱沉陈趁衬撑称城橙成呈乘程惩澄诚承逞骋秤吃痴持匙池迟弛驰耻齿侈尺赤翅斥炽充冲虫崇宠抽酬畴踌稠愁筹仇绸瞅丑臭初出橱厨躇锄雏滁除楚础储矗搐触处揣川穿椽传船喘串疮窗幢床闯创吹炊捶锤垂春椿醇唇淳纯蠢戳绰疵茨磁雌辞慈瓷词此刺赐次聪葱囱匆从丛凑粗醋簇促蹿篡窜摧崔催脆瘁粹淬翠村存寸磋撮搓措挫错搭达答瘩打大呆歹傣戴带殆代贷袋待逮怠耽担丹单郸掸胆旦氮但惮淡诞弹蛋当挡党荡档刀捣蹈倒岛祷导到稻悼道盗德得的蹬灯登等瞪凳邓堤低滴迪敌笛狄涤翟嫡抵底地蒂第帝弟递缔颠掂滇碘点典靛垫电佃甸店惦奠淀殿碉叼雕凋刁掉吊钓调跌爹碟蝶迭谍叠丁盯叮钉顶鼎锭定订丢东冬董懂动栋侗恫冻洞兜抖斗陡豆逗痘都督毒犊独读堵睹赌杜镀肚度渡妒端短锻段断缎堆兑队对墩吨蹲敦顿囤钝盾遁掇哆多夺垛躲朵跺舵剁惰堕蛾峨鹅俄额讹娥恶厄扼遏鄂饿恩而儿耳尔饵洱二贰发罚筏伐乏阀法珐藩帆番翻樊矾钒繁凡烦反返范贩犯饭泛坊芳方肪房防妨仿访纺放菲非啡飞肥匪诽吠肺废沸费芬酚吩氛分纷坟焚汾粉奋份忿愤粪丰封枫蜂峰锋风疯烽逢冯缝讽奉凤佛否夫敷肤孵扶拂辐幅氟符伏俘服浮涪福袱弗甫抚辅俯釜斧脯腑府腐赴副覆赋复傅付阜父腹负富讣附妇缚咐噶嘎该改概钙盖溉干甘杆柑竿肝赶感秆敢赣冈刚钢缸肛纲岗港杠篙皋高膏羔糕搞镐稿告哥歌搁戈鸽胳疙割革葛格蛤阁隔铬个各给根跟耕更庚羹埂耿梗工攻功恭龚供躬公宫弓巩汞拱贡共钩勾沟苟狗垢构购够辜菇咕箍估沽孤姑鼓古蛊骨谷股故顾固雇刮瓜剐寡挂褂乖拐怪棺关官冠观管馆罐惯灌贯光广逛瑰规圭硅归龟闺轨鬼诡癸桂柜跪贵刽辊滚棍锅郭国果裹过哈骸孩海氦亥害骇酣憨邯韩含涵寒函喊罕翰撼捍旱憾悍焊汗汉夯杭航壕嚎豪毫郝好耗号浩呵喝荷菏核禾和何合盒貉阂河涸赫褐鹤贺嘿黑痕很狠恨哼亨横衡恒轰哄烘虹鸿洪宏弘红喉侯猴吼厚候后呼乎忽瑚壶葫胡蝴狐糊湖弧虎唬护互沪户花哗华猾滑画划化话槐徊怀淮坏欢环桓还缓换患唤痪豢焕涣宦幻荒慌黄磺蝗簧皇凰惶煌晃幌恍谎灰挥辉徽恢蛔回毁悔慧卉惠晦贿秽会烩汇讳诲绘荤昏婚魂浑混豁活伙火获或惑霍货祸击圾基机畸稽积箕肌饥迹激讥鸡姬绩缉吉极棘辑籍集及急疾汲即嫉级挤几脊己蓟技冀季伎祭剂悸济寄寂计记既忌际妓继纪嘉枷夹佳家加荚颊贾甲钾假稼价架驾嫁歼监坚尖笺间煎兼肩艰奸缄茧检柬碱硷拣捡简俭剪减荐槛鉴践贱见键箭件健舰剑饯渐溅涧建僵姜将浆江疆蒋桨奖讲匠酱降蕉椒礁焦胶交郊浇骄娇嚼搅铰矫侥脚狡角饺缴绞剿教酵轿较叫窖揭接皆秸街阶截劫节桔杰捷睫竭洁结解姐戒藉芥界借介疥诫届巾筋斤金今津襟紧锦仅谨进靳晋禁近烬浸尽劲荆兢茎睛晶鲸京惊精粳经井警景颈静境敬镜径痉靖竟竞净炯窘揪究纠玖韭久灸九酒厩救旧臼舅咎就疚鞠拘狙疽居驹菊局咀矩举沮聚拒据巨具距踞锯俱句惧炬剧捐鹃娟倦眷卷绢撅攫抉掘倔爵觉决诀绝均菌钧军君峻俊竣浚郡骏喀咖卡咯开揩楷凯慨刊堪勘坎砍看康慷糠扛抗亢炕考拷烤靠坷苛柯棵磕颗科壳咳可渴克刻客课肯啃垦恳坑吭空恐孔控抠口扣寇枯哭窟苦酷库裤夸垮挎跨胯块筷侩快宽款匡筐狂框矿眶旷况亏盔岿窥葵奎魁傀馈愧溃坤昆捆困括扩廓阔垃拉喇蜡腊辣啦莱来赖蓝婪栏拦篮阑兰澜谰揽览懒缆烂滥琅榔狼廊郎朗浪捞劳牢老佬姥酪烙涝勒乐雷镭蕾磊累儡垒擂肋类泪棱楞冷厘梨犁黎篱狸离漓理李里鲤礼莉荔吏栗丽厉励砾历利傈例俐痢立粒沥隶力璃哩俩联莲连镰廉怜涟帘敛脸链恋炼练粮凉梁粱良两辆量晾亮谅撩聊僚疗燎寥辽潦了撂镣廖料列裂烈劣猎琳林磷霖临邻鳞淋凛赁吝拎玲菱零龄铃伶羚凌灵陵岭领另令溜琉榴硫馏留刘瘤流柳六龙聋咙笼窿隆垄拢陇楼娄搂篓漏陋芦卢颅庐炉掳卤虏鲁麓碌露路赂鹿潞禄录陆戮驴吕铝侣旅履屡缕虑氯律率滤绿峦挛孪滦卵乱掠略抡轮伦仑沦纶论萝螺罗逻锣箩骡裸落洛骆络妈麻玛码蚂马骂嘛吗埋买麦卖迈脉瞒馒蛮满蔓曼慢漫谩芒茫盲氓忙莽猫茅锚毛矛铆卯茂冒帽貌贸么玫枚梅酶霉煤没眉媒镁每美昧寐妹媚门闷们萌蒙檬盟锰猛梦孟眯醚靡糜迷谜弥米秘觅泌蜜密幂棉眠绵冕免勉娩缅面苗描瞄藐秒渺庙妙蔑灭民抿皿敏悯闽明螟鸣铭名命谬摸摹蘑模膜磨摩魔抹末莫墨默沫漠寞陌谋牟某拇牡亩姆母墓暮幕募慕木目睦牧穆拿哪呐钠那娜纳氖乃奶耐奈南男难囊挠脑恼闹淖呢馁内嫩能妮霓倪泥尼拟你匿腻逆溺蔫拈年碾撵捻念娘酿鸟尿捏聂孽啮镊镍涅您柠狞凝宁拧泞牛扭钮纽脓浓农弄奴努怒女暖虐疟挪懦糯诺哦欧鸥殴藕呕偶沤啪趴爬帕怕琶拍排牌徘湃派攀潘盘磐盼畔判叛乓庞旁耪胖抛咆刨炮袍跑泡呸胚培裴赔陪配佩沛喷盆砰抨烹澎彭蓬棚硼篷膨朋鹏捧碰坯砒霹批披劈琵毗啤脾疲皮匹痞僻屁譬篇偏片骗飘漂瓢票撇瞥拼频贫品聘乒坪苹萍平凭瓶评屏坡泼颇婆破魄迫粕剖扑铺仆莆葡菩蒲埔朴圃普浦谱曝瀑期欺栖戚妻七凄漆柒沏其棋奇歧畦崎脐齐旗祈祁骑起岂乞企启契砌器气迄弃汽泣讫掐恰洽牵扦钎铅千迁签仟谦乾黔钱钳前潜遣浅谴堑嵌欠歉枪呛腔羌墙蔷强抢橇锹敲悄桥瞧乔侨巧鞘撬翘峭俏窍切茄且怯窃钦侵亲秦琴勤芹擒禽寝沁青轻氢倾卿清擎晴氰情顷请庆琼穷秋丘邱球求囚酋泅趋区蛆曲躯屈驱渠取娶龋趣去圈颧权醛泉全痊拳犬券劝缺炔瘸却鹊榷确雀裙群然燃冉染瓤壤攘嚷让饶扰绕惹热壬仁人忍韧任认刃妊纫扔仍日戎茸蓉荣融熔溶容绒冗揉柔肉茹蠕儒孺如辱乳汝入褥软阮蕊瑞锐闰润若弱撒洒萨腮鳃塞赛三叁伞散桑嗓丧搔骚扫嫂瑟色涩森僧莎砂杀刹沙纱傻啥煞筛晒珊苫杉山删煽衫闪陕擅赡膳善汕扇缮墒伤商赏晌上尚裳梢捎稍烧芍勺韶少哨邵绍奢赊蛇舌舍赦摄射慑涉社设砷申呻伸身深娠绅神沈审婶甚肾慎渗声生甥牲升绳省盛剩胜圣师失狮施湿诗尸虱十石拾时什食蚀实识史矢使屎驶始式示士世柿事拭誓逝势是嗜噬适仕侍释饰氏市恃室视试收手首守寿授售受瘦兽蔬枢梳殊抒输叔舒淑疏书赎孰熟薯暑曙署蜀黍鼠属术述树束戍竖墅庶数漱恕刷耍摔衰甩帅栓拴霜双爽谁水睡税吮瞬顺舜说硕朔烁斯撕嘶思私司丝死肆寺嗣四伺似饲巳松耸怂颂送宋讼诵搜艘擞嗽苏酥俗素速粟僳塑溯宿诉肃酸蒜算虽隋随绥髓碎岁穗遂隧祟孙损笋蓑梭唆缩琐索锁所塌他它她塔獭挞蹋踏胎苔抬台泰酞太态汰坍摊贪瘫滩坛檀痰潭谭谈坦毯袒碳探叹炭汤塘搪堂棠膛唐糖倘躺淌趟烫掏涛滔绦萄桃逃淘陶讨套特藤腾疼誊梯剔踢锑提题蹄啼体替嚏惕涕剃屉天添填田甜恬舔腆挑条迢眺跳贴铁帖厅听烃汀廷停亭庭挺艇通桐酮瞳同铜彤童桶捅筒统痛偷投头透凸秃突图徒途涂屠土吐兔湍团推颓腿蜕褪退吞屯臀拖托脱鸵陀驮驼椭妥拓唾挖哇蛙洼娃瓦袜歪外豌弯湾玩顽丸烷完碗挽晚皖惋宛婉万腕汪王亡枉网往旺望忘妄威巍微危韦违桅围唯惟为潍维苇萎委伟伪尾纬未蔚味畏胃喂魏位渭谓尉慰卫瘟温蚊文闻纹吻稳紊问嗡翁瓮挝蜗涡窝我斡卧握沃巫呜钨乌污诬屋无芜梧吾吴毋武五捂午舞伍侮坞戊雾晤物勿务悟误昔熙析西硒矽晰嘻吸锡牺稀息希悉膝夕惜熄烯溪汐犀檄袭席习媳喜铣洗系隙戏细瞎虾匣霞辖暇峡侠狭下厦夏吓掀锨先仙鲜纤咸贤衔舷闲涎弦嫌显险现献县腺馅羡宪陷限线相厢镶香箱襄湘乡翔祥详想响享项巷橡像向象萧硝霄削哮嚣销消宵淆晓小孝校肖啸笑效楔些歇蝎鞋协挟携邪斜胁谐写械卸蟹懈泄泻谢屑薪芯锌欣辛新忻心信衅星腥猩惺兴刑型形邢行醒幸杏性姓兄凶胸匈汹雄熊休修羞朽嗅锈秀袖绣墟戌需虚嘘须徐许蓄酗叙旭序畜恤絮婿绪续轩喧宣悬旋玄选癣眩绚靴薛学穴雪血勋熏循旬询寻驯巡殉汛训讯逊迅压押鸦鸭呀丫芽牙蚜崖衙涯雅哑亚讶焉咽阉烟淹盐严研蜒岩延言颜阎炎沿奄掩眼衍演艳堰燕厌砚雁唁彦焰宴谚验殃央鸯秧杨扬佯疡羊洋阳氧仰痒养样漾邀腰妖瑶摇尧遥窑谣姚咬舀药要耀椰噎耶爷野冶也页掖业叶曳腋夜液一壹医揖铱依伊衣颐夷遗移仪胰疑沂宜姨彝椅蚁倚已乙矣以艺抑易邑屹亿役臆逸肄疫亦裔意毅忆义益溢诣议谊译异翼翌绎茵荫因殷音阴姻吟银淫寅饮尹引隐印英樱婴鹰应缨莹萤营荧蝇迎赢盈影颖硬映哟拥佣臃痈庸雍踊蛹咏泳涌永恿勇用幽优悠忧尤由邮铀犹油游酉有友右佑釉诱又幼迂淤于盂榆虞愚舆余俞逾鱼愉渝渔隅予娱雨与屿禹宇语羽玉域芋郁吁遇喻峪御愈欲狱育誉浴寓裕预豫驭鸳渊冤元垣袁原援辕园员圆猿源缘远苑愿怨院曰约越跃钥岳粤月悦阅耘云郧匀陨允运蕴酝晕韵孕匝砸杂栽哉灾宰载再在咱攒暂赞赃脏葬遭糟凿藻枣早澡蚤躁噪造皂灶燥责择则泽贼怎增憎曾赠扎喳渣札轧铡闸眨栅榨咋乍炸诈摘斋宅窄债寨瞻毡詹粘沾盏斩辗崭展蘸栈占战站湛绽樟章彰漳张掌涨杖丈帐账仗胀瘴障招昭找沼赵照罩兆肇召遮折哲蛰辙者锗蔗这浙珍斟真甄砧臻贞针侦枕疹诊震振镇阵蒸挣睁征狰争怔整拯正政帧症郑证芝枝支吱蜘知肢脂汁之织职直植殖执值侄址指止趾只旨纸志挚掷至致置帜峙制智秩稚质炙痔滞治窒中盅忠钟衷终种肿重仲众舟周州洲诌粥轴肘帚咒皱宙昼骤珠株蛛朱猪诸诛逐竹烛煮拄瞩嘱主著柱助蛀贮铸筑住注祝驻抓爪拽专砖转撰赚篆桩庄装妆撞壮状椎锥追赘坠缀谆准捉拙卓桌琢茁酌啄着灼浊兹咨资姿滋淄孜紫仔籽滓子自渍字鬃棕踪宗综总纵邹走奏揍租足卒族祖诅阻组钻纂嘴醉最罪尊遵昨左佐柞做作坐座",PYP="a,ā,āi,āi,āi,āi,āi,ái,ái,ǎi,ǎi,ài,ài,ài,ài,ān,ān,ān,ǎn,àn,àn,àn,àn,àn,āng,áng,àng,āo,áo,áo,áo,ǎo,ào,ào,ào,ào,bā,bā,bā,bā,ba,bā,bā,bā,bā,bá,bá,bǎ,bǎ,bà,bà,bà,bà,bà,bái,bǎi,bǎi,bǎi,bǎi,bài,bài,bài,bān,bān,bān,bān,bān,bān,bǎn,bǎn,bàn,bàn,bàn,bàn,bàn,bàn,bàn,bāng,bāng,bāng,bǎng,bǎng,bǎng,bàng,bàng,bàng,bàng,bàng,bàng,bāo,bāo,bāo,bāo,bō,báo,báo,bǎo,bǎo,bǎo,bǎo,bào,bào,bào,bào,bào,bào,bēi,bēi,bēi,bēi,běi,bèi,bèi,bèi,bèi,bèi,bèi,bèi,bèi,bèi,bèi,bēn,běn,běn,bèn,bēng,bēng,béng,bèng,bèng,bèng,bī,bí,bǐ,bǐ,bǐ,bǐ,bì,bì,bì,bì,bì,bì,bì,bì,bì,bì,bì,bì,bì,pì,bì,bì,bì,bì,biān,biān,biān,biǎn,biǎn,biàn,biàn,biàn,biàn,biàn,biàn,biàn,biāo,biāo,biāo,biǎo,biē,biē,bié,biě,bīn,bīn,bīn,bīn,bīn,bìn,bīng,bīng,bǐng,bǐng,bǐng,bǐng,bǐng,bìng,bìng,bō,bō,bō,bō,bō,bō,bó,bó,bó,bó,bó,bó,bó,bó,bó,bó,bó,pō,bó,bǔ,bo,bǔ,bǔ,bù,bù,bù,bù,bù,bù,bù,cā,cāi,cái,cái,cái,cái,cǎi,cǎi,cǎi,cǎi,cài,cài,cān,cān,cán,cán,cán,cǎn,càn,cāng,cāng,cāng,cāng,cáng,cāo,cāo,cáo,cáo,cǎo,cè,cè,cè,cè,cè,céng,cèng,chā,chā,chá,chá,chá,chá,chá,chá,chà,chà,chà,chāi,chái,chái,chān,càn,chán,chán,chán,chán,chǎn,chǎn,chǎn,chàn,chāng,chāng,chǎng,cháng,cháng,zhǎng,cháng,cháng,chǎng,chǎng,chàng,chàng,chàng,chāo,chāo,chāo,cháo,cháo,cháo,cháo,chǎo,chǎo,chē,chě,chè,chè,chè,chè,chēn,chén,chén,chén,chén,chén,chén,chén,chèn,chèn,chēng,chēng,chéng,chéng,chéng,chéng,chéng,chéng,chéng,chéng,chéng,chéng,chěng,chěng,chèng,chī,chī,chí,shi,chí,chí,chí,chí,chǐ,chǐ,chǐ,chǐ,chì,chì,chì,chì,chōng,chōng,chóng,chóng,chǒng,chōu,chóu,chóu,chóu,chóu,chóu,chóu,chóu,chóu,chǒu,chǒu,chòu,chū,chū,chú,chú,chú,chú,chú,chú,chú,chǔ,chǔ,chǔ,chù,chù,chù,chù,chuāi,chuān,chuān,chuán,chuán,chuán,chuǎn,chuàn,chuāng,chuāng,chuáng,chuáng,chuǎng,chuàng,chuī,chuī,chuí,chuí,chuí,chūn,chūn,chún,chún,chún,chún,chǔn,chuō,chuò,cī,cí,cí,cí,cí,cí,cí,cí,cǐ,cì,cì,cì,cōng,cōng,cōng,cōng,cóng,cóng,còu,cū,cù,cù,cù,cuān,cuàn,cuàn,cuī,cuī,cuī,cuì,cuì,cuì,cuì,cuì,cūn,cún,cùn,cuō,cuō,cuō,cuò,cuò,cuò,dā,dá,dá,dā,dǎ,dà,dāi,dǎi,dǎi,dài,dài,dài,dài,dài,dài,dài,dǎi,dài,dān,dān,dān,dān,dān,dǎn,dǎn,dàn,dàn,dàn,dàn,dàn,dàn,dàn,dàn,dāng,dǎng,dǎng,dàng,dàng,dāo,dǎo,dǎo,dào,dǎo,dǎo,dǎo,dào,dào,dào,dào,dào,dé,dé,de,dēng,dēng,dēng,děng,dèng,dèng,dèng,dī,dī,dī,dí,dí,dí,dí,dí,dí,dí,dǐ,dǐ,dì,dì,dì,dì,dì,dì,dì,diān,diān,diān,diǎn,diǎn,diǎn,diàn,diàn,diàn,diàn,diān,diàn,diàn,diàn,diàn,diàn,diāo,diāo,diāo,diāo,diāo,diào,diào,diào,diào,diē,diē,dié,dié,dié,dié,dié,dīng,dīng,dīng,dīng,dǐng,dǐng,dìng,dìng,dìng,diū,dōng,dōng,dǒng,dǒng,dòng,dòng,dòng,dòng,dòng,dòng,dōu,dǒu,dòu,dǒu,dòu,dòu,dòu,dōu,dū,dú,dú,dú,dú,dǔ,dǔ,dǔ,dù,dù,dù,dù,dù,dù,duān,duǎn,duàn,duàn,duàn,duàn,duī,duì,duì,duì,dūn,dūn,dūn,dūn,dùn,dùn,dùn,dùn,dùn,duō,duō,duō,duó,duǒ,duǒ,duǒ,duò,duò,duò,duò,duò,é,é,é,é,é,é,é,è,è,è,è,è,è,ēn,ér,ér,ěr,ěr,ěr,ěr,èr,èr,fā,fá,fá,fá,fá,fá,fǎ,fà,fān,fān,fān,fān,fán,fán,fán,fán,fán,fán,fǎn,fǎn,fàn,fàn,fàn,fàn,fàn,fāng,fāng,fāng,fáng,fáng,fáng,fáng,fǎng,fǎng,fǎng,fàng,fēi,fēi,fēi,fēi,féi,fěi,fěi,fèi,fèi,fèi,fèi,fèi,fēn,fēn,fēn,fēn,fēn,fēn,fén,fén,fén,fěn,fèn,fèn,fèn,fèn,fèn,fēng,fēng,fēng,fēng,fēng,fēng,fēng,fēng,fēng,féng,féng,fèng,fěng,fèng,fèng,fú,fǒu,fū,fū,fū,fū,fú,fú,fú,fú,fú,fú,fú,fú,fú,fú,fú,fú,fú,fú,fǔ,fǔ,fǔ,fǔ,fǔ,fǔ,pú,fǔ,fǔ,fǔ,fù,fù,fù,fù,fù,fù,fù,fù,fù,fù,fù,fù,fù,fù,fù,fù,fù,gá,gā,gāi,gǎi,gài,gài,gài,gài,gàn,gān,gān,gān,gān,gān,gǎn,gǎn,gǎn,gǎn,gàn,gāng,gāng,gāng,gāng,gāng,gāng,gǎng,gǎng,gāng,gāo,gāo,gāo,gāo,gāo,gāo,gǎo,gǎo,gǎo,gào,gē,gē,gē,gē,gē,gē,gē,gē,gé,gé,gé,há,gé,gé,gè,gè,gè,gěi,gēn,gēn,gēng,gèng,gēng,gēng,gěng,gěng,gěng,gōng,gōng,gōng,gōng,gōng,gōng,gōng,gōng,gōng,gōng,gǒng,gǒng,gǒng,gòng,gòng,gōu,gōu,gōu,gǒu,gǒu,gòu,gòu,gòu,gòu,gū,gū,gū,gū,gū,gū,gū,gū,gǔ,gǔ,gǔ,gǔ,gǔ,gǔ,gù,gù,gù,gù,guā,guā,guǎ,guǎ,guà,guà,guāi,guǎi,guài,guān,guān,guān,guān,guān,guǎn,guǎn,guàn,guàn,guàn,guàn,guāng,guǎng,guàng,guī,guī,guī,guī,guī,guī,guī,guǐ,guǐ,guǐ,guǐ,guì,guì,guì,guì,guì,gǔn,gǔn,gùn,guō,guō,guó,guǒ,guǒ,guò,hā,hái,hái,hǎi,hài,hài,hài,hài,hān,hān,hán,hán,hán,hán,hán,hán,hǎn,hǎn,hàn,hàn,hàn,hàn,hàn,hàn,hàn,hàn,hàn,hāng,háng,háng,háo,háo,háo,háo,hǎo,hǎo,hào,hào,hào,hē,hē,hé,hé,hé,hé,hé,hé,hé,hé,háo,hé,hé,hé,hè,hè,hè,hè,hēi,hēi,hén,hěn,hěn,hèn,hēng,hēng,héng,héng,héng,hōng,hǒng,hōng,hóng,hóng,hóng,hóng,hóng,hóng,hóu,hóu,hóu,hǒu,hòu,hòu,hòu,hū,hū,hū,hú,hú,hú,hú,hú,hú,hú,hú,hú,hǔ,hǔ,hù,hù,hù,hù,huā,huā,huá,huá,huá,huà,huà,huà,huà,huái,huái,huái,huái,huài,huān,huán,huán,hái,huǎn,huàn,huàn,huàn,huàn,huàn,huàn,huàn,huàn,huàn,huāng,huāng,huáng,huáng,huáng,huáng,huáng,huáng,huáng,huáng,huǎng,huǎng,huǎng,huǎng,huī,huī,huī,huī,huī,huí,huí,huǐ,huǐ,huì,huì,huì,huì,huì,huì,huì,huì,huì,huì,huì,huì,hūn,hūn,hūn,hún,hún,hùn,huō,huó,huǒ,huǒ,huò,huò,huò,huò,huò,huò,jī,jī,jī,jī,jī,jī,jī,jī,jī,jī,jì,jī,jī,jī,jī,jì,jī,jí,jí,jí,jí,jí,jí,jí,jí,jí,jí,jí,jí,jí,jǐ,jǐ,jí,jǐ,jì,jì,jì,jì,jì,jì,jì,jì,jì,jì,jì,jì,jì,jì,jì,jì,jì,jì,jì,jiā,jiā,jiā,jiā,jiā,jiā,jiá,jiá,jiǎ,jiǎ,jiǎ,jiǎ,jià,jià,jià,jià,jià,jiān,jiān,jiān,jiān,jiān,jiān,jiān,jiān,jiān,jiān,jiān,jiān,jiǎn,jiǎn,jiǎn,jiǎn,jiǎn,jiǎn,jiǎn,jiǎn,jiǎn,jiǎn,jiǎn,jiàn,kǎn,jiàn,jiàn,jiàn,jiàn,jiàn,jiàn,jiàn,jiàn,jiàn,jiàn,jiàn,jiàn,jiàn,jiàn,jiàn,jiāng,jiāng,jiāng,jiāng,jiāng,jiāng,jiǎng,jiǎng,jiǎng,jiǎng,jiàng,jiàng,jiàng,jiāo,jiāo,jiāo,jiāo,jiāo,jiāo,jiāo,jiāo,jiāo,jiāo,jué,jiǎo,jiǎo,jiǎo,jiǎo,jiǎo,jiǎo,jiǎo,jiǎo,jiǎo,jiǎo,jiǎo,jiào,jiào,jiào,jiào,jiào,jiào,jiē,jiē,jiē,jiē,jiē,jiē,jié,jié,jié,jú,jié,jié,jié,jié,jié,jié,jiě,jiě,jiè,jí,jiè,jiè,jiè,jiè,jiè,jiè,jiè,jīn,jīn,jīn,jīn,jīn,jīn,jīn,jǐn,jǐn,jǐn,jǐn,jìn,jìn,jìn,jìn,jìn,jìn,jìn,jǐn,jìn,jīng,jīng,jīng,jīng,jīng,jīng,jīng,jīng,jīng,jīng,jīng,jǐng,jǐng,jǐng,jǐng,jìng,jìng,jìng,jìng,jìng,jìng,jìng,jìng,jìng,jìng,jiǒng,jiǒng,jiū,jiū,jiū,jiǔ,jiǔ,jiǔ,jiǔ,jiǔ,jiǔ,jiù,jiù,jiù,jiù,jiù,jiù,jiù,jiù,jū,jū,jū,jū,jū,jū,jú,jú,jǔ,jǔ,jǔ,jǔ,jù,jù,jù,jù,jù,jù,jù,jù,jù,jù,jù,jù,jù,juān,juān,juān,juàn,juàn,juǎn,juàn,juē,jué,jué,jué,jué,jué,jué,jué,jué,jué,jūn,jūn,jūn,jūn,jūn,jùn,jùn,jùn,jùn,jùn,jùn,kā,kā,kǎ,gē,kāi,kāi,kǎi,kǎi,kǎi,kān,kān,kān,kǎn,kǎn,kàn,kāng,kāng,kāng,káng,kàng,kàng,kàng,kǎo,kǎo,kǎo,kào,kě,kē,kē,kē,kē,kē,kē,ké,ké,kě,kě,kè,kè,kè,kè,kěn,kěn,kěn,kěn,kēng,kēng,kōng,kǒng,kǒng,kòng,kōu,kǒu,kòu,kòu,kū,kū,kū,kǔ,kù,kù,kù,kuā,kuǎ,kuà,kuà,kuà,kuài,kuài,kuài,kuài,kuān,kuǎn,kuāng,kuāng,kuáng,kuāng,kuàng,kuàng,kuàng,kuàng,kuī,kuī,kuī,kuī,kuí,kuí,kuí,guī,kuì,kuì,kuì,kūn,kūn,kǔn,kùn,kuò,kuò,kuò,kuò,lā,lā,lǎ,là,là,là,la,lái,lái,lài,lán,lán,lán,lán,lán,lán,lán,lán,lán,lǎn,lǎn,lǎn,lǎn,làn,làn,láng,láng,láng,láng,láng,lǎng,làng,lāo,láo,láo,lǎo,lǎo,lǎo,lào,lào,lào,lēi,lè,léi,léi,lěi,lěi,lèi,lěi,lěi,léi,lē,lèi,lèi,léng,léng,lěng,lí,lí,lí,lí,lí,lí,lí,lí,lǐ,lǐ,lǐ,lǐ,lǐ,lì,lì,lì,lì,lì,lì,lì,lì,lì,lì,lì,lì,lì,lì,lì,lì,lì,lì,lì,lí,lī,liǎ,lián,lián,lián,lián,lián,lián,lián,lián,liǎn,liǎn,liàn,liàn,liàn,liàn,liáng,liáng,liáng,liáng,liáng,liǎng,liàng,liàng,liàng,liàng,liàng,liāo,liáo,liáo,liáo,liáo,liáo,liáo,lǎo,le,liào,liào,liào,liào,liè,liè,liè,liè,liè,lín,lín,lín,lín,lín,lín,lín,lín,lǐn,lìn,lìn,līn,líng,líng,líng,líng,líng,líng,líng,líng,líng,líng,lǐng,lǐng,lìng,lìng,liū,liú,liú,liú,liú,liú,liú,liú,liú,liǔ,liù,lóng,lóng,lóng,lóng,lóng,lóng,lǒng,lǒng,lǒng,lóu,lóu,lǒu,lǒu,lòu,lòu,lú,lú,lú,lú,lú,lǔ,lǔ,lǔ,lǔ,lù,lù,lù,lù,lù,lù,lù,lù,lù,lù,lù,lǘ,lǚ,lǚ,lǚ,lǚ,lǚ,lǚ,lǚ,lǜ,lǜ,lǜ,lǜ,lǜ,lǜ,luán,luán,luán,luán,luǎn,luàn,lüè,lüè,lūn,lún,lún,lún,lún,lún,lùn,luó,luó,luó,luó,luó,luó,luó,luǒ,luò,luò,luò,luò,mā,má,mǎ,mǎ,mǎ,mǎ,mà,ma,ma,mái,mǎi,mài,mài,mài,mài,mán,mán,mán,mǎn,màn,màn,màn,màn,mán,máng,máng,máng,máng,máng,mǎng,māo,máo,máo,máo,máo,mǎo,mǎo,mào,mào,mào,mào,mào,me,méi,méi,méi,méi,méi,méi,méi,méi,méi,měi,měi,měi,mèi,mèi,mèi,mèi,mén,mèn,men,méng,méng,méng,méng,měng,měng,mèng,mèng,mī,mí,mí,mí,mí,mí,mí,mǐ,mì,mì,mì,mì,mì,mì,mián,mián,mián,miǎn,miǎn,miǎn,miǎn,miǎn,miàn,miáo,miáo,miáo,miǎo,miǎo,miǎo,miào,miào,miè,miè,mín,mǐn,mǐn,mǐn,mǐn,mǐn,míng,míng,míng,míng,míng,mìng,miù,mō,mó,mó,mó,mó,mó,mó,mó,mǒ,mò,mò,mò,mò,mò,mò,mò,mò,móu,móu,mǒu,mǔ,mǔ,mǔ,mǔ,mǔ,mù,mù,mù,mù,mù,mù,mù,mù,mù,mù,ná,nǎ,nà,nà,nà,nà,nà,nǎi,nǎi,nǎi,nài,nài,nán,nán,nán,náng,náo,nǎo,nǎo,nào,nào,ne,něi,nèi,nèn,néng,nī,ní,ní,ní,ní,nǐ,nǐ,nì,nì,nì,nì,niān,niān,nián,niǎn,niǎn,niǎn,niàn,niáng,niàng,niǎo,niào,niē,niè,niè,niè,niè,niè,niè,nín,níng,níng,níng,níng,níng,nìng,niú,niǔ,niǔ,niǔ,nóng,nóng,nóng,nòng,nú,nǔ,nù,nǚ,nuǎn,nüè,nüè,nuó,nuò,nuò,nuò,ó,ōu,ōu,ōu,ǒu,ǒu,ǒu,ōu,pā,pā,pá,pà,pà,pá,pāi,pái,pái,pái,pài,pài,pān,pān,pán,pán,pàn,pàn,pàn,pàn,pāng,páng,páng,pǎng,pàng,pāo,páo,páo,pào,páo,pǎo,pào,pēi,pēi,péi,péi,péi,péi,pèi,pèi,pèi,pēn,pén,pēng,pēng,pēng,pēng,péng,péng,péng,péng,péng,péng,péng,péng,pěng,pèng,pī,pī,pī,pī,pī,pī,pí,pí,pí,pí,pí,pí,pǐ,pǐ,pì,pì,pì,piān,piān,piàn,piàn,piāo,piāo,piáo,piào,piē,piē,pīn,pín,pín,pǐn,pìn,pīng,píng,píng,píng,píng,píng,píng,píng,píng,pō,pō,pǒ,pó,pò,pò,pò,pò,pōu,pū,pù,pū,pú,pú,pú,pú,pǔ,pǔ,pǔ,pǔ,pǔ,pǔ,pù,pù,qī,qī,qī,qī,qī,qī,qī,qī,qī,qī,qí,qí,qí,qí,qí,qí,qí,qí,qí,qí,qí,qí,qǐ,qǐ,qǐ,qǐ,qǐ,qì,qì,qì,qì,qì,qì,qì,qì,qì,qiā,qià,qià,qiān,qiān,qiān,qiān,qiān,qiān,qiān,qiān,qiān,qián,qián,qián,qián,qián,qián,qiǎn,qiǎn,qiǎn,qiàn,qiàn,qiàn,qiàn,qiāng,qiāng,qiāng,qiāng,qiáng,qiáng,qiáng,qiǎng,qiāo,qiāo,qiāo,qiāo,qiáo,qiáo,qiáo,qiáo,qiǎo,qiào,qiào,qiào,qiào,qiào,qiào,qiè,jiā,qiě,qiè,qiè,qīn,qīn,qīn,qín,qín,qín,qín,qín,qín,qǐn,qìn,qīng,qīng,qīng,qīng,qīng,qīng,qíng,qíng,qíng,qíng,qǐng,qǐng,qìng,qióng,qióng,qiū,qiū,qiū,qiú,qiú,qiú,qiú,qiú,qū,qū,qū,qū,qū,qū,qū,qú,qǔ,qǔ,qǔ,qù,qù,quān,quán,quán,quán,quán,quán,quán,quán,quǎn,quàn,quàn,quē,guì,qué,què,què,què,què,què,qún,qún,rán,rán,rǎn,rǎn,ráng,rǎng,rǎng,rǎng,ràng,ráo,rǎo,rào,rě,rè,rén,rén,rén,rěn,rèn,rèn,rèn,rèn,rèn,rèn,rēng,réng,rì,róng,rōng,róng,róng,róng,róng,róng,róng,róng,rǒng,róu,róu,ròu,rú,rú,rú,rú,rú,rǔ,rǔ,rǔ,rù,rù,ruǎn,ruǎn,ruǐ,ruì,ruì,rùn,rùn,ruò,ruò,sā,sǎ,sà,sāi,sāi,sāi,sài,sān,sān,sǎn,sàn,sāng,sǎng,sàng,sāo,sāo,sǎo,sǎo,sè,sè,sè,sēn,sēng,shā,shā,shā,shā,shā,shā,shǎ,shá,shā,shāi,shài,shān,shān,shān,shān,shān,shān,shān,shǎn,shǎn,shàn,shàn,shàn,shàn,shàn,shàn,shàn,shāng,shāng,shāng,shǎng,shǎng,shàng,shàng,shang,shāo,shāo,shāo,shāo,sháo,sháo,sháo,shǎo,shào,shào,shào,shē,shē,shé,shé,shě,shè,shè,shè,shè,shè,shè,shè,shēn,shēn,shēn,shēn,shēn,shēn,shēn,shēn,shén,shěn,shěn,shěn,shèn,shèn,shèn,shèn,shēng,shēng,shēng,shēng,shēng,shéng,shěng,shèng,shèng,shèng,shèng,shī,shī,shī,shī,shī,shī,shī,shī,shí,shí,shí,shí,shén,shí,shí,shí,shí,shǐ,shǐ,shǐ,shǐ,shǐ,shǐ,shì,shì,shì,shì,shì,shì,shì,shì,shì,shì,shì,shì,shì,shì,shì,shì,shì,shì,shì,shì,shì,shì,shì,shì,shōu,shǒu,shǒu,shǒu,shòu,shòu,shòu,shòu,shòu,shòu,shū,shū,shū,shū,shū,shū,shū,shū,shū,shū,shū,shú,shú,shú,shǔ,shǔ,shǔ,shǔ,shǔ,shǔ,shǔ,shǔ,shù,shù,shù,shù,shù,shù,shù,shù,shù,shù,shù,shuā,shuǎ,shuāi,shuāi,shuǎi,shuài,shuān,shuān,shuāng,shuāng,shuǎng,shuí,shuǐ,shuì,shuì,shǔn,shùn,shùn,shùn,shuō,shuò,shuò,shuò,sī,sī,sī,sī,sī,sī,sī,sǐ,sì,sì,sì,sì,cì,shì,sì,sì,sōng,sǒng,sǒng,sòng,sòng,sòng,sòng,sòng,sōu,sōu,sǒu,sòu,sū,sū,sú,sù,sù,sù,sù,sù,sù,sù,sù,sù,suān,suàn,suàn,suī,suí,suí,suí,suǐ,suì,suì,suì,suì,suì,suì,sūn,sǔn,sǔn,suō,suō,suō,suō,suǒ,suǒ,suǒ,suǒ,tā,tā,tā,tā,tǎ,tǎ,tà,tà,tà,tāi,tái,tái,tái,tài,tài,tài,tài,tài,tān,tān,tān,tān,tān,tán,tán,tán,tán,tán,tán,tǎn,tǎn,tǎn,tàn,tàn,tàn,tàn,tāng,táng,táng,táng,táng,táng,táng,táng,tǎng,tǎng,tǎng,tàng,tàng,tāo,tāo,tāo,tāo,táo,táo,táo,táo,táo,tǎo,tào,tè,téng,téng,téng,téng,tī,tī,tī,tī,tí,tí,tí,tí,tǐ,tì,tì,tì,tì,tì,tì,tiān,tiān,tián,tián,tián,tián,tiǎn,tiǎn,tiāo,tiáo,tiáo,tiào,tiào,tiē,tiě,tiē,tīng,tīng,tīng,tīng,tíng,tíng,tíng,tíng,tǐng,tǐng,tōng,tóng,tóng,tóng,tóng,tóng,tóng,tóng,tǒng,tǒng,tǒng,tǒng,tòng,tōu,tóu,tóu,tòu,tū,tū,tū,tú,tú,tú,tú,tú,tǔ,tǔ,tù,tuān,tuán,tuī,tuí,tuǐ,tuì,tuì,tuì,tūn,tún,tún,tuō,tuō,tuō,tuó,tuó,tuó,tuó,tuǒ,tuǒ,tuò,tuò,wā,wa,wā,wā,wá,wǎ,wà,wāi,wài,wān,wān,wān,wán,wán,wán,wán,wán,wǎn,wǎn,wǎn,wǎn,wǎn,wǎn,wǎn,wàn,wàn,wāng,wáng,wáng,wǎng,wǎng,wǎng,wàng,wàng,wàng,wàng,wēi,wēi,wēi,wēi,wéi,wéi,wéi,wéi,wéi,wéi,wèi,wéi,wéi,wěi,wēi,wěi,wěi,wěi,wěi,wěi,wèi,wèi,wèi,wèi,wèi,wèi,wèi,wèi,wèi,wèi,wèi,wèi,wèi,wēn,wēn,wén,wén,wén,wén,wěn,wěn,wěn,wèn,wēng,wēng,wèng,wō,wō,wō,wō,wǒ,wò,wò,wò,wò,wū,wū,wū,wū,wū,wū,wū,wú,wú,wú,wú,wú,wú,wǔ,wǔ,wǔ,wǔ,wǔ,wǔ,wǔ,wù,wù,wù,wù,wù,wù,wù,wù,wù,xī,xī,xī,xī,xī,xì,xī,xī,xī,xī,xī,xī,xī,xī,xī,xī,xī,xī,xī,xī,xī,xī,xī,xí,xí,xí,xí,xí,xǐ,xǐ,xǐ,xì,xì,xì,xì,xiā,xiā,xiá,xiá,xiá,xiá,xiá,xiá,xiá,xià,shà,xià,xià,xiān,xiān,xiān,xiān,xiān,xiān,xián,xián,xián,xián,xián,xián,xián,xián,xiǎn,xiǎn,xiàn,xiàn,xiàn,xiàn,xiàn,xiàn,xiàn,xiàn,xiàn,xiàn,xiāng,xiāng,xiāng,xiāng,xiāng,xiāng,xiāng,xiāng,xiáng,xiáng,xiáng,xiǎng,xiǎng,xiǎng,xiàng,xiàng,xiàng,xiàng,xiàng,xiàng,xiāo,xiāo,xiāo,xuē,xiāo,xiāo,xiāo,xiāo,xiāo,xiáo,xiǎo,xiǎo,xiào,xiào,xiào,xiào,xiào,xiào,xiē,xiē,xiē,xiē,xié,xié,xié,xié,xié,xié,xié,xié,xiě,xiè,xiè,xiè,xiè,xiè,xiè,xiè,xiè,xīn,xīn,xīn,xīn,xīn,xīn,xīn,xīn,xìn,xìn,xīng,xīng,xīng,xīng,xīng,xíng,xíng,xíng,xíng,xíng,xǐng,xìng,xìng,xìng,xìng,xiōng,xiōng,xiōng,xiōng,xiōng,xióng,xióng,xiū,xiū,xiū,xiǔ,xiù,xiù,xiù,xiù,xiù,xū,xū,xū,xū,xū,xū,xú,xǔ,xù,xù,xù,xù,xù,chù,xù,xù,xù,xù,xù,xuān,xuān,xuān,xuán,xuán,xuán,xuǎn,xuǎn,xuàn,xuàn,xuē,xuē,xué,xué,xuě,xuè,xūn,xūn,xún,xún,xún,xún,xùn,xún,xùn,xùn,xùn,xùn,xùn,xùn,yā,yā,yā,yā,ya,yā,yá,yá,yá,yá,yá,yá,yǎ,yǎ,yà,yà,yān,yàn,yān,yān,yān,yán,yán,yán,yán,yán,yán,yán,yán,yán,yán,yán,yǎn,yǎn,yǎn,yǎn,yǎn,yàn,yàn,yàn,yàn,yàn,yàn,yàn,yàn,yàn,yàn,yàn,yàn,yāng,yāng,yāng,yāng,yáng,yáng,yáng,yáng,yáng,yáng,yáng,yǎng,yǎng,yǎng,yǎng,yàng,yàng,yāo,yāo,yāo,yáo,yáo,yáo,yáo,yáo,yáo,yáo,yǎo,yǎo,yào,yào,yào,yē,yē,yé,yé,yě,yě,yě,yè,yē,yè,yè,yè,yè,yè,yè,yī,yī,yī,yī,yī,yī,yī,yī,yí,yí,yí,yí,yí,yí,yí,yí,yí,yí,yí,yǐ,yǐ,yǐ,yǐ,yǐ,yǐ,yǐ,yì,yì,yì,yì,yì,yì,yì,yì,yì,yì,yì,yì,yì,yì,yì,yì,yì,yì,yì,yì,yì,yì,yì,yì,yì,yì,yì,yīn,yīn,yīn,yīn,yīn,yīn,yīn,yín,yín,yín,yín,yǐn,yǐn,yǐn,yǐn,yìn,yīng,yīng,yīng,yīng,yīng,yīng,yíng,yíng,yíng,yíng,yíng,yíng,yíng,yíng,yǐng,yǐng,yìng,yìng,yō,yōng,yōng,yōng,yōng,yōng,yōng,yǒng,yǒng,yǒng,yǒng,yǒng,yǒng,yǒng,yǒng,yòng,yōu,yōu,yōu,yōu,yóu,yóu,yóu,yóu,yóu,yóu,yóu,yǒu,yǒu,yǒu,yòu,yòu,yòu,yòu,yòu,yòu,yū,yū,yú,yú,yú,yú,yú,yú,yú,yú,yú,yú,yú,yú,yú,yú,yǔ,yú,yǔ,yǔ,yǔ,yǔ,yǔ,yǔ,yǔ,yù,yù,yù,yù,xū,yù,yù,yù,yù,yù,yù,yù,yù,yù,yù,yù,yù,yù,yù,yù,yuān,yuān,yuān,yuán,yuán,yuán,yuán,yuán,yuán,yuán,yuán,yuán,yuán,yuán,yuán,yuǎn,yuàn,yuàn,yuàn,yuàn,yuē,yuē,yuè,yuè,yào,yuè,yuè,yuè,yuè,yuè,yún,yún,yún,yún,yǔn,yǔn,yùn,yùn,yùn,yūn,yùn,yùn,zā,zá,zá,zāi,zāi,zāi,zǎi,zài,zài,zài,zán,zǎn,zàn,zàn,zāng,zàng,zàng,zāo,zāo,záo,zǎo,zǎo,zǎo,zǎo,zǎo,zào,zào,zào,zào,zào,zào,zé,zé,zé,zé,zéi,zěn,zēng,zēng,céng,zèng,zhā,zhā,zhā,zhá,yà,zhá,zhá,zhǎ,zhà,zhà,zǎ,zhà,zhà,zhà,zhāi,zhāi,zhái,zhǎi,zhài,zhài,zhān,zhān,zhān,zhān,zhān,zhǎn,zhǎn,niǎn,zhǎn,zhǎn,zhàn,zhàn,zhàn,zhàn,zhàn,zhàn,zhàn,zhāng,zhāng,zhāng,zhāng,zhāng,zhǎng,zhǎng,zhàng,zhàng,zhàng,zhàng,zhàng,zhàng,zhàng,zhàng,zhāo,zhāo,zhǎo,zhǎo,zhào,zhào,zhào,zhào,zhào,zhào,zhē,zhé,zhé,zhé,zhé,zhě,zhě,zhè,zhè,zhè,zhēn,zhēn,zhēn,zhēn,zhēn,zhēn,zhēn,zhēn,zhēn,zhěn,zhěn,zhěn,zhèn,zhèn,zhèn,zhèn,zhēng,zhēng,zhēng,zhēng,zhēng,zhēng,zhēng,zhěng,zhěng,zhèng,zhèng,zhēn,zhèng,zhèng,zhèng,zhī,zhī,zhī,zhī,zhī,zhī,zhī,zhī,zhī,zhī,zhī,zhí,zhí,zhí,zhí,zhí,zhí,zhí,zhǐ,zhǐ,zhǐ,zhǐ,zhǐ,zhǐ,zhǐ,zhì,zhì,zhì,zhì,zhì,zhì,zhì,zhì,zhì,zhì,zhì,zhì,zhì,zhì,zhì,zhì,zhì,zhì,zhōng,zhōng,zhōng,zhōng,zhōng,zhōng,zhǒng,zhǒng,zhòng,zhòng,zhòng,zhōu,zhōu,zhōu,zhōu,zhōu,zhōu,zhóu,zhǒu,zhǒu,zhòu,zhòu,zhòu,zhòu,zhòu,zhū,zhū,zhū,zhū,zhū,zhū,zhū,zhú,zhú,zhú,zhǔ,zhǔ,zhǔ,zhǔ,zhǔ,zhù,zhù,zhù,zhù,zhù,zhù,zhù,zhù,zhù,zhù,zhù,zhuā,zhǎo,zhuāi,zhuān,zhuān,zhuǎn,zhuàn,zhuàn,zhuàn,zhuāng,zhuāng,zhuāng,zhuāng,zhuàng,zhuàng,zhuàng,chuí,zhuī,zhuī,zhuì,zhuì,zhuì,zhūn,zhǔn,zhuō,zhuō,zhuó,zhuō,zuó,zhuó,zhuó,zhuó,zhe,zhuó,zhuó,zī,zī,zī,zī,zī,zī,zī,zǐ,zǎi,zǐ,zǐ,zi,zì,zì,zì,zōng,zōng,zōng,zōng,zōng,zǒng,zòng,zōu,zǒu,zòu,zòu,zū,zú,zú,zú,zǔ,zǔ,zǔ,zǔ,zuān,zuǎn,zuǐ,zuì,zuì,zuì,zūn,zūn,zuó,zuǒ,zuǒ,zhà,zuò,zuò,zuò,zuò,xìng";
+const PYMAP={};{const cs=[...PYC],ps=PYP.split(",");cs.forEach((c,i)=>PYMAP[c]=ps[i])}
+const pyOf=ch=>PYMAP[ch]||"";
+const pyBase=py=>py.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const pyTone=py=>{const t=[...py.normalize("NFD")].map(c=>({"\u0304":1,"\u0301":2,"\u030c":3,"\u0300":4})[c]).filter(Boolean);return t.length?t[0]:5};
+const pyInitial=b=>(b.match(/^(zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])/)||[""])[0];
+function charInfo(word){
+  const cs=[...word],ps=sylSplit(WORDS[word]?WORDS[word].p:"",cs.length);
+  return cs.map((c,i)=>({c,p:ps[i]||"",also:Object.keys(WORDS).filter(w=>w!==word&&w.includes(c)).slice(0,3)}));
+}
+const $=id=>document.getElementById(id);
+const today=()=>{const d=new Date();return Math.floor((d-d.getTimezoneOffset()*6e4)/864e5)};
+const KEY="hsk-reader-v1";
+const fresh=()=>({v:1,t:0,cards:{},nd:{day:0,n:0},rv:{day:0,n:0},words:{},sp:{n:0,sum:0},lc:{},lnd:{day:0,n:0},ls:{n:0,sum:0},wc:{},st:{},pr:{words:{},sounds:{}},wl:{},ww:{},wwnd:{day:0,n:0},lwnd:{day:0,n:0},lst:{},set:{lv:[1],per:10,py:false,lm:"mc",rm:"sent",tr:false,auto:true,sm:"read",lmode:"sent",ws:"read",theme:"system"}});
+let S=fresh();
+try{const j=localStorage.getItem(KEY);if(j)S=Object.assign(fresh(),JSON.parse(j))}catch(e){}
+S.set=Object.assign(fresh().set,S.set);
+let queue=[],cur=null,revealed=false;
+let tapped=new Set(),result=null,listening=false,heardFinal="",heardPartial="",msg="";
+
+/* ---------- storage + account sync ---------- */
+let ref=null,writing=Promise.resolve(),pend=null;
+function save(){
+  S.t=Date.now();
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  if(ref){clearTimeout(pend);pend=setTimeout(()=>{const body={json:JSON.stringify(S)};writing=writing.then(()=>ref.set(body)).then(()=>{$("sync").textContent="Synced"}).catch(()=>{$("sync").textContent="Saved on this device"})},600)}
+}
+const unwrap=s=>s==null?null:typeof s.data==="function"?s.data():s.exists===false?null:(s.data!==undefined?s.data:s);
+(async()=>{try{
+  if(!window.claude||!claude.use)return;
+  const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);
+  if(!db||!user)return;
+  const uid=await user.id();if(!uid)return;
+  const r=db.collection("data/users/"+uid).doc("srs");
+  const d=unwrap(await r.get());
+  ref=r;
+  if(d&&d.json){const remote=JSON.parse(d.json);if((remote.t||0)>(S.t||0)){S=Object.assign(fresh(),remote);S.set=Object.assign(fresh().set,S.set);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}build();buildW();renderRead()}}
+  else if(S.t)save();
+  $("sync").textContent="Synced";
+}catch(e){}})();
+
+/* ---------- speech recognition ---------- */
+let rec=null; // {kind:"native"}, {kind:"dict",d} or {kind:"web",SR}
+const NATIVE=window.Android&&typeof window.Android.startListen==="function"?window.Android:null;
+let nativeErr="",ttsVoiceMissing=false,recogName="",diagText="",speechState="",updState=null;
+const PAGE_VERSION=+(document.querySelector('meta[name="hsk-page-version"]')||{content:"0"}).content;
+const SRc=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(NATIVE&&NATIVE.hasRecognizer())rec={kind:"native"};
+else if(SRc&&!NATIVE)rec={kind:"web",SR:SRc};
+if(NATIVE){$("sync").textContent="Saved on this phone";$("diagRow").hidden=false;$("updRow").hidden=false;try{NATIVE.pageReady()}catch(e){}document.querySelector(".note").textContent="50 sample sentences and 6 graded stories (HSK 1–6), all written for this app. Every word you look up, in a sentence or a story, joins your word review; words you read without help count as a successful review. Speech grading uses this phone's speech recognizer (run the Speech check above if it misbehaves) and Listen uses the phone's Chinese voice. Progress is stored on this phone; use Back up before switching phones."}
+function applyTheme(){
+  const t=S.set.theme||"system";let dark;
+  if(t==="dark")dark=true;else if(t==="light")dark=false;
+  else{try{dark=NATIVE&&NATIVE.systemDark?NATIVE.systemDark():(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)}catch(e){dark=false}}
+  if(t==="system"&&!NATIVE){delete document.documentElement.dataset.theme}else document.documentElement.dataset.theme=dark?"dark":"light";
+  try{if(NATIVE&&NATIVE.setDark)NATIVE.setDark(!!dark)}catch(e){}
+}
+window.__nativeEvent=(name,val)=>{
+  try{console.log("[hsk] "+name+" "+String(val).slice(0,200))}catch(e){}
+  if(name==="partial"){heardPartial=val;live();liveMark()}
+  else if(name==="rms"){const m=$("lvl");if(m)m.style.width=Math.max(0,Math.min(100,(parseFloat(val)+2)*9))+"%"}
+  else if(name==="speech"){speechState=val;live()}
+  else if(name==="final"){heardFinal=val;heardPartial=""}
+  else if(name==="error"){
+    nativeErr=val==="not_granted"?"Microphone permission is off. Turn it on in Android Settings > Apps > HSK Reader > Permissions."
+      :val==="network"?"Speech recognition needs internet, or an offline Chinese speech pack (Google app > Settings > Voice > Offline speech recognition)."
+      :val==="language_not_supported"?"None of this phone's speech recognizers can do Chinese yet. Install the Google app, or open it and go to Settings > Voice > Offline speech recognition to download Chinese (Mandarin, Simplified)."
+      :val==="audio"?"Couldn't use the microphone. Is another app using it?"
+      :val==="busy"?"The speech recognizer is busy. Wait a moment and try again."
+      :val==="cancelled"?"Cancelled."
+      :val.startsWith("server_")?"Every speech service on this phone dropped the connection (code "+val.slice(7)+"). Check that the Google app is installed and up to date, then try again."
+      :val==="no_match"?"":val==="unavailable"?"This phone has no speech recognizer.":"The speech recognizer had a problem ("+val+"). Try again.";
+  }
+  else if(name==="recognizer"){recogName=val}
+  else if(name==="route"){const el=$("live");if(el)el.textContent="Trying the "+val+"…"}
+  else if(name==="diag"){showDiag(val)}
+  else if(name==="dark"){applyTheme()}
+  else if(name==="update"){updState=val;renderUpdate()}
+  else if(name==="end"){if(listening)finish()}
+  else if(name==="tts"){speaking=val==="speaking";document.querySelectorAll("#playB,#lwPlay").forEach(b=>b.classList.toggle("on",speaking))}
+  else if(name==="ttsready"){ttsVoiceMissing=val!=="yes";renderL()}
+};
+(async()=>{try{
+  if(NATIVE||!window.claude||!claude.use)return;
+  const d=await claude.use("dictation");
+  if(!d)return;
+  rec={kind:"dict",d};
+  d.onPartial(({text})=>{heardPartial=text||"";live()});
+  d.onFinal(({text})=>{heardFinal+=text||"";heardPartial="";live();autoStop()});
+  d.onState(({state})=>{if(state==="idle"&&listening)finish()});
+  render();
+}catch(e){}})();
+let webR=null;
+let LC=null; // what we are listening for: {card, root, render, done(g|null)}
+const sentCtx=()=>({card:cur,root:"#stage",render,done:g=>{if(g){result=g;revealed=true;manualRate=false;if(S.set.auto)startAuto("sent",4000,()=>rate(suggestion()))}render()}});
+function startRec(ctx){
+  if(!rec||listening)return;
+  if(ctx)LC=ctx;if(!LC||!LC.card)return;
+  heardFinal="";heardPartial="";msg="";nativeErr="";listening=true;speechState="";
+  if(rec.kind==="native"){try{NATIVE.startListen()}catch(e){listening=false;msg="Couldn't start the microphone."}}
+  else if(rec.kind==="dict"){
+    rec.d.start().catch(err=>{listening=false;const c=err&&err.code;msg=c==="not_granted"?"Microphone access was turned off for this page.":"Couldn't start the microphone. Try again.";if(c==="not_granted")rec=SRc?{kind:"web",SR:SRc}:null;LC.render()});
+  }else{
+    try{
+      webR=new rec.SR();webR.lang="zh-CN";webR.interimResults=true;webR.continuous=true;
+      webR.onresult=e=>{let f="",p="";for(const r of e.results){if(r.isFinal)f+=r[0].transcript;else p+=r[0].transcript}heardFinal=f;heardPartial=p;live();autoStop()};
+      webR.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){rec=null;msg="This device won't let the page use the microphone. Grade yourself with the buttons below."}};
+      webR.onend=()=>{if(listening)finish()};
+      webR.start();
+    }catch(e){listening=false;rec=null;msg="Speech recognition isn't available here.";}
+  }
+  LC.render();
+}
+function stopRec(){
+  if(!listening)return;
+  if(rec&&rec.kind==="native"){try{NATIVE.stopListen()}catch(e){finish()}}
+  else if(rec&&rec.kind==="dict")rec.d.stop().then(()=>{if(listening)finish()}).catch(()=>{if(listening)finish()});
+  else if(webR){try{webR.stop()}catch(e){finish()}}
+  else finish();
+}
+const CJK=/[一-鿿]/g;
+function autoStop(){const n=(heardFinal.match(CJK)||[]).length,t=LC?LC.card.toks.filter(x=>x.p).map(x=>x.h).join("").length:99;if(n>=t)stopRec()}
+function live(){const el=$("live");if(!el)return;const h=heardFinal+heardPartial;el.textContent=h||(speechState==="begin"?"Hearing you…":speechState==="end"?"Working it out…":"Listening… read the sentence aloud")}
+function liveMark(){if(!LC)return;const h=heardFinal+heardPartial;if(!h)return;try{const g=grade(LC.card,h);document.querySelectorAll(LC.sel||(LC.root+" .w")).forEach(b=>{const i=+b.dataset.i;b.classList.toggle("heard",g.marks[i]!=null&&g.marks[i]>=.99)})}catch(e){}}
+function finish(){
+  listening=false;
+  const heard=(heardFinal+heardPartial).trim();
+  const ctx=LC||sentCtx();
+  if(!heard){msg=nativeErr||"I didn't catch anything. Tap the microphone and try again.";ctx.done(null);return}
+  if(!(heard.match(CJK)||[]).length){msg="The recognizer heard non-Chinese text (“"+heard.slice(0,60)+"”). It may not support Chinese on this device.";ctx.done(null);return}
+  ctx.done(grade(ctx.card,heard));
+}
+
+/* ---------- grading ---------- */
+const DIG={"0":"零","1":"一","2":"二","3":"三","4":"四","5":"五","6":"六","7":"七","8":"八","9":"九"};
+const CANON={"她":"他","它":"他","地":"的","得":"的","再":"在","嘛":"吗","俩":"两"};
+const norm=ch=>CANON[ch]||ch;
+function grade(c,heard){
+  const tgt=[];c.toks.forEach((t,w)=>{if(t.p){const ps=sylSplit(t.p,[...t.h].length);[...t.h].forEach((ch,k)=>tgt.push({raw:ch,ch:norm(ch),py:ps[k]||pyOf(ch),w,opt:ch==="儿"&&t.h.length>1}))}});
+  const T=tgt.filter(x=>!x.opt);
+  const H=[...heard.replace(/[0-9]/g,d=>DIG[d])].filter(ch=>/[一-鿿]/.test(ch)&&ch!=="儿").map(ch=>({raw:ch,ch:norm(ch)}));
+  const n=T.length,m=H.length,L=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=T[i].ch===H[j].ch?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  let i=0,j=0;while(i<n&&j<m){if(T[i].ch===H[j].ch){T[i].hit=1;T[i].j=j;i++;j++}else if(L[i+1][j]>=L[i][j+1])i++;else j++}
+  const matched=L[0][0];
+  // Pair each missed target character with the heard characters that fell in the same gap.
+  let lastJ=-1,ti=0;
+  while(ti<n){
+    if(T[ti].hit){const extra=[];for(let k=lastJ+1;k<T[ti].j;k++)extra.push(H[k].raw);if(extra.length)T[ti].extra=extra;lastJ=T[ti].j;ti++;continue}
+    const run=[];while(ti<n&&!T[ti].hit)run.push(ti++);
+    const nextJ=ti<n?T[ti].j:m,cands=[];for(let k=lastJ+1;k<nextJ;k++)cands.push(H[k].raw);
+    run.forEach((idx,k)=>{if(k<cands.length)T[idx].sub=cands[k]});
+    if(cands.length>run.length)T[run[run.length-1]].extra=cands.slice(run.length);
+    lastJ=nextJ-1;
+  }
+  const counts={match:0,tone:0,sound:0,missing:0,extra:0};
+  T.forEach(x=>{
+    if(x.hit){x.kind="match"}
+    else if(x.sub){const a=x.py,b=pyOf(x.sub);const ab=pyBase(a),bb=pyBase(b);x.subPy=b;x.kind=ab&&ab===bb?"tone":(ab&&bb&&(pyInitial(ab)===pyInitial(bb)||ab.slice(pyInitial(ab).length)===bb.slice(pyInitial(bb).length))?"sound":"different")}
+    else x.kind="missing";
+    counts[x.kind==="different"?"sound":x.kind]++;
+    if(x.extra)counts.extra+=x.extra.length;
+  });
+  const detail=c.toks.map((t,w)=>t.p?T.filter(x=>x.w===w):null);
+  const marks=c.toks.map((t,w)=>{if(!t.p)return null;const cs=T.filter(x=>x.w===w);return cs.length?cs.filter(x=>x.hit).length/cs.length:1});
+  return{speech:Math.round(200*matched/(n+m)),marks,heard,matched,total:n,counts,detail};
+}
+function slipText(r){if(!r||!r.detail)return"";const out=[];r.detail.forEach(d=>{if(d)d.forEach(x=>{if(x.sub&&x.kind!=="match"&&x.sub!==x.raw)out.push(x.raw+"，"+x.sub+"。")})});return out.join("")}
+/* ---------- pronunciation advice ---------- */
+const TONES={1:"high and level: hold one steady high note",2:"rising: start in the middle and climb, like asking “huh?”",3:"low dipping: start low, sink, and only rise a little at the end (before another syllable it just stays low)",4:"sharp falling: start high and drop fast, like a firm “no!”",5:"neutral: short and light, with no shape of its own"};
+const INIT_TIPS={
+ "s|sh":"sh curls the tongue tip back toward the roof of the mouth; s keeps it flat just behind the top teeth.",
+ "z|zh":"zh curls the tongue tip back; z keeps it flat behind the top teeth.",
+ "c|ch":"ch curls the tongue tip back; c keeps it flat behind the top teeth. Both have a puff of air.",
+ "sh|x":"x is a thin, smiley ‘sh’ with the tongue tip down behind the lower teeth and the lips spread; sh curls the tongue back.",
+ "j|zh":"j is made with the tongue tip down behind the lower teeth; zh curls it back.",
+ "ch|q":"q is a thin ‘ch’ with the tongue tip down behind the lower teeth; ch curls the tongue back.",
+ "s|x":"x needs the tongue tip down behind the lower teeth and the mouth spread; s is flat and further forward.",
+ "j|z":"j has the tongue tip down behind the lower teeth and the lips spread; z is flat behind the top teeth.",
+ "c|q":"q has the tongue tip down behind the lower teeth; c is flat behind the top teeth. Both have a puff of air.",
+ "l|r":"r is soft, like the zh position but voiced, with no tap; l taps the tongue tip behind the teeth.",
+ "l|n":"n sends the air through the nose; l lets it slip round the sides of the tongue.",
+ "f|h":"f touches the top teeth to the lower lip; h is a breathy sound from the back of the throat.",
+ "b|p":"p has a puff of air; b has none (it is not buzzy like English b, just unaspirated).",
+ "d|t":"t has a puff of air; d has none.",
+ "g|k":"k has a puff of air; g has none.",
+ "j|q":"q has a puff of air; j has none. Same tongue position.",
+ "ch|zh":"ch has a puff of air; zh has none. Same curled tongue.",
+ "c|z":"c has a puff of air; z has none. Same flat tongue.",
+ "q|x":"q begins with a stop and a puff of air; x is a smooth hiss.",
+ "s|z":"z begins with a stop; s is a smooth hiss.",
+ "sh|zh":"zh begins with a stop; sh is a smooth hiss. Same curled tongue.",
+ "w|y":"y starts from an ‘ee’ shape; w starts from rounded lips.",
+ "h|l":"h is a breathy sound from the back of the throat; l taps the tongue tip behind the teeth.",
+ "h|k":"k begins with a stop and a puff of air; h is only breath, no stop.",
+ "r|zh":"zh begins with a stop; r is the same curled-tongue position but a soft, continuous sound.",
+ "∅|w":"w starts from rounded lips; here the syllable should start straight on the vowel.",
+ "∅|y":"y starts from an ‘ee’ glide; here the syllable should start straight on the vowel."};
+const FINAL_TIPS={
+ "u|ü":"ü: round the lips tightly as for ‘oo’ while saying ‘ee’. After j, q, x and y, a written u is always ü.",
+ "i|ü":"ü is ‘ee’ said with tightly rounded lips; i is plain ‘ee’.",
+ "an|ang":"-ng closes at the back of the mouth with the tongue down and the sound in the nose; -n closes with the tongue tip behind the teeth.",
+ "en|eng":"-ng closes at the back of the mouth; -n closes with the tongue tip behind the teeth.",
+ "in|ing":"-ng closes at the back of the mouth; -n closes with the tongue tip behind the teeth.",
+ "ian|iang":"-ng closes at the back; -n with the tongue tip. ian also has a brighter ‘yen’ vowel.",
+ "uan|uang":"-ng closes at the back of the mouth; -n closes with the tongue tip.",
+ "e|o":"e (as in 的, 喝) is an unrounded ‘uh’ with relaxed lips; o rounds the lips.",
+ "ie|üe":"üe starts from tightly rounded lips; ie starts from a spread ‘ee’.",
+ "ai|ei":"ai opens wide like ‘eye’; ei is closer, like ‘ay’.",
+ "ao|ou":"ao opens wide like ‘ow’; ou starts rounder, like ‘oh’.",
+ "ou|uo":"uo starts rounded and opens; ou starts open and closes.",
+ "ou|u":"ou glides from ‘oh’ to ‘oo’; u is a steady ‘oo’.",
+ "an|en":"an is open like ‘ahn’; en is closer, like ‘un’ in ‘under’.",
+ "ang|eng":"ang is open like ‘ahng’; eng is closer, like ‘ung’ in ‘lung’.",
+ "i|u":"i spreads the lips; u rounds them.",
+ "a|e":"a is wide open; e is a relaxed, unrounded ‘uh’.",
+ "i|ui":"ui glides from rounded ‘oo’ to ‘ay’ (it is really uei); i is a plain ‘ee’, and after zh ch sh r z c s the i is a buzzed, almost vowel-less sound.",
+ "i|ei":"ei is like ‘ay’; i is ‘ee’, or a buzzed sound after zh ch sh r z c s.",
+ "iao|ao":"iao starts with a quick ‘ee’ glide before the ‘ow’; ao starts straight on the ‘ah’.",
+ "ia|a":"ia starts with a quick ‘ee’ glide; a starts straight on the open vowel.",
+ "ua|a":"ua starts from rounded lips; a starts straight on the open vowel.",
+ "uo|o":"uo starts from rounded lips and opens; o stays rounded."};
+const pyFinal=b=>b.slice(pyInitial(b).length).replace(/^u(?=[e])/,"ü").replace(/^(?:yu|ü)/,"ü");
+function finalOf(py){const b=pyBase(py);let f=b.slice(pyInitial(b).length);const ini=pyInitial(b);if(/^[jqxy]$/.test(ini)&&/^u/.test(f))f="ü"+f.slice(1);if(/^v/.test(f))f="ü"+f.slice(1);if(ini==="y"&&f==="i")f="i";return f}
+const pairKey=(a,b)=>[a,b].sort().join("|");
+function advice(x){
+  if(x.kind==="match")return"";
+  if(x.kind==="missing")return"The recognizer didn’t catch this character at all. Say it a little louder and on its own first, then put it back in the sentence.";
+  const e=x.py||"",h=x.subPy||"";if(!e||!h)return"Listen to both and copy the mouth shape; say the expected one slowly three times, then in the sentence.";
+  const te=pyTone(e),th=pyTone(h),eb=pyBase(e),hb=pyBase(h),ei=pyInitial(eb),hi=pyInitial(hb),ef=finalOf(e),hf=finalOf(h);
+  const tips=[];
+  if(ei!==hi){tips.push(INIT_TIPS[pairKey(ei||"∅",hi||"∅")]||("The first sound differs: expected ‘"+(ei||"a vowel start")+"’, heard ‘"+(hi||"a vowel start")+"’. Listen to both and copy the tongue position."))}
+  if(ef!==hf){tips.push(FINAL_TIPS[pairKey(ef,hf)]||("The vowel ending differs: expected ‘"+ef+"’, heard ‘"+hf+"’. Hold the expected vowel longer and watch the lip shape."))}
+  if(te!==th){tips.push("Tone: expected tone "+te+" ("+TONES[te]+"); you produced tone "+th+" ("+TONES[th]+")."+(te===3?" A third tone before another third tone is said as a rising tone, and otherwise it mostly stays low.":"")+(te===1?" Keep the pitch high and flat right to the end; don’t let it drop.":"")+(te===4?" Start higher than feels natural and cut it short.":"")+(te===2?" Begin lower and glide up; the rise is the whole point.":""))}
+  return tips.join(" ");
+}
+const GUIDE=`<details class="guide"><summary>Tone and sound guide</summary>
+<p><b>Tones</b></p><ol>${[1,2,3,4].map(t=>`<li>Tone ${t}: ${TONES[t]}.</li>`).join("")}</ol><p>Neutral tone: ${TONES[5]}. Two third tones in a row: the first is said as a rising tone (你好 is ní hǎo). 不 becomes bú before a falling tone (不是 bú shì); 一 becomes yí before a falling tone and yì before the others.</p>
+<p><b>Sounds English speakers mix up</b></p><ul>
+<li><b>zh ch sh r</b>: tongue tip curled back. <b>z c s</b>: tongue flat behind the top teeth. <b>j q x</b>: tongue tip down behind the lower teeth, lips spread.</li>
+<li><b>b d g j zh z</b> have no puff of air; <b>p t k q ch c</b> do. None of them buzz like English b, d, g.</li>
+<li><b>ü</b> (yu, and the u after j q x y): say ‘ee’ with tightly rounded lips.</li>
+<li><b>-n</b> ends with the tongue tip behind the teeth; <b>-ng</b> ends at the back of the mouth with the tongue down.</li>
+<li><b>e</b> on its own is a relaxed ‘uh’ (的 de, 喝 hē), not ‘eh’.</li></ul>
+<p>Recognizers judge the whole syllable, so a wrong tone often shows up as a different character. Say the expected syllable slowly three times, then the whole sentence at normal speed.</p></details>`;
+function pillHTML(ch,py,label){const sp=canSpeak();return sp?`<button class="pb" data-say="${esc(ch)}" aria-label="Hear ${esc(ch)}">${SPK}<span class="pl">${label}</span><b lang="zh-CN">${esc(ch)}</b> ${esc(py||"")}</button>`:`<span class="pb"><span class="pl">${label}</span><b lang="zh-CN">${esc(ch)}</b> ${esc(py||"")}</span>`}
+function bothHTML(a,b){return canSpeak()&&a&&b&&a!==b?`<button class="pb both" data-say="${esc(a)}，${esc(b)}。${esc(a)}，${esc(b)}。">${SPK}Hear both</button>`:""}
+function cmpRowHTML(x){const saidCh=x.kind==="match"?x.raw:x.sub,saidPy=x.kind==="match"?x.py:(x.subPy||"");const said=saidCh?pillHTML(saidCh,saidPy,"You said"):`<span class="pb dim"><span class="pl">You said</span>nothing</span>`;const tip=advice(x);return`<div class="cmpr ${x.kind}"><div class="cmpp">${pillHTML(x.raw,x.py,"Expected")}<span class="arr">→</span>${said}</div><div class="cmpl"><em>${KIND[x.kind]}${x.extra?" · also heard "+esc(x.extra.join("")):""}</em>${bothHTML(x.raw,saidCh)}</div>${tip?`<p class="tip">${esc(tip)}</p>`:""}</div>`}
+const cmpRowsHTML=d=>d.map(cmpRowHTML).join("");
+/* pronunciation practice ledger */
+function soundKeys(x){
+  const ks=[];if(x.kind==="match"||x.kind==="missing"||!x.sub)return ks;
+  const e=x.py,h=x.subPy||pyOf(x.sub);if(!e||!h)return ks;
+  const eb=pyBase(e),hb=pyBase(h),ei=pyInitial(eb),hi=pyInitial(hb),ef=finalOf(e),hf=finalOf(h),te=pyTone(e),th=pyTone(h);
+  if(ei!==hi)ks.push("ini:"+pairKey(ei||"∅",hi||"∅"));if(ef!==hf)ks.push("fin:"+pairKey(ef,hf));if(te!==th)ks.push("tone:"+te);
+  return ks;
+}
+function soundLabel(k){const [t,v]=k.split(":");if(t==="tone")return"tone "+v;const [a,b]=v.split("|").map(x=>x==="∅"?"vowel start":x);return t==="fin"?"-"+a+" vs -"+b:a+" vs "+b}
+function soundTip(k){const [t,v]=k.split(":");if(t==="tone")return"Tone "+v+" is "+TONES[+v]+".";const [a,b]=v.split("|");return(t==="ini"?INIT_TIPS[v]:FINAL_TIPS[v])||(t==="ini"?"‘"+a+"’ and ‘"+b+"’ are made in different places in the mouth. Listen to a word with each, watch where the tongue goes, and say the expected one slowly before speeding up.":"The endings ‘"+a+"’ and ‘"+b+"’ use different lip and jaw shapes. Hold the expected vowel longer than feels natural while you practise.")}
+function prMiss(h,x,all){const w=S.pr.words[h]||(S.pr.words[h]={m:0,ok:0});w.m++;w.ok=0;w.t=Date.now();w.slip={raw:x.raw,py:x.py,sub:x.sub||"",subPy:x.subPy||"",kind:x.kind};Object.assign(w,next(w.reps!=null?w:blank(),0));(all||[x]).forEach(y=>soundKeys(y).forEach(k=>S.pr.sounds[k]=(S.pr.sounds[k]||0)+1))}
+/* a clean pronunciation; two in a row schedule the word ahead (speaking review) */
+function prHit(h,grade){const w=S.pr.words[h];if(!w)return false;w.ok++;w.t=Date.now();if(w.ok>=2||grade!=null){Object.assign(w,next(w.reps!=null?w:blank(),grade!=null?grade:2));w.ok=0;return true}return false}
+const prDue=h=>{const w=S.pr.words[h];return w&&(w.due==null||w.due<=today())};
+function prQueue(){return Object.entries(S.pr.words).filter(([h,w])=>WORDS[h]&&prDue(h)).sort((a,b)=>b[1].m-a[1].m||b[1].t-a[1].t).map(([h])=>h)}
+const prAll=()=>Object.keys(S.pr.words).filter(h=>WORDS[h]).length;
+/* listening schedule per word */
+function listenLapse(h){if(!WORDS[h])return;const t=today(),c=S.wl[h];if(c&&c.lk===t)return;S.wl[h]=Object.assign(next(c||blank(),0),{lk:t})}
+function listenCredit(h,grade){const t=today(),c=S.wl[h];if(c&&c.due<=t&&c.lk!==t)S.wl[h]=Object.assign(next(c,grade==null?2:grade),{lk:c.lk})}
+const wlDue=()=>{const t=today();return Object.keys(S.wl).filter(h=>WORDS[h]&&S.wl[h].due<=t)};
+const KIND={match:"said clearly",tone:"tone slip",sound:"sound slip",different:"different word",missing:"not heard"};
+function summaryLine(r){
+  const parts=[];
+  if(r.counts.tone)parts.push(r.counts.tone+" tone slip"+(r.counts.tone>1?"s":""));
+  if(r.counts.sound)parts.push(r.counts.sound+" sound slip"+(r.counts.sound>1?"s":""));
+  if(r.counts.missing)parts.push(r.counts.missing+" not heard");
+  if(r.counts.extra)parts.push(r.counts.extra+" extra");
+  return r.matched+" of "+r.total+" characters matched"+(parts.length?" · "+parts.join(", "):"");
+}
+function vocabScore(c){const ws=c.toks.filter(t=>t.p).length;let k=0;c.toks.forEach((t,i)=>{if(t.p&&!tapped.has(i))k++});return Math.round(100*k/ws)}
+function suggestion(){
+  const v=vocabScore(cur),s=result?.6*result.speech+.4*v:v;
+  return s>=92?3:s>=72?2:s>=45?1:0;
+}
+
+/* ---------- scheduler (SM-2 style) ---------- */
+function next(st,g){
+  let {ivl,ease,reps,lapses}=st;
+  if(g===0)return{ivl:0,ease:Math.max(1.3,ease-.2),reps:0,lapses:lapses+(reps>0?1:0),due:today()};
+  if(g===1){ivl=reps===0?1:Math.max(ivl+1,Math.round(ivl*1.2));ease=Math.max(1.3,ease-.15)}
+  else if(g===2){ivl=reps===0?1:reps===1?3:Math.round(ivl*ease)}
+  else{ivl=reps===0?4:Math.round(Math.max(ivl,1)*ease*1.3);ease+=.15}
+  return{ivl,ease,reps:reps+1,lapses,due:today()+ivl};
+}
+const blank=()=>({ivl:0,ease:2.5,reps:0,lapses:0,due:today()});
+const fmt=d=>d<1?"<10m":d<30?d+"d":d<365?Math.round(d/30)+"mo":(d/365).toFixed(1)+"y";
+function newLeft(){return Math.max(0,S.set.per-(S.nd.day===today()?S.nd.n:0))}
+/* auto-rating: apply the suggested grade after a short pause, unless the learner intervenes */
+let autoTimer=null,autoDue=0,autoWhat="",manualRate=false;
+function cancelAuto(){if(autoTimer){clearTimeout(autoTimer);autoTimer=null}autoDue=0}
+function startAuto(what,ms,fn){cancelAuto();autoWhat=what;autoDue=Date.now()+ms;autoTimer=setTimeout(()=>{autoTimer=null;autoDue=0;fn()},ms)}
+function autoHTML(label,sug,nextId,changeId){
+  const names=["Again","Hard","Good","Easy"],left=autoDue?Math.max(0,autoDue-Date.now()):0;
+  return`<div class="auto">${left?`<div class="autobar"><i style="animation-duration:${left}ms"></i></div>`:""}<span>${label}: <b>${names[sug]}</b>${left?" · moving on":""}</span><button class="btn main" id="${nextId}">Next</button><button class="back" id="${changeId}">Change</button></div>`;
+}
+function resetCardState(){tapped=new Set();result=null;listening=false;heardFinal="";heardPartial="";msg="";revealed=false;manualRate=false;cancelAuto()}
+function build(){
+  const t=today(),inLv=c=>S.set.lv.includes(c.lv);
+  const due=CARDS.filter(c=>inLv(c)&&S.cards[c.id]&&S.cards[c.id].due<=t).sort((a,b)=>S.cards[a.id].due-S.cards[b.id].due);
+  const nw=CARDS.filter(c=>inLv(c)&&!S.cards[c.id]).slice(0,newLeft());
+  queue=[];const n=[...nw];
+  due.forEach((c,i)=>{queue.push(c);if(i%3===2&&n.length)queue.push(n.shift())});
+  queue.push(...n);
+  cur=queue.shift()||null;resetCardState();
+}
+function rate(g){
+  if(!cur||!revealed||listening)return;
+  cancelAuto();
+  const t=today(),isNew=!S.cards[cur.id];
+  if(isNew){if(S.nd.day!==t)S.nd={day:t,n:0};S.nd.n++}
+  if(S.rv.day!==t)S.rv={day:t,n:0};S.rv.n++;
+  cur.toks.forEach((tk,i)=>{
+    if(!tk.p)return;
+    const w=S.words[tk.h]||(S.words[tk.h]={s:0,k:0,l:0,last:0});
+    w.s++;
+    const said=!result||result.marks[i]>=.5;
+    if(tapped.has(i)){w.l++;w.last=0;wordLapse(tk.h)}else if(!said)w.last=0;else{w.k++;w.last=1;creditWord(tk.h)}
+  });
+  if(result){S.sp.n++;S.sp.sum+=result.speech;
+    if(result.detail)cur.toks.forEach((tk,i)=>{if(!tk.p||!result.detail[i]||tapped.has(i))return;const slips=result.detail[i].filter(x=>x.kind!=="match");if(slips.length)prMiss(tk.h,slips[0],slips);else prHit(tk.h)});}
+  S.cards[cur.id]=next(S.cards[cur.id]||blank(),g);
+  if(g===0)queue.splice(Math.min(3,queue.length),0,cur);
+  save();cur=queue.shift()||null;resetCardState();closeSheet();render();
+  window.scrollTo({top:0});
+}
+
+/* ---------- rendering ---------- */
+const lvName=l=>"HSK "+l;
+const SPK='<svg class="spk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>';
+const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function renderChips(){
+  $("lvChips").innerHTML=`<span class="wl">HSK</span>`+[1,2,3,4,5,6].map(l=>`<button class="chip lvl${S.set.lv.includes(l)?" on":""}" data-lv="${l}" aria-pressed="${S.set.lv.includes(l)}" aria-label="HSK ${l}">${l}</button>`).join("");
+}
+function counts(){
+  const q=queue.concat(cur?[cur]:[]);
+  return{due:q.filter(c=>S.cards[c.id]).length,nw:q.filter(c=>!S.cards[c.id]).length};
+}
+function wordClass(i){
+  let c="w";
+  if(tapped.has(i))c+=" look";
+  if(result&&result.marks[i]!=null){const m=result.marks[i];c+=m>=.99?" ok":m>=.5?" part":" miss"}
+  return c;
+}
+function sentence(c){
+  return c.toks.map((t,i)=>t.p?`<button class="${wordClass(i)}" data-i="${i}">${S.set.py?`<ruby>${t.h}<rt>${t.p}</rt></ruby>`:t.h}</button>`:`<span class="p">${t.h}</span>`).join("");
+}
+function render(){
+  renderChips();renderModes();
+  const k=counts();$("nDue").textContent=k.due;$("nNew").textContent=k.nw;
+  $("nToday").textContent=S.rv.day===today()&&S.rv.n?S.rv.n+" read today":"";
+  if(!cur){
+    const any=CARDS.some(c=>S.set.lv.includes(c.lv)&&!S.cards[c.id]);
+    $("stage").innerHTML=`<div class="card done"><div class="zh">好了！</div><p>${S.set.lv.length?"You're done for today. Come back tomorrow for your reviews.":"Pick at least one HSK level above."}</p>${any&&S.set.lv.length?`<button class="btn" id="more">Learn 5 more new sentences</button>`:""}</div>`;
+    return;
+  }
+  const st=S.cards[cur.id];
+  const py=cur.toks.map(t=>t.p||t.h).join(" ").replace(/ ([，。？！])/g,"$1");
+  const v=vocabScore(cur),sug=revealed?suggestion():-1;
+  const lst=listening&&LC&&LC.root==="#stage";
+  const micBtn=rec?`<button class="btn mic${lst?" on":""}${revealed?"":" main"}" id="mic">${MIC}${lst?"Stop":result?"Try again":"Read aloud"}</button>`:"";
+  const showBtn=revealed||lst?"":`<button class="btn${rec?"":" main"}" id="show">${rec?"Skip, show meaning":"Show meaning"}</button>`;
+  const say=canSpeak()&&!lst?`<button class="btn" id="say">Listen</button>`:"";
+  $("stage").innerHTML=`<div class="card">
+    <span class="tag">${st?"Review":"New"}</span><span class="lv">${lvName(cur.lv)}</span>
+    <div class="zh" lang="zh-CN">${sentence(cur)}</div>
+    ${lst?`<div class="live" id="live" lang="zh-CN"></div>${NATIVE?`<div class="meter"><i id="lvl"></i></div>`:""}`:""}
+    ${msg&&!lst?`<div class="msg">${esc(msg)}</div>`:""}
+    ${result?`<div class="score"><div><b>${result.speech}%</b><span>Speech accuracy</span></div><div><b>${v}%</b><span>Vocabulary (read without help)</span></div></div>
+      <div class="sumline">${esc(summaryLine(result))}</div>
+      ${canSpeak()&&slipText(result)?`<div class="tools" style="margin-top:8px"><button class="btn" id="hearSlips">${SPK}Hear my slips: expected, then what I said</button></div>`:""}
+      <div class="heard">Heard${recogName?" by the "+esc(recogName):""}: <q lang="zh-CN">${esc(result.heard)}</q></div>
+      <div class="legend"><span style="color:#1f7a8c">▬ said clearly</span><span style="color:#c98a00">┅ partly</span><span style="color:var(--red)">∿ missed</span><span>• looked up</span></div>
+      <div class="hint">Tap any word to compare what you said with what was expected.</div>`
+      :revealed?`<div class="score"><div><b>—</b><span>Speech not recorded</span></div><div><b>${v}%</b><span>Vocabulary (read without help)</span></div></div>`:""}
+    <div class="ans" ${revealed?"":"hidden"}><div class="py">${py}</div><div class="en">${cur.en}</div></div>
+    <div class="tools">${micBtn}${showBtn}${say}</div>
+  </div>
+  ${revealed&&!lst&&S.set.auto&&!manualRate?autoHTML(result?"Rated":"Suggested rating",sug,"nextNow","changeRate"):""}
+  <div class="rate" ${revealed&&!lst&&(!S.set.auto||manualRate)?"":"hidden"}>${["Again","Hard","Good","Easy"].map((n,g)=>`<button class="${g===0?"a":g===2?"g":""}${g===sug?" sug":""}" data-g="${g}" ${g===sug?'aria-label="'+n+', suggested"':""}>${n}<small>${g===sug?"suggested · ":""}${fmt(next(st||blank(),g).ivl)}</small></button>`).join("")}</div>`;
+  if(lst)live();
+}
+function renderProg(){
+  const t=today(),seen=Object.values(S.cards);
+  const due=CARDS.filter(c=>S.cards[c.id]&&S.cards[c.id].due<=t).length;
+  const totalW=Object.keys(WORDS).length,known=Object.keys(WORDS).filter(h=>S.words[h]&&S.words[h].last===1).length;
+  $("stats").innerHTML=[[seen.length+"/"+CARDS.length,"sentences seen"],[due,"due today"],[known+"/"+totalW,"words known"],[S.sp.n?Math.round(S.sp.sum/S.sp.n)+"%":"—","avg. speech accuracy"]].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
+  $("wstats").innerHTML=[[Object.keys(S.st).length+"/"+STORIES.length,"stories read"],[Object.keys(S.wc).length,"words in review"],[prQueue().length,"words to pronounce better"]].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
+  const lseen=Object.keys(S.lc).length,ldue=CARDS.filter(c=>S.lc[c.id]&&S.lc[c.id].due<=t).length;
+  $("lstats").innerHTML=[[lseen+"/"+CARDS.length,"sentences heard"],[ldue,"due today"],[wlDue().length,"words due (listening)"]].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
+  $("rows").innerHTML=[1,2,3,4,5,6].map(l=>{
+    const cs=CARDS.filter(c=>c.lv===l),n=cs.length;
+    const m=cs.filter(c=>S.cards[c.id]&&S.cards[c.id].ivl>=21).length,le=cs.filter(c=>S.cards[c.id]&&S.cards[c.id].ivl<21).length;
+    return`<div class="row"><b>${lvName(l)}</b><div class="bar"><i class="m" style="width:${m/n*100}%"></i><i class="l" style="width:${le/n*100}%"></i></div><span>${m+le}/${n}</span></div>`}).join("");
+  const weak=Object.entries(S.words).filter(([h,w])=>WORDS[h]&&w.last===0).sort((a,b)=>b[1].l-a[1].l).slice(0,16);
+  $("weak").innerHTML=weak.length?weak.map(([h,w])=>`<span class="wd"><b lang="zh-CN">${h}</b>${WORDS[h].p} · ${WORDS[h].m}</span>`).join(""):`<span class="wd">Words you look up or miss when speaking will show here.</span>`;
+  $("perSeg").innerHTML=[5,10,20].map(n=>`<button class="chip${S.set.per===n?" on":""}" data-per="${n}">${n}</button>`).join("");
+  $("pyT").textContent=S.set.py?"On":"Off";$("pyT").classList.toggle("on",S.set.py);
+  $("autoT").textContent=S.set.auto?"On":"Off";$("autoT").classList.toggle("on",!!S.set.auto);
+  renderUpdate();
+  $("themeSeg").innerHTML=[["system","System"],["light","Light"],["dark","Dark"]].map(([k,n])=>`<button class="chip${(S.set.theme||"system")===k?" on":""}" data-theme-pick="${k}">${n}</button>`).join("");
+}
+
+/* ---------- updates ---------- */
+function versionInfo(){try{return JSON.parse(NATIVE.versionInfo())}catch(e){return{}}}
+function renderUpdate(){
+  if(!NATIVE)return;
+  const v=versionInfo(),info=$("updInfo"),box=$("updBox"),msg=$("updMsg"),tools=$("updTools"),btn=$("updBtn");
+  if(info)info.textContent="App "+(v.app||"?")+" · content "+(v.page||PAGE_VERSION)+(v.usingDownloaded?" (updated in place)":"")+". Checks for updates automatically a few times a day.";
+  const st=updState||"";
+  if(!st||st==="quiet"){if(box)box.hidden=true;if(btn){btn.disabled=false;btn.textContent="Check now"}return}
+  box.hidden=false;tools.innerHTML="";
+  if(st==="checking"){msg.textContent="Checking…";btn.disabled=true;btn.textContent="Checking…";return}
+  btn.disabled=false;btn.textContent="Check now";
+  if(st==="none"){msg.textContent="You're up to date."}
+  else if(st.startsWith("page:")){msg.textContent="New content (version "+st.slice(5)+") has been downloaded. It applies the next time you open the app, or right now.";tools.innerHTML=`<button class="btn main" id="updApply">Apply now</button>`;$("sync").textContent="Update ready"}
+  else if(st.startsWith("apk:")){const [,name,...rest]=st.split(":");const url=rest.join(":");msg.textContent="App version "+name+" is available. It opens in your browser; after it downloads, tap the file to install over this one.";tools.innerHTML=`<button class="btn main" id="updGet" data-url="${esc(url)}">Download ${esc(name)}</button>`;$("sync").textContent="App update available"}
+  else if(st.startsWith("error:")){msg.textContent="Couldn't check: "+st.slice(6)}
+}
+/* ---------- speech check report ---------- */
+function showDiag(json){
+  const out=$("diagOut"),box=$("diagBox"),btn=$("diagBtn");
+  box.hidden=false;btn.disabled=false;btn.textContent="Run speech check again";
+  let d;try{d=JSON.parse(json)}catch(e){out.textContent="Couldn't read the report.";return}
+  if(d.error){out.textContent=d.error;diagText=d.error;return}
+  const lines=["HSK Reader "+(d.app||"")+" speech check","Device: "+d.device,"Speech services installed: "+((d.services&&d.services.length)?d.services.join(", "):"none"),"Google service: "+d.google+" · voice dialog: "+(d.dialog?"yes":"no")+" · on-device recognizer: "+(d.onDevice?"yes":"no"),""];
+  const html=[];
+  (d.results||[]).forEach(r=>{lines.push((r.ok?"WORKS  ":"FAILS  ")+r.route+" — "+r.detail);html.push(`<span class="${r.ok?"ok":"bad"}">${r.ok?"WORKS":"FAILS"}</span>  ${esc(r.route)} — ${esc(r.detail)}`)});
+  const works=(d.results||[]).some(r=>r.ok);
+  lines.push("",works?"Readings will use the first route marked WORKS.":"No recognizer route worked; readings will use the Google voice dialog"+(d.dialog?".":", which is also missing on this phone."));
+  diagText=lines.join("\n");
+  out.innerHTML=lines.slice(0,5).map(esc).join("\n")+html.join("\n")+"\n"+esc(lines[lines.length-1]);
+}
+
+/* ---------- word sheet ---------- */
+function showWord(t,note,cmp){
+  $("sH").textContent=t.h;$("sP").textContent=t.p;$("sM").textContent=t.m;
+  sheetWord=t.h;
+  const ci=charInfo(t.h);
+  let html="";
+  if(cmp&&cmp.length){
+    html+=`<div class="cmpw"><div class="cmph">Your reading${canSpeak()?" · tap a character to hear it":""}</div>`+cmpRowsHTML(cmp)+(cmp.some(x=>x.kind!=="match")?GUIDE:"")+`</div>`;
+  }
+  html+=ci.map(x=>`<div class="ch"><b lang="zh-CN">${x.c}</b><i>${x.p}</i><span>${x.also.length?"also in "+x.also.map(w=>`<span lang="zh-CN">${w}</span> ${WORDS[w].p}`).join(" · "):ci.length>1?"":"no other words with this character yet"}</span></div>`).join("");
+  $("sC").innerHTML=html;
+  $("sA").textContent=note||"";
+  $("sSay").hidden=!canSpeak();
+  $("sheet").classList.add("open");
+}
+let sheetWord="";
+function selWord(el){document.querySelectorAll(".w.sel").forEach(e=>e.classList.remove("sel"));if(el)el.classList.add("sel")}
+function openSheet(i){
+  if(autoTimer&&autoWhat==="sent"){cancelAuto();render()}
+  const t=cur.toks[i],b=document.querySelector(`#stage .w[data-i="${i}"]`);
+  if(!revealed&&!tapped.has(i)){tapped.add(i);if(b)b.classList.add("look")}
+  selWord(b);
+  showWord(t,!revealed||tapped.has(i)?"Added to your word review":"",result&&result.detail?result.detail[i]:null);
+}
+function closeSheet(){$("sheet").classList.remove("open");document.querySelectorAll(".w.sel").forEach(e=>e.classList.remove("sel"))}
+
+/* ---------- word review deck ---------- */
+function wordLapse(h){
+  if(!WORDS[h])return;
+  const t=today(),c=S.wc[h];
+  if(!c){S.wc[h]=Object.assign(blank(),{lk:t});return}
+  if(c.lk===t)return;
+  S.wc[h]=Object.assign(next(c,0),{lk:t});
+}
+function creditWord(h){
+  const t=today(),c=S.wc[h];
+  if(c&&c.due<=t&&c.lk!==t)S.wc[h]=Object.assign(next(c,2),{lk:c.lk});
+}
+function logLookup(h){
+  const w=S.words[h]||(S.words[h]={s:0,k:0,l:0,last:0});
+  w.l++;w.last=0;wordLapse(h);save();
+}
+const wDue=()=>{const t=today();return Object.keys(S.wc).filter(h=>WORDS[h]&&S.wc[h].due<=t).length};
+let wq=[],wcur=null,wRev=false;
+function buildW(){const t=today();wq=Object.keys(S.wc).filter(h=>WORDS[h]&&S.wc[h].due<=t).sort((a,b)=>S.wc[a].due-S.wc[b].due);wcur=wq.shift()||null;wRev=false}
+function example(h){
+  for(const c of CARDS)if(c.toks.some(t=>t.h===h))return c;
+  for(const s of STORIES)for(const x of s.sens)if(x.toks.some(t=>t.h===h))return x;
+  return null;
+}
+function charHTML(h){
+  const ci=charInfo(h);
+  return ci.map(x=>`<div class="ch"><b lang="zh-CN">${x.c}</b><i>${x.p}</i><span>${x.also.length?"also in "+x.also.map(w=>`<span lang="zh-CN">${w}</span> ${WORDS[w].p}`).join(" · "):""}</span></div>`).join("");
+}
+function renderWords(){
+  const el=$("rWords");
+  if(!wcur){
+    const n=Object.keys(S.wc).length;
+    el.innerHTML=`<div class="card done"><div class="zh">没有了</div><p>${n?"No words are due right now. You have "+n+" words in review.":"Words you look up while reading land here for review."}</p></div>`;return;
+  }
+  const h=wcur,W=WORDS[h],c=S.wc[h],ex=example(h);
+  el.innerHTML=`<div class="meta"><span>Due <b>${wq.length+1}</b></span><span>${c.reps?"Review":"New word"}</span></div>
+  <div class="card wcard"><span class="lv">${lvName(W.lv)}</span>
+    <div class="big" lang="zh-CN">${h}</div>
+    ${wRev?`<div class="py">${W.p}</div><div>${W.m}</div><div class="chars">${[...h].length>1?charHTML(h):""}</div>
+      ${ex?`<div class="ex" lang="zh-CN">${ex.toks.map(t=>t.h===h?`<b style="color:var(--red)">${t.h}</b>`:t.h).join("")}</div><div class="exe">${ex.en}</div>`:""}`:""}
+    <div class="tools">${wRev?"":`<button class="btn main" id="wShow">Show answer</button>`}${canSpeak()?`<button class="btn" id="wSay">Listen</button>`:""}</div>
+  </div>
+  <div class="rate two" ${wRev?"":"hidden"}><button class="a" data-wg="0">Didn't know<small>${fmt(next(c,0).ivl)}</small></button><button class="g" data-wg="2">Knew it<small>${fmt(next(c,2).ivl)}</small></button></div>`;
+}
+function rateW(g){
+  if(!wcur||!wRev)return;
+  const h=wcur,c=S.wc[h];
+  S.wc[h]=Object.assign(next(c,g),{lk:c.lk});
+  const w=S.words[h]||(S.words[h]={s:0,k:0,l:0,last:0});
+  if(g>=2){w.k++;w.last=1}else if(g===0)w.last=0;
+  if(g===0)wq.splice(Math.min(3,wq.length),0,h);
+  save();wcur=wq.shift()||null;wRev=false;renderRead();window.scrollTo({top:0});
+}
+
+/* ---------- stories ---------- */
+let story=null,sLook=new Set(),sLookWords=new Set(),sAns={},sDone=false,sIdx=0,sRes={},sMiss={},sShown={},sMode="read";
+function openStory(id){story=STORIES.find(s=>s.id===id)||null;sLook=new Set();sLookWords=new Set();sAns={};sDone=false;sIdx=0;sRes={};sMiss={};sShown={};sMode=S.set.sm==="aloud"?"aloud":"read";cancelAuto();closeSheet();renderRead();window.scrollTo({top:0})}
+function storyTap(si,i,el){
+  const t=story.sens[si].toks[i],key=si+","+i;
+  if(autoTimer&&autoWhat==="story"){cancelAuto();renderStory();el=document.querySelector(`#rStory .w[data-s="${si}"][data-i="${i}"]`)}
+  if(sMode==="listen"){
+    if(sDone||!sShown[si]||si!==sIdx){if(sShown[si]){selWord(el);showWord(t,"")}return}
+    const set=sMiss[si]||(sMiss[si]=new Set());set.add(i);el.classList.add("missed");selWord(el);showWord(t,"Marked as not caught by ear");return;
+  }
+  if(!sDone&&!sLook.has(key)){sLook.add(key);el.classList.add("look");if(!sLookWords.has(t.h)){sLookWords.add(t.h);logLookup(t.h)}}
+  selWord(el);showWord(t,sLookWords.has(t.h)?"Added to your word review":"",sRes[si]&&sRes[si].detail?sRes[si].detail[i]:null);
+}
+const storyCard=si=>({id:story.id+":"+si,toks:story.sens[si].toks,en:story.sens[si].en});
+function storyCtx(si){return{card:storyCard(si),root:"#rStory",sel:`#rStory .w[data-s="${si}"]`,render:renderStory,done:g=>{
+  if(g){sRes[si]=g;S.sp.n++;S.sp.sum+=g.speech;
+    story.sens[si].toks.forEach((tk,i)=>{if(!tk.p||!g.detail[i]||sLook.has(si+","+i))return;const slips=g.detail[i].filter(x=>x.kind!=="match");if(slips.length)prMiss(tk.h,slips[0],slips);else prHit(tk.h)});
+    save();if(S.set.auto)startAuto("story",2500,storyNext)}
+  renderStory()}}}
+function storyNext(){
+  cancelAuto();if(!story)return;
+  if(sMode==="listen"&&sShown[sIdx]){const set=sMiss[sIdx]||new Set();story.sens[sIdx].toks.forEach((t,i)=>{if(!t.p)return;if(set.has(i))listenLapse(t.h);else listenCredit(t.h)});save()}
+  if(sIdx<story.sens.length-1){sIdx++;sShown[sIdx]=sShown[sIdx]||false;closeSheet();renderStory();const c=document.querySelector("#rStory .sen.cur");if(c&&c.scrollIntoView)c.scrollIntoView({block:"center",behavior:"smooth"})}
+  else finishStory();
+}
+function storyAvg(){const rs=Object.values(sRes);return rs.length?Math.round(rs.reduce((a,r)=>a+r.speech,0)/rs.length):null}
+function storySlips(){const out=new Map();Object.keys(sRes).forEach(si=>{const g=sRes[si];story.sens[si].toks.forEach((t,i)=>{if(t.p&&g.detail[i]&&g.detail[i].some(x=>x.kind!=="match"))out.set(t.h,1)})});return[...out.keys()]}
+function finishStory(){
+  if(!story||sDone)return;
+  cancelAuto();
+  if(sMode!=="listen"){
+    const seen=new Set();
+    story.sens.forEach(x=>x.toks.forEach(t=>{
+      if(!t.p||seen.has(t.h))return;seen.add(t.h);
+      const w=S.words[t.h]||(S.words[t.h]={s:0,k:0,l:0,last:0});
+      w.s++;
+      if(!sLookWords.has(t.h)){w.k++;w.last=1;creditWord(t.h)}
+    }));
+  }
+  const right=story.qs.filter((q,i)=>sAns[i]===q[2]).length;
+  const prev=S.st[story.id]||{n:0};
+  S.st[story.id]={n:prev.n+1,day:today(),look:sLookWords.size,q:right,mode:sMode,sp:storyAvg()};
+  sDone=true;save();closeSheet();renderRead();
+}
+function storyText(s){return s.sens.map(x=>x.toks.map(t=>t.h).join("")).join("")}
+function renderStory(){
+  const el=$("rStory");
+  if(!story){
+    const list=STORIES.filter(s=>S.set.lv.includes(s.lv));
+    el.innerHTML=list.length?`<div class="lib">${list.map(s=>{const r=S.st[s.id];return`<button class="sc" data-story="${s.id}"><span class="lvb">${lvName(s.lv)}</span><span><span class="t" lang="zh-CN">${s.zh}</span><br><span class="e">${s.en} · ${s.sens.length} sentences</span></span><span class="r">${r?"Done "+r.n+"×<br>"+(r.sp!=null?"spoke "+r.sp+"%":r.look+" looked up"):"New"}</span></button>`}).join("")}</div>`
+      :`<div class="card done"><p>Pick an HSK level above to see its stories.</p></div>`;
+    return;
+  }
+  const py=S.set.py,tr=S.set.tr,m=sMode,lst=listening&&LC&&LC.root==="#rStory",N=story.sens.length;
+  const wcls=(si,i)=>{let c="w";if(sLook.has(si+","+i))c+=" look";const g=sRes[si];if(g&&g.marks[i]!=null)c+=g.marks[i]>=.99?" ok":g.marks[i]>=.5?" part":" miss";if(m==="listen"&&sMiss[si]&&sMiss[si].has(i))c+=" missed";return c};
+  const sens=story.sens.map((x,si)=>`<span class="sen${m!=="read"&&!sDone&&si===sIdx?" cur":""}${m==="listen"&&!sShown[si]&&!sDone?" hid":""}${m!=="read"&&!sDone&&si>sIdx?" todo":""}">${x.toks.map((t,i)=>t.p?`<button class="${wcls(si,i)}" data-s="${si}" data-i="${i}">${py?`<ruby>${t.h}<rt>${t.p}</rt></ruby>`:t.h}</button>`:`<span class="p">${t.h}</span>`).join("")}${tr&&(m!=="listen"||sShown[si]||sDone)?`<span class="en">${x.en}</span>`:""}</span>`).join("");
+  const g=sRes[sIdx];
+  const aloudBox=m==="aloud"&&!sDone?`<div class="sctl"><div class="meta"><span>Sentence <b>${sIdx+1}</b> of ${N}</span><span>${storyAvg()!=null?"Average so far "+storyAvg()+"%":""}</span></div>
+      ${lst?`<div class="live" id="live" lang="zh-CN"></div>${NATIVE?`<div class="meter"><i id="lvl"></i></div>`:""}`:""}
+      ${msg&&!lst?`<div class="msg">${esc(msg)}</div>`:""}
+      ${g&&!lst?`<div class="sumline">${g.speech}% · ${esc(summaryLine(g))}</div><div class="heard">Heard: <q lang="zh-CN">${esc(g.heard)}</q></div><div class="hint">Tap an underlined word to compare.</div>`:""}
+      <div class="tools">${rec?`<button class="btn mic${lst?" on":""}${g?"":" main"}" id="smic">${MIC}${lst?"Stop":g?"Read it again":"Read this sentence"}</button>`:`<span class="hint">No microphone here.</span>`}${canSpeak()&&!lst?`<button class="btn" id="sHear">Listen</button>`:""}${!lst?`<button class="btn${g?" main":""}" id="sNext">${sIdx<N-1?"Next sentence":"Finish"}</button>`:""}</div>
+      ${autoTimer&&autoWhat==="story"?`<div class="auto"><div class="autobar"><i style="animation-duration:2500ms"></i></div><span>Moving on…</span></div>`:""}</div>`:"";
+  const listenBox=m==="listen"&&!sDone?`<div class="sctl"><div class="meta"><span>Sentence <b>${sIdx+1}</b> of ${N}</span><span>${sShown[sIdx]?"Tap any word you didn't catch":"Listen first, then reveal"}</span></div>
+      <div class="tools">${canSpeak()?`<button class="btn main" id="sPlay">${SPK}Play</button><button class="btn" id="sSlow">Slow</button>`:`<span class="hint">No voice on this device.</span>`}${sShown[sIdx]?`<button class="btn main" id="sNext">${sIdx<N-1?"Next sentence":"Finish"}</button>`:`<button class="btn" id="sShow">Show the sentence</button>`}</div></div>`:"";
+  const qs=story.qs.map((q,qi)=>{const pk=sAns[qi];return`<div class="q">${qi+1}. ${q[0]}</div><div class="opts">${q[1].map((o,oi)=>`<button class="opt${pk!=null?(oi===q[2]?" right":oi===pk?" wrong":""):""}" data-q="${qi}" data-qo="${oi}" ${pk!=null?"disabled":""}>${o}</button>`).join("")}</div>`}).join("");
+  const right=story.qs.filter((q,i)=>sAns[i]===q[2]).length;
+  const missedAll=m==="listen"?[...new Set(Object.keys(sMiss).flatMap(si=>[...sMiss[si]].map(i=>story.sens[si].toks[i].h)))]:[];
+  const slips=m==="aloud"?storySlips():[];
+  const fin=sDone?`<div class="card sum" style="margin-top:16px"><div class="verdict">Story finished</div>
+      ${m==="aloud"&&storyAvg()!=null?`<div class="score"><div><b>${storyAvg()}%</b><span>Speech accuracy</span></div><div><b>${slips.length}</b><span>Words to practise saying</span></div></div>`:""}
+      <p class="msg">${m==="listen"?(missedAll.length?"You marked "+missedAll.length+" word"+(missedAll.length>1?"s":"")+" as not caught. They're now in your listening review.":"You caught every word by ear. Every word got listening credit."):(sLookWords.size?"You looked up "+sLookWords.size+" word"+(sLookWords.size>1?"s":"")+". They're now in your word review.":"You read the whole story without looking anything up. Every word got credit.")} Questions: ${right}/${story.qs.length} correct.</p>
+      ${sLookWords.size?`<div class="words">${[...sLookWords].map(h=>`<span class="wd"><b lang="zh-CN">${h}</b>${WORDS[h].p}</span>`).join("")}</div>`:""}
+      ${slips.length?`<div class="words">${slips.map(h=>`<span class="wd"><b lang="zh-CN">${h}</b>${WORDS[h].p}</span>`).join("")}</div>`:""}
+      ${missedAll.length?`<div class="words">${missedAll.map(h=>`<span class="wd"><b lang="zh-CN">${h}</b>${WORDS[h].p} · ${esc(WORDS[h].m)}</span>`).join("")}</div>`:""}
+      <div class="tools">${wDue()?`<button class="btn main" id="goWords">Review words (${wDue()} due)</button>`:""}${slips.length?`<button class="btn" id="goPractice">Practise saying them</button>`:""}<button class="btn" id="sBack2">Back to stories</button></div></div>`
+    :m==="read"?`<div class="tools" style="margin-top:16px"><button class="btn main" id="sFin">Finish reading</button></div><p class="hint">Finishing gives credit to every word you read without help.</p>`:"";
+  el.innerHTML=`<button class="back" id="sBack">← All stories</button>
+  <div class="story"><h3 lang="zh-CN">${story.zh}</h3><div class="sub">${story.en} · ${lvName(story.lv)}</div>
+  <div class="modes" style="justify-content:flex-start;margin:0 0 8px">${[["read","Read"],["aloud","Read aloud"]].map(([k,n])=>`<button class="chip${m===k?" on":""}" data-sm="${k}" aria-pressed="${m===k}">${n}</button>`).join("")}</div>
+  <div class="sbar"><button class="chip${py?" on":""}" id="sPy" aria-pressed="${py}">Pinyin</button><button class="chip${tr?" on":""}" id="sTr" aria-pressed="${tr}">Translation</button>${canSpeak()&&m==="read"?`<button class="chip" id="sSay">Listen to all</button>`:""}</div>
+  <div class="card text${tr?" tr":""}${m!=="read"&&!sDone?" step":""}" lang="zh-CN">${sens}</div>
+  ${aloudBox}${listenBox}
+  <h2>Check your understanding</h2><div class="qs">${qs}</div>${fin}</div>`;
+  if(lst)live();
+}
+
+/* ---------- pronunciation practice ---------- */
+let dw=null,dStep="word",dRes=null,dSentCard=null,dNote="",soundSel="";
+function pickDrill(skip){const q=prQueue();if(!q.length){dw=null;dRes=null;dNote="";return}if(skip&&q.length>1){const i=q.indexOf(dw);dw=q[(i+1)%q.length]}else if(!dw||!q.includes(dw))dw=q[0];dStep="word";dRes=null;dNote="";dSentCard=null;msg=""}
+const wordCard=h=>({id:"d:"+h,toks:[{h,p:WORDS[h].p,m:WORDS[h].m}],en:WORDS[h].m});
+function drillCtx(){return{card:dStep==="word"?wordCard(dw):dSentCard,root:"#rPractice",render:renderPractice,done:drillDone}}
+function drillDone(g){
+  dRes=null;
+  if(!g){renderPractice();return}
+  const card=dStep==="word"?wordCard(dw):dSentCard,idx=card.toks.findIndex(t=>t.h===dw),d=(g.detail&&g.detail[idx])||[];
+  const clean=d.length>0&&d.every(x=>x.kind==="match");
+  dRes={g,idx,clean,detail:d};
+  if(clean){const fixed=prHit(dw);dNote=fixed?"Fixed for now. Two clean readings in a row, so it comes back for a check in "+fmt(S.pr.words[dw].ivl)+".":"Clean! One more clean reading and it's done for today."}
+  else{const slips=d.filter(x=>x.kind!=="match");if(slips.length)prMiss(dw,slips[0],slips);dNote=d.length?"Not yet. Listen to both, then try again.":"The word wasn't heard. Try again a little louder."}
+  save();renderPractice();
+}
+function renderPractice(){
+  const el=$("rPractice"),q=prQueue();
+  if(!dw||(!q.includes(dw)&&!dNote))pickDrill(false);
+  if(dw&&!S.pr.words[dw]){dw=null;pickDrill(false)}
+  const sounds=Object.entries(S.pr.sounds).sort((a,b)=>b[1]-a[1]).slice(0,4);
+  const weak=sounds.length?`<div class="weak"><span class="wl">Weak spots</span>${sounds.map(([k,n])=>`<button class="chip sm${soundSel===k?" on":""}" data-snd="${esc(k)}" aria-pressed="${soundSel===k}">${esc(soundLabel(k))} · ${n}</button>`).join("")}</div>${soundSel&&S.pr.sounds[soundSel]?`<p class="tip" style="margin:0 0 12px">${esc(soundTip(soundSel))}</p>`:""}`:"";
+  if(!dw){const all=prAll();el.innerHTML=weak+`<div class="card done"><div class="zh">练习</div><p>${all?"Nothing due for speaking practice right now. "+all+" word"+(all>1?"s are":" is")+" scheduled to come back for a check.":"Nothing to practise yet. Words you mispronounce while reading aloud land here, ranked by how often they trip you."}</p></div>`;return}
+  const W=WORDS[dw],pw=S.pr.words[dw],ex=example(dw),slip=pw&&pw.slip;
+  const lst=listening&&LC&&LC.root==="#rPractice";
+  const lastSlip=slip&&!dRes&&dStep==="word"?`<div class="cmpw"><div class="cmph">Last time</div>${cmpRowHTML(slip)}</div>`:"";
+  const sent=dStep==="sent"&&dSentCard?`<div class="zh" lang="zh-CN" style="margin-top:14px">${dSentCard.toks.map((t,i)=>t.p?`<button class="w${dRes&&dRes.g.marks[i]!=null?(dRes.g.marks[i]>=.99?" ok":dRes.g.marks[i]>=.5?" part":" miss"):""}${t.h===dw?" target":""}" data-i="${i}" data-d="1">${t.h}</button>`:`<span class="p">${t.h}</span>`).join("")}</div><div class="exe">${esc(dSentCard.en)}</div>`:"";
+  const res=dRes?`<div class="verdict" style="color:${dRes.clean?"#1f7a8c":"var(--red)"}">${dRes.clean?"Clean":"Not yet"}</div><div class="heard">Heard: <q lang="zh-CN">${esc(dRes.g.heard)}</q></div>${dRes.clean||!dRes.detail.length?"":`<div class="cmpw">${cmpRowsHTML(dRes.detail)}</div>`}`:"";
+  const mic=rec?`<button class="btn mic main${lst?" on":""}" id="dmic">${MIC}${lst?"Stop":dStep==="word"?"Say the word":"Read the sentence"}</button>`:`<p class="hint">No microphone here; practise by listening and repeating.</p>`;
+  el.innerHTML=weak+`<div class="meta"><span>To practise <b>${q.length}</b></span><span>${pw?"Missed "+pw.m+"× · clean streak "+pw.ok:""}</span></div>
+  <div class="card wcard"><span class="lv">${lvName(W.lv)}</span>
+    <div class="big" lang="zh-CN">${dw}</div><div class="py">${W.p}</div><div>${esc(W.m)}</div>
+    ${lastSlip}${sent}
+    ${lst?`<div class="live" id="live" lang="zh-CN"></div>${NATIVE?`<div class="meter"><i id="lvl"></i></div>`:""}`:""}
+    ${msg&&!lst?`<div class="msg">${esc(msg)}</div>`:""}
+    ${lst?"":res}
+    ${dNote&&!lst?`<div class="msg" style="font-weight:600;color:var(--ink)">${esc(dNote)}</div>`:""}
+    <div class="tools">${canSpeak()?`<button class="btn" id="dSay">${SPK}Listen</button>`:""}${mic}</div>
+    <div class="tools">${dStep==="word"&&ex?`<button class="btn" id="dSent">Say it in a sentence</button>`:dStep==="sent"?`<button class="btn" id="dWord">Back to the word</button>`:""}<button class="btn" id="dNext">Next word</button>${pw?`<button class="btn" id="dFix">Mark as fixed</button>`:""}</div>
+  </div>`;
+  if(lst)live();
+}
+
+/* ---------- read tab modes ---------- */
+function renderModes(){
+  const m=S.set.rm==="story"?"story":"sent";S.set.rm=m;
+  $("rModes").innerHTML=[["sent","Sentences"],["story","Stories"]].map(([k,n])=>`<button class="chip${m===k?" on":""}" data-rm="${k}" aria-pressed="${m===k}">${n}</button>`).join("");
+}
+function renderRead(){
+  const m=S.set.rm==="story"?"story":"sent";
+  $("rSent").hidden=m!=="sent";$("rStory").hidden=m!=="story";
+  render();
+  if(m==="story")renderStory();
+}
+/* ---------- Words tab: one deck per skill ---------- */
+const SKILLS=[["read","Read"],["hear","Hear"],["say","Say"],["write","Write"],["master","Mastery"]];
+function skillDue(k){return k==="read"?wDue():k==="hear"?lwCount():k==="say"?prQueue().length:k==="write"?wwCount():0}
+function renderWModes(){
+  const m=S.set.ws||"read";
+  $("wModes").innerHTML=SKILLS.map(([k,n])=>{const d=skillDue(k);return`<button class="chip${m===k?" on":""}" data-ws="${k}" aria-pressed="${m===k}">${n}${d?" · "+d:""}</button>`}).join("");
+}
+function enterSkill(k){S.set.ws=k;if(k==="read")buildW();else if(k==="hear")buildLW();else if(k==="say"){dNote="";pickDrill(false)}else if(k==="write")buildWW()}
+function renderWordsTab(){
+  const m=S.set.ws||"read";
+  renderWModes();
+  $("rWords").hidden=m!=="read";$("lWords").hidden=m!=="hear";$("rPractice").hidden=m!=="say";$("wWrite").hidden=m!=="write";$("wMaster").hidden=m!=="master";
+  if(m==="read")renderWords();else if(m==="hear")renderLW();else if(m==="say")renderPractice();else if(m==="write")renderWW();else renderMaster();
+}
+/* skill states per word: 0 none, 1 learning, 2 young, 3 mature */
+function skillSt(st){if(!st||(st.reps==null&&st.ivl==null))return 0;const v=st.ivl||0;return v>=21?3:v>=7?2:1}
+function wordSkills(h){return[skillSt(S.wc[h]),skillSt(S.wl[h]),skillSt(S.pr.words[h]&&S.pr.words[h].reps!=null?S.pr.words[h]:null),skillSt(S.ww[h])]}
+let masterAll=false;
+function renderMaster(){
+  const el=$("wMaster");
+  const met=Object.keys(S.words).filter(h=>WORDS[h]);
+  const rows=met.map(h=>{const sk=wordSkills(h);return{h,s:sk,sum:sk.reduce((a,b)=>a+b,0),min:Math.min(...sk)}});
+  const mastered=rows.filter(r=>r.min===3).length;
+  rows.sort((a,b)=>a.sum-b.sum||WORDS[a.h].lv-WORDS[b.h].lv);
+  const show=masterAll?rows:rows.filter(r=>r.min<3);
+  el.innerHTML=`<div class="stats" style="margin-bottom:10px"><div class="stat"><b>${met.length}</b><span>words met</span></div><div class="stat"><b>${mastered}</b><span>mastered in all four</span></div><div class="stat"><b>${rows.filter(r=>r.s[2]>=1).length}</b><span>in speaking practice</span></div><div class="stat"><b>${rows.filter(r=>r.sum===0).length}</b><span>no schedule yet</span></div></div>
+  <div class="key"><span><i class="d0"></i>no data</span><span><i class="d1"></i>learning</span><span><i class="d2"></i>young</span><span><i class="d3"></i>mature</span><span style="margin-left:auto">R H S W = read · hear · say · write</span></div>
+  ${show.length?`<div class="mlist">${show.slice(0,200).map(r=>`<div class="mrow"><b lang="zh-CN">${r.h}</b><span class="mi">${WORDS[r.h].p} · ${esc(WORDS[r.h].m)}</span><span class="dots">${["R","H","S","W"].map((L,i)=>`<i class="d${r.s[i]}" title="${["Read","Hear","Say","Write"][i]}">${L}</i>`).join("")}</span></div>`).join("")}</div>`:`<div class="card done"><p>${met.length?"Every word you've met is mature in all four skills.":"Read a few sentences or a story first; the words you meet will show up here with their four skill schedules."}</p></div>`}
+  ${rows.length>show.length||masterAll?`<div class="tools"><button class="btn" id="mAll">${masterAll?"Hide mastered words":"Show mastered words too"}</button></div>`:""}`;
+}
+/* ---------- Write deck: meaning → type the pinyin ---------- */
+let wwq=[],wwcur=null,WW=null;
+const wwDueList=()=>{const t=today();return Object.keys(S.ww).filter(h=>WORDS[h]&&S.ww[h].due<=t)};
+function wwNewLeft(){return Math.max(0,S.set.per-(S.wwnd.day===today()?S.wwnd.n:0))}
+function wwCount(){return wwDueList().length+Math.min(wwNewLeft(),Object.keys(S.words).filter(h=>WORDS[h]&&!S.ww[h]).length)}
+function buildWW(){const due=wwDueList().sort((a,b)=>S.ww[a].due-S.ww[b].due),fr=Object.keys(S.words).filter(h=>WORDS[h]&&!S.ww[h]).slice(0,wwNewLeft());wwq=[...due,...fr];wwcur=wwq.shift()||null;newWW()}
+function newWW(){cancelAuto();WW=wwcur?{done:false,res:null,typed:"",hint:false,manual:false,ok:false}:null}
+function wwSug(){if(!WW||!WW.done)return-1;const sc=WW.res?WW.res.score:0;return WW.ok?(WW.hint?2:3):sc>=70?1:0}
+function answerWW(text){if(!WW||WW.done)return;WW.typed=text;WW.res=gradePy(wordCard(wwcur),text);WW.ok=WW.res.score>=95;WW.done=true;WW.manual=false;if(S.set.auto)startAuto("ww",3500,()=>rateWW(wwSug()));renderWW()}
+function rateWW(g){if(!wwcur||!WW.done)return;cancelAuto();const t=today();if(!S.ww[wwcur]){if(S.wwnd.day!==t)S.wwnd={day:t,n:0};S.wwnd.n++}S.ww[wwcur]=next(S.ww[wwcur]||blank(),g);if(g===0)wwq.splice(Math.min(3,wwq.length),0,wwcur);save();wwcur=wwq.shift()||null;newWW();renderWW();window.scrollTo({top:0})}
+function renderWW(){
+  const el=$("wWrite");
+  if(!wwcur){el.innerHTML=`<div class="card done"><div class="zh">写</div><p>${Object.keys(S.ww).length?"Nothing due for writing right now.":"Words you meet in sentences and stories come here: you see the meaning and type the pinyin with tones."}</p></div>`;return}
+  const W=WORDS[wwcur],st=S.ww[wwcur],sug=wwSug(),r=WW.res;
+  el.innerHTML=`<div class="meta"><span>Due <b>${wwq.length+1}</b></span><span>${st?"Review":"New word"}</span></div>
+  <div class="card wcard"><span class="lv">${lvName(W.lv)}</span>
+    <div class="q" style="margin-top:18px;font-size:22px">${esc(W.m)}</div>
+    <div class="hint">Type the pinyin with tones (wǒ or wo3). ${[...wwcur].length} character${[...wwcur].length>1?"s":""}.</div>
+    ${WW.done?`<div class="verdict" style="color:${WW.ok?"#1f7a8c":"var(--red)"}">${WW.ok?"Correct":r.score>=70?"Close":"Not yet"} · ${r.score}%</div>
+      <div class="reveal" lang="zh-CN">${wwcur}</div><div class="py" style="color:var(--red);font-weight:700">${W.p}</div>
+      ${WW.typed?`<div class="heard">You typed: <q>${esc(WW.typed)}</q>${r.tones==null?" (no tones)":""}</div>`:`<div class="heard">You skipped it.</div>`}`
+    :`<form class="tin" id="wwform" style="justify-content:center"><input id="wwIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="pinyin" aria-label="Your pinyin"><button class="btn main" style="min-width:0">Check</button></form>
+      <div class="tools">${canSpeak()?`<button class="btn" id="wwHear">${SPK}Hear it (hint)</button>`:""}<button class="btn" id="wwIdk">I don't know</button></div>`}
+  </div>
+  ${WW.done&&S.set.auto&&!WW.manual?autoHTML("Rated",sug,"wwNext","wwChange"):""}
+  <div class="rate" ${WW.done&&(!S.set.auto||WW.manual)?"":"hidden"}>${["Again","Hard","Good","Easy"].map((n,g)=>`<button class="${g===0?"a":g===2?"g":""}${g===sug?" sug":""}" data-wwg="${g}">${n}<small>${fmt(next(st||blank(),g).ivl)}</small></button>`).join("")}</div>`;
+  const i=$("wwIn");if(i)i.focus();
+}
+let tts=null,speaking=false;
+(async()=>{try{if(!NATIVE&&window.claude&&claude.use){tts=await claude.use("tts");if(tts){tts.onState(({state})=>{speaking=state==="speaking";const b=$("playB");if(b)b.classList.toggle("on",speaking)});render();renderL()}}}catch(e){tts=null}})();
+const canSpeak=()=>!!NATIVE||!!tts||("speechSynthesis" in window);
+function stopSpeech(){try{if(NATIVE)NATIVE.stopSpeak();else if(tts)tts.stop();else if("speechSynthesis" in window)speechSynthesis.cancel()}catch(e){}}
+function webSpeak(text,rate){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="zh-CN";u.rate=rate;const v=speechSynthesis.getVoices().find(v=>/zh[-_]CN/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function speak(text,slow){
+  const rate=slow?.7:.9;
+  if(NATIVE){if(NATIVE.ttsReady())NATIVE.speak(text,rate);else{ttsVoiceMissing=true;renderL()}return}
+  if(tts){tts.speak(text,{language:"zh-CN",rate}).catch(err=>{if(err&&err.code==="not_granted"){tts=null;renderL()}if(err&&err.code!=="viewer_stopped"&&"speechSynthesis" in window)webSpeak(text,rate)});return}
+  webSpeak(text,rate);
+}
+
+/* ---------- listen deck ---------- */
+let lq=[],lcur=null,L=null;
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const zhText=c=>c.toks.map(t=>t.h).join("");
+function makeOpts(c){
+  const same=shuffle(CARDS.filter(x=>x!==c&&x.lv===c.lv)),rest=shuffle(CARDS.filter(x=>x!==c&&x.lv!==c.lv&&Math.abs(x.lv-c.lv)<=1));
+  return shuffle([c,...[...same,...rest].slice(0,3)]).map(x=>x.id);
+}
+function newL(){cancelAuto();L={plays:0,done:false,pick:-1,opts:lcur?makeOpts(lcur):[],res:null,typed:"",score:0,manual:false}}
+function lNewLeft(){return Math.max(0,S.set.per-(S.lnd.day===today()?S.lnd.n:0))}
+function buildL(){
+  const t=today(),inLv=c=>S.set.lv.includes(c.lv);
+  const due=CARDS.filter(c=>inLv(c)&&S.lc[c.id]&&S.lc[c.id].due<=t).sort((a,b)=>S.lc[a.id].due-S.lc[b.id].due);
+  const n=CARDS.filter(c=>inLv(c)&&!S.lc[c.id]).slice(0,lNewLeft());
+  lq=[];due.forEach((c,i)=>{lq.push(c);if(i%3===2&&n.length)lq.push(n.shift())});lq.push(...n);
+  lcur=lq.shift()||null;newL();
+}
+function play(slow){if(!lcur)return;if(autoTimer&&autoWhat==="listen"){cancelAuto();renderL()}L.plays++;speak(zhText(lcur),slow);const pc=$("pc");if(pc)pc.textContent="Played "+L.plays+"×"}
+function answerMC(i){if(L.done)return;L.pick=i;L.done=true;const ok=L.opts[i]===lcur.id;L.score=ok?(L.plays<=2?100:85):0;afterAnswer()}
+function answerType(text){if(L.done)return;L.typed=text;L.res=gradePy(lcur,text);L.score=L.res.score;L.done=true;afterAnswer()}
+function afterAnswer(){L.manual=false;if(S.set.auto)startAuto("listen",3500,()=>rateL(suggestL()));renderL()}
+function suggestL(){
+  const s=L.score;
+  if(S.set.lm==="mc"||!L.res)return s===0?0:L.plays<=1?3:L.plays<=3?2:1;
+  return s>=95?3:s>=80?2:s>=55?1:0;
+}
+function rateL(g){
+  if(!lcur||!L.done)return;
+  cancelAuto();
+  if(S.set.lm==="type"&&L.res){lcur.toks.forEach((t,i)=>{if(!t.p)return;if(L.res.marks[i]>=.99)listenCredit(t.h);else listenLapse(t.h)})}
+  else{const ok=L.opts[L.pick]===lcur.id;lcur.toks.forEach(t=>{if(!t.p)return;if(ok)listenCredit(t.h);else listenLapse(t.h)})}
+  const t=today();
+  if(!S.lc[lcur.id]){if(S.lnd.day!==t)S.lnd={day:t,n:0};S.lnd.n++}
+  S.ls.n++;S.ls.sum+=L.score;
+  S.lc[lcur.id]=next(S.lc[lcur.id]||blank(),g);
+  if(g===0)lq.splice(Math.min(3,lq.length),0,lcur);
+  save();lcur=lq.shift()||null;newL();renderL();window.scrollTo({top:0});
+}
+
+/* ---------- pinyin grading ---------- */
+const TONE={"\u0304":1,"\u0301":2,"\u030c":3,"\u0300":4};
+const tonesOf=s=>[...s.normalize("NFD")].map(ch=>TONE[ch]).filter(Boolean);
+const lettersOf=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/u:/g,"u").replace(/v/g,"u").replace(/[^a-z]/g,"");
+function lcsMark(A,B){
+  const n=A.length,m=B.length,T=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)T[i][j]=A[i]===B[j]?T[i+1][j+1]+1:Math.max(T[i+1][j],T[i][j+1]);
+  const hit=new Array(n).fill(0);let i=0,j=0;
+  while(i<n&&j<m){if(A[i]===B[j]){hit[i]=1;i++;j++}else if(T[i+1][j]>=T[i][j+1])i++;else j++}
+  return{hit,score:n+m?Math.round(200*T[0][0]/(n+m)):0};
+}
+function gradePy(c,input){
+  const tl=[],tw=[],tt=[];
+  c.toks.forEach((t,w)=>{if(!t.p)return;[...lettersOf(t.p)].forEach(ch=>{tl.push(ch);tw.push(w)});tt.push(...tonesOf(t.p))});
+  const ul=[...lettersOf(input)];
+  let ut=null;
+  if(/[1-5]/.test(input))ut=[...input.matchAll(/[1-4]/g)].map(m=>+m[0]);
+  else{const k=tonesOf(input);if(k.length)ut=k}
+  const L1=lcsMark(tl,ul);
+  const marks=c.toks.map((t,w)=>{if(!t.p)return null;const idx=tw.map((x,i)=>x===w?i:-1).filter(i=>i>=0);return idx.length?idx.filter(i=>L1.hit[i]).length/idx.length:1});
+  const tones=ut?lcsMark(tt,ut).score:null;
+  const score=tones==null?Math.round(L1.score*.85):Math.round(.75*L1.score+.25*tones);
+  return{score,letters:L1.score,tones,marks};
+}
+
+/* ---------- listen rendering ---------- */
+const PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>';
+let lwq=[],lwcur=null,LW=null;
+function lwNewLeft(){return Math.max(0,S.set.per-(S.lwnd.day===today()?S.lwnd.n:0))}
+function lwCount(){return wlDue().length+Math.min(lwNewLeft(),Object.keys(S.words).filter(h=>WORDS[h]&&!S.wl[h]).length)}
+function buildLW(){const due=wlDue().sort((a,b)=>S.wl[a].due-S.wl[b].due),fr=Object.keys(S.words).filter(h=>WORDS[h]&&!S.wl[h]).slice(0,lwNewLeft());lwq=[...due,...fr];lwcur=lwq.shift()||null;newLW()}
+function newLW(){cancelAuto();LW=lwcur?{plays:0,done:false,pick:-1,opts:(()=>{const same=shuffle(Object.keys(WORDS).filter(h=>h!==lwcur&&WORDS[h].lv===WORDS[lwcur].lv)),rest=shuffle(Object.keys(WORDS).filter(h=>h!==lwcur&&WORDS[h].lv!==WORDS[lwcur].lv));return shuffle([lwcur,...[...same,...rest].slice(0,3)])})(),manual:false}:null}
+function answerLW(i){if(!LW||LW.done)return;LW.pick=i;LW.done=true;LW.manual=false;if(S.set.auto)startAuto("lw",3000,()=>rateLW(LW.opts[i]===lwcur?(LW.plays<=2?3:2):0));renderLW()}
+function rateLW(g){if(!lwcur||!LW.done)return;cancelAuto();const c=S.wl[lwcur],t=today();if(!c){if(S.lwnd.day!==t)S.lwnd={day:t,n:0};S.lwnd.n++}S.wl[lwcur]=Object.assign(next(c||blank(),g),{lk:c?c.lk:0});if(g===0)lwq.splice(Math.min(3,lwq.length),0,lwcur);save();lwcur=lwq.shift()||null;newLW();renderLW();window.scrollTo({top:0})}
+function renderLModes(){const m=S.set.lmode==="story"?"story":"sent";S.set.lmode=m;$("lModes").innerHTML=[["sent","Sentences"],["story","Stories"]].map(([k,t])=>`<button class="chip${m===k?" on":""}" data-lmode="${k}" aria-pressed="${m===k}">${t}</button>`).join("")}
+function renderLW(){
+  const el=$("lWords");
+  if(!lwcur){el.innerHTML=`<div class="card done"><div class="zh">听词</div><p>${Object.keys(S.wl).length?"No words are due for listening right now.":"Words you meet in sentences and stories come here: you hear the word and pick its meaning."}</p></div>`;return}
+  const W=WORDS[lwcur],ok=LW.done&&LW.opts[LW.pick]===lwcur,sug=LW.done?(ok?(LW.plays<=2?3:2):0):-1;
+  el.innerHTML=`<div class="meta"><span>Due <b>${lwq.length+1}</b></span><span>${S.wl[lwcur]&&S.wl[lwcur].reps?"Review":"New"}</span></div>
+  <div class="card"><span class="lv">${lvName(W.lv)}</span>
+    <div class="plays"><button class="play" id="lwPlay" aria-label="Play word">${PLAY}</button><button class="btn" id="lwSlow">Slow</button></div>
+    <div class="pc" id="lwpc">${LW.plays?"Played "+LW.plays+"×":"Tap play to hear the word"}</div>
+    ${LW.done?`<div class="verdict" style="color:${ok?"#1f7a8c":"var(--red)"}">${ok?"Correct":"Not quite"}</div>`:`<div class="q">What does it mean?</div>`}
+    <div class="opts">${LW.opts.map((h,i)=>`<button class="opt${LW.done?(h===lwcur?" right":i===LW.pick?" wrong":""):""}" data-lwo="${i}" ${LW.done?"disabled":""}>${esc(WORDS[h].m)}</button>`).join("")}</div>
+    ${LW.done?`<div class="ans"><div class="reveal" lang="zh-CN">${lwcur}</div><div class="py">${W.p}</div><div class="en">${esc(W.m)}</div></div>`:""}
+  </div>
+  ${LW.done&&S.set.auto&&!LW.manual?autoHTML("Rated",sug,"lwNext","lwChange"):""}
+  <div class="rate" ${LW.done&&(!S.set.auto||LW.manual)?"":"hidden"}>${["Again","Hard","Good","Easy"].map((n,g)=>`<button class="${g===0?"a":g===2?"g":""}${g===sug?" sug":""}" data-lwg="${g}">${n}<small>${fmt(next(S.wl[lwcur]||blank(),g).ivl)}</small></button>`).join("")}</div>`;
+}
+/* ---------- listening stories with comprehension ---------- */
+let lstory=null,lsIdx=0,lsPhase="listen",lsAns={},lsTx=false,lsTxOn=false,lsMiss={},lsTr=false;
+function openLStory(id){lstory=STORIES.find(s=>s.id===id)||null;lsIdx=0;lsPhase="listen";lsAns={};lsTx=false;lsTxOn=false;lsMiss={};lsTr=false;stopSpeech();closeSheet();renderLStory();window.scrollTo({top:0})}
+function lsGrade(){const n=lstory.qs.length,r=lstory.qs.filter((q,i)=>lsAns[i]===q[2]).length;return r===n?(lsTx?2:3):r*2>=n?1:0}
+function finishLStory(){
+  const right=lstory.qs.filter((q,i)=>lsAns[i]===q[2]).length,missed=new Set();
+  Object.keys(lsMiss).forEach(si=>lsMiss[si].forEach(i=>missed.add(lstory.sens[si].toks[i].h)));
+  const seen=new Set();lstory.sens.forEach(x=>x.toks.forEach(t=>{if(!t.p||seen.has(t.h))return;seen.add(t.h);if(missed.has(t.h))listenLapse(t.h);else listenCredit(t.h)}));
+  const g=lsGrade();S.lst[lstory.id]=Object.assign(next(S.lst[lstory.id]||blank(),g),{last:right+"/"+lstory.qs.length,tx:lsTx,day:today()});
+  lsPhase="done";save();closeSheet();renderLStory();window.scrollTo({top:0});
+}
+function renderLStory(){
+  const el=$("lStory");
+  if(!lstory){
+    const t=today(),list=STORIES.filter(s=>S.set.lv.includes(s.lv)).sort((a,b)=>{const da=S.lst[a.id]?S.lst[a.id].due:-1,db=S.lst[b.id]?S.lst[b.id].due:-1;return da-db});
+    el.innerHTML=list.length?`<div class="meta"><span>Hear a story, answer questions about it, then mark the words you didn't catch.</span></div><div class="lib">${list.map(s=>{const r=S.lst[s.id];return`<button class="sc" data-lstory="${s.id}"><span class="lvb">${lvName(s.lv)}</span><span><span class="t" lang="zh-CN">${s.zh}</span><br><span class="e">${s.en} · ${s.sens.length} sentences · ${s.qs.length} questions</span></span><span class="r">${r?(r.due<=t?"Due<br>":"Back in "+fmt(Math.max(0,r.due-t))+"<br>")+"last "+r.last:"New"}</span></button>`}).join("")}</div>`
+      :`<div class="card done"><p>Pick an HSK level above to see stories at your level.</p></div>`;
+    return;
+  }
+  const st=lstory,N=st.sens.length,ph=lsPhase,sen=st.sens[lsIdx];
+  const right=st.qs.filter((q,i)=>lsAns[i]===q[2]).length,answered=st.qs.every((q,i)=>lsAns[i]!=null);
+  const textHTML=(tappable)=>`<div class="card text${lsTr?" tr":""}" lang="zh-CN" style="margin-top:10px">${st.sens.map((x,si)=>`<span class="sen">${x.toks.map((t,i)=>t.p?`<button class="w${lsMiss[si]&&lsMiss[si].has(i)?" missed":""}" data-ls="${si}" data-i="${i}" ${tappable?"":"disabled"}>${t.h}</button>`:`<span class="p">${t.h}</span>`).join("")}${lsTr?`<span class="en">${x.en}</span>`:""}</span>`).join("")}</div>`;
+  let body="";
+  if(ph==="listen"){
+    body=`<div class="card"><span class="lv">${lvName(st.lv)}</span>
+      <div class="plays"><button class="play" id="lsAll" aria-label="Play the whole story">${PLAY}</button><div><div style="font-weight:700">Play the whole story</div><div class="pc" style="text-align:left">${N} sentences</div></div></div>
+      <div class="meta" style="margin-top:12px"><span>Sentence <b>${lsIdx+1}</b> of ${N}</span><span>${lsTxOn?"Transcript shown":lsTx?"Transcript used":"Transcript hidden"}</span></div>
+      <div class="tools" style="margin-top:4px"><button class="btn" id="lsPrev" ${lsIdx?"":"disabled"}>‹ Prev</button><button class="btn main" id="lsOne">${SPK}Play sentence</button><button class="btn" id="lsSlow">Slow</button><button class="btn" id="lsNxt" ${lsIdx<N-1?"":"disabled"}>Next ›</button></div>
+      ${lsTxOn?`<div class="zh" lang="zh-CN" style="font-size:clamp(22px,6vw,30px)">${sen.toks.map(t=>t.h).join("")}</div>`:""}
+      <div class="tools"><button class="btn" id="lsTx">${lsTxOn?"Hide transcript":"Show transcript (counts as a hint)"}</button><button class="btn main" id="lsReady">I'm ready for the questions</button></div>
+    </div>`;
+  }else if(ph==="questions"){
+    body=`<div class="meta"><span>Answer from what you heard</span><span>${Object.keys(lsAns).length}/${st.qs.length}</span></div>
+      <div class="card"><div class="qs" style="margin-top:0">${st.qs.map((q,qi)=>{const pk=lsAns[qi];return`<div class="q">${qi+1}. ${q[0]}</div><div class="opts">${q[1].map((o,oi)=>`<button class="opt${pk!=null?(oi===q[2]?" right":oi===pk?" wrong":""):""}" data-lq="${qi}" data-lqo="${oi}" ${pk!=null?"disabled":""}>${o}</button>`).join("")}</div>`}).join("")}</div>
+      <div class="tools"><button class="btn" id="lsBackListen">Listen again</button>${answered?`<button class="btn main" id="lsReview">See the transcript</button>`:""}</div></div>`;
+  }else if(ph==="review"){
+    body=`<div class="card sum"><div class="verdict">${right} of ${st.qs.length} correct${lsTx?" (with transcript)":""}</div>
+      <p class="msg">Now read along: tap any word you didn't catch by ear. Those go into your listening review; the rest get credit.</p>
+      <div class="tools"><button class="btn" id="lsAll">${SPK}Play again</button><button class="chip${lsTr?" on":""}" id="lsTr">Translation</button><button class="btn main" id="lsFinish">Finish</button></div></div>`+textHTML(true);
+  }else{
+    const r=S.lst[st.id],missed=[...new Set(Object.keys(lsMiss).flatMap(si=>[...lsMiss[si]].map(i=>st.sens[si].toks[i].h)))];
+    body=`<div class="card sum"><div class="verdict">Done</div><div class="score"><div><b>${right}/${st.qs.length}</b><span>Questions right</span></div><div><b>${missed.length}</b><span>Words not caught</span></div></div>
+      <p class="msg">This story comes back for listening in ${fmt(r.ivl)}.${missed.length?" The words you marked are in your Hear deck.":""}</p>
+      ${missed.length?`<div class="words">${missed.map(h=>`<span class="wd"><b lang="zh-CN">${h}</b>${WORDS[h].p} · ${esc(WORDS[h].m)}</span>`).join("")}</div>`:""}
+      <div class="tools"><button class="btn" id="lsAgain">Listen again</button><button class="btn main" id="lsBack">All stories</button></div></div>`+textHTML(false);
+  }
+  el.innerHTML=`<button class="back" id="lsBack">← All stories</button><div class="story"><h3 lang="zh-CN">${st.zh}</h3><div class="sub">${st.en} · ${lvName(st.lv)}</div>${body}</div>`;
+}
+function renderL(){
+  if($("listen").hidden)return;
+  renderChips();renderLModes();
+  const lm=S.set.lmode==="story"?"story":"sent";$("lSent").hidden=lm!=="sent";$("lStory").hidden=lm!=="story";
+  if(lm==="story"){renderLStory();return}
+  const q=lq.concat(lcur?[lcur]:[]);
+  $("lDue").textContent=q.filter(c=>S.lc[c.id]).length;$("lNew").textContent=q.filter(c=>!S.lc[c.id]).length;
+  $("lToday").textContent="";
+  if(!lcur){
+    const any=CARDS.some(c=>S.set.lv.includes(c.lv)&&!S.lc[c.id]);
+    $("lstage").innerHTML=`<div class="card done"><div class="zh">听完了！</div><p>${S.set.lv.length?"No more listening for today.":"Pick at least one HSK level above."}</p>${any&&S.set.lv.length?`<button class="btn" id="lmore">Listen to 5 more new sentences</button>`:""}</div>`;
+    return;
+  }
+  if(!canSpeak()){$("lstage").innerHTML=`<div class="card done"><p>This device can't play speech, so listening practice isn't available here.</p></div>`;return}
+  const st=S.lc[lcur.id],mc=S.set.lm==="mc";
+  let body="";
+  if(!L.done){
+    body=`<div class="modes"><button class="chip${mc?" on":""}" data-lm="mc">Multiple choice</button><button class="chip${mc?"":" on"}" data-lm="type">Type pinyin</button></div>`+
+    (mc?`<div class="q">What does it mean?</div><div class="opts">${L.opts.map((id,i)=>`<button class="opt" data-o="${i}">${CARDS.find(c=>c.id===id).en}</button>`).join("")}</div>`
+      :`<div class="q">Type the whole sentence in pinyin</div><form class="tin" id="tform"><input id="pyIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. wo3 shi4 xuesheng" aria-label="Your pinyin"><button class="btn main" style="min-width:0">Check</button></form>
+       <div class="hint">Tone marks or tone numbers both work. Skip tones and the most you can score is 85%.</div>
+       <div class="tools"><button class="btn" id="idk">I don't know</button></div>`);
+  }else{
+    const py=lcur.toks.map(t=>t.p||t.h).join(" ").replace(/ ([，。？！])/g,"$1");
+    if(mc){
+      const ok=L.opts[L.pick]===lcur.id;
+      body=`<div class="verdict" style="color:${ok?"#1f7a8c":"var(--red)"}">${ok?"Correct":"Not quite"}</div><div class="opts" style="margin-top:10px">${L.opts.map((id,i)=>`<button class="opt${id===lcur.id?" right":i===L.pick?" wrong":""}" disabled>${CARDS.find(c=>c.id===id).en}</button>`).join("")}</div>`;
+    }else{
+      const r=L.res;
+      body=`<div class="score"><div><b>${r.letters}%</b><span>Sounds (letters)</span></div><div><b>${r.tones==null?"—":r.tones+"%"}</b><span>${r.tones==null?"Tones not entered":"Tones"}</span></div></div>
+      <div class="verdict">Overall ${r.score}%</div>
+      <div class="heard">You typed: <q>${esc(L.typed)||"(nothing)"}</q></div>
+      <div class="cmp">${lcur.toks.map((t,i)=>t.p?`<span class="${r.marks[i]>=.99?"ok":r.marks[i]>=.5?"part":"miss"}">${t.p}</span>`:t.h).join(" ").replace(/ ([，。？！])/g,"$1")}</div>`;
+    }
+    body+=`<div class="ans"><div class="reveal" lang="zh-CN">${zhText(lcur)}</div>${mc?`<div class="py">${py}</div>`:""}<div class="en">${lcur.en}</div></div>`;
+  }
+  const sug=L.done?suggestL():-1;
+  $("lstage").innerHTML=`<div class="card">
+    <span class="tag">${st?"Review":"New"}</span><span class="lv">${lvName(lcur.lv)}</span>
+    <div class="plays"><button class="play${speaking?" on":""}" id="playB" aria-label="Play sentence">${PLAY}</button><button class="btn" id="slowB">Slow</button></div>
+    <div class="pc" id="pc">${L.plays?"Played "+L.plays+"×":"Tap play to hear the sentence"}</div>
+    ${NATIVE&&ttsVoiceMissing?`<div class="msg">No Chinese voice is installed on this phone yet.<div class="tools"><button class="btn" id="instV">Install a Chinese voice</button></div></div>`:""}
+    ${body}
+  </div>
+  ${L.done&&S.set.auto&&!L.manual?autoHTML("Rated",sug,"lNext","lChange"):""}
+  <div class="rate" ${L.done&&(!S.set.auto||L.manual)?"":"hidden"}>${["Again","Hard","Good","Easy"].map((n,g)=>`<button class="${g===0?"a":g===2?"g":""}${g===sug?" sug":""}" data-lg="${g}">${n}<small>${g===sug?"suggested · ":""}${fmt(next(st||blank(),g).ivl)}</small></button>`).join("")}</div>`;
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click",e=>{
+  if(e.target.closest("#instV")){NATIVE.installVoice();return}
+  if(e.target.closest("#updBtn")){try{NATIVE.checkUpdates()}catch(err){updState="error:"+err;renderUpdate()}return}
+  if(e.target.closest("#updApply")){try{save();NATIVE.restart()}catch(err){}return}
+  const ug=e.target.closest("#updGet");if(ug){try{NATIVE.openUrl(ug.dataset.url)}catch(err){}return}
+  if(e.target.closest("#sSay")){if(sheetWord)speak(sheetWord,true);return}
+  const pb=e.target.closest("[data-say]");if(pb){speak(pb.dataset.say,true);return}
+  if(e.target.closest("#hearSlips")){const t=slipText(result);if(t)speak(t,true);return}
+  if(e.target.closest("#diagBtn")){const b=$("diagBtn");b.disabled=true;b.textContent="Checking…";$("diagBox").hidden=false;$("diagOut").textContent="Trying each speech recognizer with Chinese. This can take up to a minute…";try{NATIVE.speechCheck()}catch(err){showDiag(JSON.stringify({error:"Couldn't start the check: "+err}))}return}
+  if(e.target.closest("#diagCopy")){try{NATIVE.copy(diagText)}catch(err){}return}
+  if(e.target.closest("#bk")){$("bkBox").hidden=false;$("bkTxt").value=JSON.stringify(S);$("bkGo").textContent="Copy";$("bkGo").dataset.m="copy";$("bkMsg").textContent="Save this text somewhere safe, such as a note or an email to yourself.";return}
+  if(e.target.closest("#rsT")){$("bkBox").hidden=false;$("bkTxt").value="";$("bkGo").textContent="Restore from this text";$("bkGo").dataset.m="restore";$("bkMsg").textContent="Paste a backup, then tap Restore. This replaces your current progress.";$("bkTxt").focus();return}
+  if(e.target.closest("#bkGo")){
+    const m=$("bkGo").dataset.m,txt=$("bkTxt").value;
+    if(m==="copy"){try{if(NATIVE)NATIVE.copy(txt);else navigator.clipboard.writeText(txt).then(()=>{$("bkMsg").textContent="Copied."},()=>{$("bkMsg").textContent="Couldn't copy. Select the text and copy it yourself."})}catch(err){$("bkMsg").textContent="Couldn't copy. Select the text and copy it yourself."}}
+    else{try{const o=JSON.parse(txt);if(!o||typeof o!=="object"||!o.cards)throw 0;S=Object.assign(fresh(),o);S.set=Object.assign(fresh().set,S.set);save();build();buildL();buildW();renderRead();renderProg();$("bkMsg").textContent="Progress restored."}catch(err){$("bkMsg").textContent="That doesn't look like an HSK Reader backup."}}
+    return}
+  const lmoB=e.target.closest("[data-lmode]");if(lmoB){S.set.lmode=lmoB.dataset.lmode;save();stopSpeech();renderL();return}
+  if(e.target.closest("#lwPlay")||e.target.closest("#lwSlow")){if(autoTimer&&autoWhat==="lw"){cancelAuto();renderLW()}LW.plays++;speak(lwcur,!!e.target.closest("#lwSlow"));const pc=$("lwpc");if(pc)pc.textContent="Played "+LW.plays+"×";return}
+  const lwo=e.target.closest("[data-lwo]");if(lwo){answerLW(+lwo.dataset.lwo);return}
+  const lwg=e.target.closest("[data-lwg]");if(lwg){rateLW(+lwg.dataset.lwg);return}
+  if(e.target.closest("#lwNext")){cancelAuto();rateLW(LW.opts[LW.pick]===lwcur?(LW.plays<=2?3:2):0);return}
+  if(e.target.closest("#lwChange")){cancelAuto();LW.manual=true;renderLW();return}
+  const lsB=e.target.closest("[data-lstory]");if(lsB){openLStory(lsB.dataset.lstory);return}
+  if(e.target.closest("#lsBack")){lstory=null;stopSpeech();renderLStory();return}
+  if(e.target.closest("#lsAll")){speak(storyText(lstory),false);return}
+  if(e.target.closest("#lsOne")){speak(lstory.sens[lsIdx].toks.map(t=>t.h).join(""),false);return}
+  if(e.target.closest("#lsSlow")){speak(lstory.sens[lsIdx].toks.map(t=>t.h).join(""),true);return}
+  if(e.target.closest("#lsPrev")){if(lsIdx>0){lsIdx--;renderLStory()}return}
+  if(e.target.closest("#lsNxt")){if(lsIdx<lstory.sens.length-1){lsIdx++;renderLStory()}return}
+  if(e.target.closest("#lsTx")){lsTxOn=!lsTxOn;if(lsTxOn)lsTx=true;renderLStory();return}
+  if(e.target.closest("#lsReady")){lsPhase="questions";stopSpeech();renderLStory();window.scrollTo({top:0});return}
+  const lq=e.target.closest("[data-lq]");if(lq){lsAns[+lq.dataset.lq]=+lq.dataset.lqo;renderLStory();return}
+  if(e.target.closest("#lsBackListen")){lsPhase="listen";renderLStory();return}
+  if(e.target.closest("#lsReview")){lsPhase="review";renderLStory();window.scrollTo({top:0});return}
+  if(e.target.closest("#lsTr")){lsTr=!lsTr;renderLStory();return}
+  if(e.target.closest("#lsFinish")){finishLStory();return}
+  if(e.target.closest("#lsAgain")){openLStory(lstory.id);return}
+  if(e.target.closest("#playB")){play(false);return}
+  if(e.target.closest("#slowB")){play(true);return}
+  const o=e.target.closest("[data-o]");if(o){answerMC(+o.dataset.o);return}
+  const lm=e.target.closest("[data-lm]");if(lm){S.set.lm=lm.dataset.lm;save();renderL();if(S.set.lm==="type"){const i=$("pyIn");if(i)i.focus()}return}
+  if(e.target.closest("#idk")){answerType("");return}
+  const lg=e.target.closest("[data-lg]");if(lg){rateL(+lg.dataset.lg);return}
+  if(e.target.closest("#lmore")){S.lnd.n=Math.max(-50,(S.lnd.day===today()?S.lnd.n:0)-5);S.lnd.day=today();save();buildL();renderL();return}
+  const rmB=e.target.closest("[data-rm]");if(rmB){if(listening)return;S.set.rm=rmB.dataset.rm;save();closeSheet();renderRead();return}
+  const wsB=e.target.closest("[data-ws]");if(wsB){if(listening)return;enterSkill(wsB.dataset.ws);save();closeSheet();renderWordsTab();return}
+  if(e.target.closest("#mAll")){masterAll=!masterAll;renderMaster();return}
+  if(e.target.closest("#wwHear")){WW.hint=true;speak(wwcur,true);return}
+  if(e.target.closest("#wwIdk")){answerWW("");return}
+  const wwg=e.target.closest("[data-wwg]");if(wwg){rateWW(+wwg.dataset.wwg);return}
+  if(e.target.closest("#wwNext")){cancelAuto();rateWW(wwSug());return}
+  if(e.target.closest("#wwChange")){cancelAuto();WW.manual=true;renderWW();return}
+  const stB=e.target.closest("[data-story]");if(stB){openStory(stB.dataset.story);return}
+  if(e.target.closest("#sBack")||e.target.closest("#sBack2")){story=null;closeSheet();renderRead();window.scrollTo({top:0});return}
+  if(e.target.closest("#sPy")){S.set.py=!S.set.py;save();renderStory();return}
+  if(e.target.closest("#sTr")){S.set.tr=!S.set.tr;save();renderStory();return}
+  if(e.target.closest("#sSay")){speak(storyText(story),false);return}
+  const smB=e.target.closest("[data-sm]");if(smB){if(listening)return;const k=smB.dataset.sm;if(k!==sMode){S.set.sm=k;sMode=k;sIdx=0;sRes={};sMiss={};sShown={};cancelAuto();save();closeSheet();renderStory()}return}
+  if(e.target.closest("#smic")){closeSheet();if(listening)stopRec();else{msg="";startRec(storyCtx(sIdx))}return}
+  if(e.target.closest("#sHear")){speak(story.sens[sIdx].toks.map(t=>t.h).join(""),false);return}
+  if(e.target.closest("#sPlay")){speak(story.sens[sIdx].toks.map(t=>t.h).join(""),false);return}
+  if(e.target.closest("#sSlow")){speak(story.sens[sIdx].toks.map(t=>t.h).join(""),true);return}
+  if(e.target.closest("#sShow")){sShown[sIdx]=true;renderStory();return}
+  if(e.target.closest("#sNext")){if(listening)return;storyNext();return}
+  if(e.target.closest("#goPractice")){story=null;S.set.ws="say";save();location.hash="#words";return}
+  const qB=e.target.closest("[data-q]");if(qB){sAns[+qB.dataset.q]=+qB.dataset.qo;renderStory();return}
+  if(e.target.closest("#sFin")){finishStory();return}
+  if(e.target.closest("#goWords")){story=null;S.set.ws="read";save();location.hash="#words";return}
+  if(e.target.closest("#dmic")){closeSheet();if(listening)stopRec();else{dRes=null;dNote="";msg="";startRec(drillCtx())}return}
+  if(e.target.closest("#dSay")){speak(dw,true);return}
+  if(e.target.closest("#dSent")){dStep="sent";dSentCard=example(dw);dRes=null;dNote="";msg="";renderPractice();return}
+  if(e.target.closest("#dWord")){dStep="word";dRes=null;dNote="";msg="";renderPractice();return}
+  if(e.target.closest("#dNext")){if(listening)return;pickDrill(true);closeSheet();renderPractice();window.scrollTo({top:0});return}
+  if(e.target.closest("#dFix")){if(listening)return;prHit(dw,3);save();dw=null;pickDrill(false);closeSheet();renderPractice();return}
+  const sndB=e.target.closest("[data-snd]");if(sndB){soundSel=soundSel===sndB.dataset.snd?"":sndB.dataset.snd;renderPractice();return}
+  if(e.target.closest("#wShow")){wRev=true;renderWords();return}
+  if(e.target.closest("#wSay")){speak(wcur,false);return}
+  const wg=e.target.closest("[data-wg]");if(wg){rateW(+wg.dataset.wg);return}
+  const w=e.target.closest(".w");if(w){if(w.dataset.ls!==undefined){const si=+w.dataset.ls,i=+w.dataset.i,t=lstory.sens[si].toks[i];if(lsPhase==="review"){const set=lsMiss[si]||(lsMiss[si]=new Set());if(set.has(i)){set.delete(i);w.classList.remove("missed")}else{set.add(i);w.classList.add("missed")}}selWord(w);showWord(t,lsPhase==="review"&&lsMiss[si]&&lsMiss[si].has(i)?"Marked as not caught by ear":"");return}if(w.dataset.d!==undefined){const i=+w.dataset.i;selWord(w);showWord(dSentCard.toks[i],"",dRes&&dRes.g.detail?dRes.g.detail[i]:null)}else if(w.dataset.s!==undefined)storyTap(+w.dataset.s,+w.dataset.i,w);else openSheet(+w.dataset.i);return}
+  if(e.target.closest("#mic")){closeSheet();if(listening)stopRec();else{result=null;startRec(sentCtx())}return}
+  if(e.target.closest("#show")){revealed=true;render();return}
+  if(e.target.closest("#nextNow")){cancelAuto();rate(suggestion());return}
+  if(e.target.closest("#changeRate")){cancelAuto();manualRate=true;render();return}
+  if(e.target.closest("#lNext")){cancelAuto();rateL(suggestL());return}
+  if(e.target.closest("#lChange")){cancelAuto();L.manual=true;renderL();return}
+  if(e.target.closest("#say")){speak(cur.toks.map(t=>t.h).join(""));return}
+  const g=e.target.closest("[data-g]");if(g){rate(+g.dataset.g);return}
+  const lv=e.target.closest("[data-lv]");if(lv){if(listening)return;const l=+lv.dataset.lv;S.set.lv=S.set.lv.includes(l)?S.set.lv.filter(x=>x!==l):[...S.set.lv,l].sort();save();build();buildL();renderRead();renderL();return}
+  if(e.target.closest("#more")){S.nd.n=Math.max(-50,(S.nd.day===today()?S.nd.n:0)-5);S.nd.day=today();save();build();render();return}
+  const p=e.target.closest("[data-per]");if(p){S.set.per=+p.dataset.per;save();renderProg();build();buildL();render();return}
+  if(e.target.closest("#pyT")){S.set.py=!S.set.py;save();renderProg();render();return}
+  if(e.target.closest("#autoT")){S.set.auto=!S.set.auto;save();renderProg();return}
+  const thB=e.target.closest("[data-theme-pick]");if(thB){S.set.theme=thB.dataset.themePick;save();applyTheme();renderProg();return}
+  const rs=e.target.closest("#reset");
+  if(rs){if(rs.dataset.armed){const keep=S.set;S=fresh();S.set=keep;story=null;save();build();buildL();buildW();renderRead();renderProg();rs.textContent="Reset progress";delete rs.dataset.armed}else{rs.dataset.armed=1;rs.textContent="Tap again to confirm"}return}
+  if(e.target.closest("#sX")||!e.target.closest(".sheet"))closeSheet();
+});
+document.addEventListener("submit",e=>{if(e.target.id==="tform"){e.preventDefault();answerType($("pyIn").value)}if(e.target.id==="wwform"){e.preventDefault();answerWW($("wwIn").value)}});
+document.addEventListener("keydown",e=>{
+  if(e.target.tagName==="INPUT")return;
+  if(!$("listen").hidden&&lcur){
+    if(!L.done&&S.set.lm==="mc"&&"1234".includes(e.key))answerMC(+e.key-1);
+    else if(L.done&&"1234".includes(e.key))rateL(+e.key-1);
+    else if(e.key==="p")play(false);
+    return;
+  }
+  if(!$("words").hidden&&S.set.ws==="read"&&wcur){if(e.key===" "&&!wRev){e.preventDefault();wRev=true;renderWords()}else if(wRev&&"1234".includes(e.key))rateW(+e.key-1);return}
+  if($("read").hidden||S.set.rm!=="sent"||!cur)return;
+  if(e.key==="r"){if(listening)stopRec();else{result=null;startRec(sentCtx())}}
+  else if(e.key===" "&&!revealed&&!listening){e.preventDefault();revealed=true;render()}
+  else if(revealed&&!listening&&"1234".includes(e.key))rate(+e.key-1);
+  else if(e.key==="Escape")closeSheet();
+});
+function route(){
+  const h=location.hash,v=h==="#progress"?"prog":h==="#listen"?"listen":h==="#words"?"words":"read";
+  if(listening)stopRec();
+  stopSpeech();cancelAuto();
+  $("read").hidden=v!=="read";$("listen").hidden=v!=="listen";$("words").hidden=v!=="words";$("prog").hidden=v!=="prog";$("lvChips").hidden=v==="prog"||v==="words";
+  $("tRead").classList.toggle("on",v==="read");$("tListen").classList.toggle("on",v==="listen");$("tWords").classList.toggle("on",v==="words");$("tProg").classList.toggle("on",v==="prog");
+  closeSheet();if(v==="prog")renderProg();if(v==="listen")renderL();if(v==="read")renderRead();if(v==="words"){enterSkill(S.set.ws||"read");renderWordsTab()}
+}
+window.addEventListener("hashchange",route);
+try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{if((S.set.theme||"system")==="system")applyTheme()})}catch(e){}
+applyTheme();build();buildL();buildW();render();route();
+}
+</script>
+</body>
+</html>
