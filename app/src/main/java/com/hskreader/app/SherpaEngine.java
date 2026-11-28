@@ -59,6 +59,7 @@ class SherpaEngine {
     private OnlineRecognizer rec;
     private ForcedAligner fa;
     private final ToneModel tone = new ToneModel();
+    private volatile String faErr = "", asrErr = "";
     private volatile boolean loading = false, running = false, stopping = false;
     private Thread worker;
     private float[] lastPcm = new float[0];
@@ -93,7 +94,7 @@ class SherpaEngine {
     String status() {
         JSONObject o = new JSONObject();
         try {
-            o.put("lib", libAvailable()); o.put("libError", libError()); o.put("abi", android.os.Build.SUPPORTED_ABIS.length > 0 ? android.os.Build.SUPPORTED_ABIS[0] : ""); o.put("ready", ready()); o.put("fa", faReady()); o.put("tone", toneReady()); o.put("loading", loading); o.put("installing", installing);
+            o.put("lib", libAvailable()); o.put("libError", libError()); o.put("faError", faErr); o.put("toneError", tone.error()); o.put("asrError", asrErr); o.put("abi", android.os.Build.SUPPORTED_ABIS.length > 0 ? android.os.Build.SUPPORTED_ABIS[0] : ""); o.put("ready", ready()); o.put("fa", faReady()); o.put("tone", toneReady()); o.put("loading", loading); o.put("installing", installing);
             JSONObject m = new JSONObject();
             m.put(ASR_ID, installed(ASR_ID)); m.put(FA_ID, installed(FA_ID)); m.put(TONE_ID, installed(TONE_ID));
             o.put("models", m);
@@ -199,12 +200,12 @@ class SherpaEngine {
                     ForcedAlignerConfig fc = new ForcedAlignerConfig();
                     fc.setModelDir(fd.getAbsolutePath()); fc.setLexicon(new File(fd, "lexicon.txt").getAbsolutePath());
                     fa = new ForcedAligner(null, fc);
-                } catch (Throwable e) { Log.w("HSK", "forced aligner failed to load: " + e); fa = null; }
+                } catch (Throwable e) { Log.w("HSK", "forced aligner failed to load: " + e); fa = null; faErr = String.valueOf(e); }
             }
             if (installed(TONE_ID) && !tone.ready()) tone.load(dir(TONE_ID));
             return true;
         } catch (Throwable e) {
-            Log.w("HSK", "sherpa load failed: " + e); rec = null; return false;
+            Log.w("HSK", "sherpa load failed: " + e); rec = null; asrErr = String.valueOf(e); return false;
         } finally { loading = false; }
     }
     synchronized void release() { try { if (rec != null) rec.release(); } catch (Throwable ignored) { } rec = null; try { if (fa != null) fa.release(); } catch (Throwable ignored) { } fa = null; tone.close(); }

@@ -64,7 +64,7 @@ jobs:
 
       - name: sherpa-onnx native libraries
         env:
-          SHERPA_VER: v1.13.7
+          SHERPA_VER: v2.0.3
         run: |
           # Prebuilt JNI libraries from the sherpa-onnx release (Apache-2.0); only the two needed .so files per ABI go into the APK.
           curl -sSL -o /tmp/sherpa-android.tar.bz2 "https://github.com/k2-fsa/sherpa-onnx/releases/download/$SHERPA_VER/sherpa-onnx-$SHERPA_VER-android.tar.bz2"
@@ -76,7 +76,7 @@ jobs:
           done
           ls -la app/src/main/jniLibs/*/
           # onnxruntime 1.27.1 Java API + native libraries (an unpacked AAR), repacked as app/libs/onnxruntime-android-1.27.1.aar
-          ORT_VER=1.27.1
+          ORT_VER=1.28.2
           curl -sSL -o /tmp/ort.zip "https://github.com/csukuangfj/onnxruntime-libs/releases/download/v$ORT_VER/onnxruntime-android-$ORT_VER.zip"
           rm -rf /tmp/ort && mkdir -p /tmp/ort app/libs && (cd /tmp/ort && unzip -q /tmp/ort.zip && rm -rf headers jni/x86 jni/armeabi-v7a && zip -q -r "$GITHUB_WORKSPACE/app/libs/onnxruntime-android-$ORT_VER.aar" .)
           ls -la app/libs/

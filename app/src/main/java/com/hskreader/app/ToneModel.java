@@ -33,8 +33,10 @@ class ToneModel {
     private int samplesPerFrame = 160;
     private String inputName = "input_values";
     private volatile boolean ready = false;
+    private volatile String error = "";
 
     boolean ready() { return ready; }
+    String error() { return error; }
 
     boolean load(File dir) {
         try {
@@ -54,7 +56,7 @@ class ToneModel {
             inputName = sess.getInputNames().iterator().next();
             ready = true;
             return true;
-        } catch (Throwable e) { Log.w("HSK", "tone model failed to load: " + e); ready = false; return false; }
+        } catch (Throwable e) { Log.w("HSK", "tone model failed to load: " + e); ready = false; error = String.valueOf(e); return false; }
     }
 
     void close() { try { if (sess != null) sess.close(); } catch (Throwable ignored) { } sess = null; ready = false; }
