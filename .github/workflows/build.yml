@@ -71,7 +71,8 @@ jobs:
           mkdir -p /tmp/sherpa && tar xjf /tmp/sherpa-android.tar.bz2 -C /tmp/sherpa
           for abi in arm64-v8a x86_64; do
             mkdir -p app/src/main/jniLibs/$abi
-            cp /tmp/sherpa/jniLibs/$abi/libonnxruntime.so /tmp/sherpa/jniLibs/$abi/libsherpa-onnx-jni.so app/src/main/jniLibs/$abi/
+            # libonnxruntime.so comes from the onnxruntime-android AAR (same 1.27.1 the JNI library was built against)
+            cp /tmp/sherpa/jniLibs/$abi/libsherpa-onnx-jni.so app/src/main/jniLibs/$abi/
           done
           ls -la app/src/main/jniLibs/*/
 

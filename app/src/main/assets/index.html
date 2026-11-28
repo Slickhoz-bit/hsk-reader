@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="hsk-page-version" content="15">
+<meta name="hsk-page-version" content="16">
 <title>HSK Reading SRS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Manrope:wght@400;600;700&display=swap">
@@ -1808,7 +1808,7 @@ window.__nativeEvent=(name,val)=>{
   else if(name==="pcm"){heardPcm=pcmFromB64(val)}
   else if(name==="align"){onAlign(val)}
   else if(name==="asr"){asrProgress=val==="failed"?"The on-device engine couldn't load. Remove it and install again.":"";if(val==="ready"&&!rec&&NATIVE&&NATIVE.hasRecognizer&&NATIVE.hasRecognizer()){rec={kind:"native"};render()}renderAsrRow()}
-  else if(name==="install"){let o={};try{o=JSON.parse(val)||{}}catch(e){}asrProgress=o.state==="error"?"Install failed: "+(o.message||"download problem")+". Check the connection and try again.":o.state==="done"?"Installed; loading the engine…":o.id==="all"?"":"Downloading "+(o.id==="fa-zh"?"the aligner":"the recognizer")+" "+Math.round(100*(o.progress||0))+"%";renderAsrRow()}
+  else if(name==="install"){let o={};try{o=JSON.parse(val)||{}}catch(e){}asrProgress=o.state==="error"?"Install failed: "+(o.message||"download problem")+". Check the connection and try again.":o.state==="done"?"Installed; loading the engine…":o.id==="all"?"":"Downloading "+(o.id==="fa-zh"?"the aligner":o.id==="tone-zh"?"the sound model":"the recognizer")+" "+Math.round(100*(o.progress||0))+"%";renderAsrRow()}
   else if(name==="final"){heardFinal=val;heardPartial=""}
   else if(name==="error"){
     nativeErr=val==="not_granted"?"Microphone permission is off. Turn it on in Android Settings > Apps > HSK Reader > Permissions."
@@ -4350,7 +4350,7 @@ function coachRequest(ctx,r){
 }
 function onAlign(json){
   const p=pendingAlign;pendingAlign=null;if(!p)return;const r=p.r;let al=null;try{al=json?JSON.parse(json):null}catch(e){}
-  r.coach=(al&&al.words&&al.words.length)?coachFromAlign(p,al):coachFromPcm(p);
+  r.coach=(al&&al.words&&al.words.length)?coachFromAlign(p,al):coachFromPcm(p,al);
   if(r.coach&&r.coach.tones){const judged=r.coach.tones.filter(t=>t.ok!==null);if(judged.length){wkLog("coach:n",judged.length);wkLog("coach:ok",judged.filter(t=>t.ok).length);judged.filter(t=>!t.ok&&t.closest).forEach(t=>wkLog("tone:say:"+t.exp.replace("h","").replace(/^0.$/,"0")+">"+t.closest));save()}}
   if(p.ctx.render)p.ctx.render();
 }
@@ -4367,15 +4367,17 @@ function coachFromAlign(p,al){
   const pauses=[];al.words.forEach((w,i)=>{if(w.t&&/[一-鿿]/.test(w.t))return;const ms=Math.round((w.b-w.a)*1000);if(ms<250||i===0||i===al.words.length-1)return;const before=al.words.slice(0,i).filter(x=>x.t&&/[一-鿿]/.test(x.t)).length-1;if(before>=0&&before<ck.N-1)pauses.push({gap:before,ms,kind:ck.gaps.forbid.has(before)?"wrong":ck.gaps.allow.has(before)?"ok":"tol"})});
   const phon=syls.reduce((a,s)=>a+s.ms,0)/1000,ar=phon>0?ck.N/phon:0,pace=ar/modelAR();
   const half3=tones.filter(t=>t.exp==="3h"&&syls[t.k].contour&&(syls[t.k].contour[9]-Math.min(...syls[t.k].contour))>=0.9).map(t=>t.ch);
-  return{src:"align",syls,surf,sp,ck,tones,pauses,ar,pace,half3,wrong:pauses.filter(x=>x.kind==="wrong").length,pcm:p.pcm,align:al};
+  let seg=[],acOn=false;const ac=al.tone?acousticSyllables(al.tone,syls.map(s=>({a:s.a,b:s.b}))):null;if(ac){acOn=true;seg=acousticFuse(ac,ck,tones);tones.forEach((t,k)=>{syls[k].ok=t.ok})}
+  return{src:"align",syls,surf,sp,ck,tones,pauses,ar,pace,half3,wrong:pauses.filter(x=>x.kind==="wrong").length,pcm:p.pcm,align:al,seg,ac:acOn,toks:p.ctx.card.toks};
 }
-function coachFromPcm(p){
+function coachFromPcm(p,al){
   const fr=anFrames(p.pcm,AN.SR),vc=anVoice(fr);if(vc.first<0)return null;const ck=chunkSentence(p.ctx.card.toks);const syls=anSyllables(fr,vc,ck.N);if(syls.length<ck.N)return null;
   const spClip=anSpeaker(vc.f0),sp=anSpeakerMerge(spClip)||spClip;if(spClip)S.sp.f0=anSpeakerMerge(spClip);
   const surf=anSurface(ck.syl.map(s=>s.tone)).map(x=>x.s);
   const tones=syls.map((s,k)=>{const v=anTone(s,surf[k],sp);s.ok=v.ok;s.contour=v.contour;return{k,ch:ck.syl[k].ch,exp:surf[k],ok:v.ok,closest:v.closest,word:ck.syl[k].ti!=null?p.ctx.card.toks[ck.syl[k].ti].h:"",ki:ck.syl[k].k}});
   const m=cadenceMetrics(fr,vc,syls,ck,{sp,statement:true});
-  return{src:"pcm",syls,surf,sp,ck,tones,pauses:m.pauses,ar:m.ar,pace:m.pace,half3:m.half3.filter(h=>h.dip).map(h=>ck.syl[h.k].ch),wrong:m.wrong,pcm:p.pcm};
+  let seg=[],acOn=false;const ac=al&&al.tone?acousticSyllables(al.tone,syls.slice(0,ck.N).map(s=>({a:s.a,b:s.b}))):null;if(ac){acOn=true;seg=acousticFuse(ac,ck,tones);tones.forEach((t,k)=>{syls[k].ok=t.ok})}
+  return{src:"pcm",syls,surf,sp,ck,tones,pauses:m.pauses,ar:m.ar,pace:m.pace,half3:m.half3.filter(h=>h.dip).map(h=>ck.syl[h.k].ch),wrong:m.wrong,pcm:p.pcm,align:al||null,seg,ac:acOn,toks:p.ctx.card.toks};
 }
 function storyCoachHTML(){
   const rs=Object.values(sRes).filter(r=>r.coach&&r.coach.tones);if(!rs.length)return"";
@@ -4392,23 +4394,26 @@ function coachHTML(r,src){
   const lv=tgt().speak,T=CAD_T[lv]||CAD_T["1+"];
   const lines=[];
   if(bad.length)lines.push(bad.slice(0,3).map(t=>`${t.ch}${t.closest?" sounds closer to tone "+t.closest:" tone unclear"}`).join(" · ")+(bad.length>3?" · +"+(bad.length-3):""));
-  else lines.push(`Tones match on ${c.tones.length-soft.length} of ${c.tones.length} syllables${soft.length?" ("+soft.length+" too short to judge)":""} ✓`);
+  else lines.push(`Tones match on ${c.tones.length-soft.length} of ${c.tones.length} syllables${soft.length?" ("+soft.length+" unclear)":""} ✓`);
+  segLines(c).forEach(l=>lines.push(l));
   if(c.half3.length)lines.push(`${c.half3[0]} dipped and rose — inside a word keep tone 3 low (half-third)`);
   if(c.ar)lines.push(`Pace ${c.ar.toFixed(1)} syllables/s — ${Math.round(100*c.pace)}% of the model${c.ar>=T.ar?" ✓":""}${c.wrong?` · ${c.wrong} pause${c.wrong>1?"s":""} inside a group`:c.pauses.length?` · ${c.pauses.length} pause${c.pauses.length>1?"s":""}`:""}`);
   const chips=bad.filter(t=>t.word&&WORDS[t.word]&&t.closest).slice(0,3).map(t=>{const exp=(sylSplit(WORDS[t.word].p,[...t.word].length,t.word)||[])[t.ki]||"";if(!exp)return"";const type=fxType(exp,+t.closest,{half:t.exp==="3h"});return type?`<button class="chip sm fxchip" data-fxword="${esc(t.word)}" data-fxk="${t.ki}" data-fxexp="${esc(exp)}" data-fxgot="${esc(pyWithTone(exp,+t.closest))}"${t.exp==="3h"?' data-fxhalf="1"':""}>Fix ${esc(t.ch)}</button>`:""}).join("");
-  return`<div class="coach"><div class="cmph">Tones &amp; pace${c.src==="align"?"":" (approximate)"}</div><ul class="tips cadl">${lines.map(l=>`<li>${esc(l)}</li>`).join("")}</ul><canvas class="strip coachStrip"></canvas>${chips?`<div class="gchips">${chips}</div>`:""}${src?labChipHTML(src):""}</div>`;
+  const chips2=chips+segChips(c);
+  return`<div class="coach"><div class="cmph">${c.ac?"Tones, sounds &amp; pace":"Tones &amp; pace"}${c.src==="align"?"":" (approximate)"}</div><ul class="tips cadl">${lines.map(l=>`<li>${esc(l)}</li>`).join("")}</ul><canvas class="strip coachStrip"></canvas>${chips2?`<div class="gchips">${chips2}</div>`:""}${src?labChipHTML(src):""}</div>`;
 }
 function coachDraw(root){const el=root&&root.querySelector?root.querySelector(".coachStrip"):null;if(!el)return;const r=root.id==="stage"?result:root.id==="rStory"?(sRes[sIdx]||null):(dRes?dRes.g:null);const c=r&&r.coach;if(!c||!c.tones)return;anDrawStrip(el,c.syls.slice(0,c.ck.N),c.surf,c.sp,c.ck.syl.map(s=>s.ch))}
 /* Progress: on-device engine row */
 function renderAsrRow(){
   const row=$("asrRow");if(!row)return;const st=asrStatus();if(!st){row.hidden=true;return}row.hidden=false;
-  const info=$("asrInfo"),tools=$("asrTools");const inst=st.models&&st.models["asr-zh-14M"],fa=st.models&&st.models["fa-zh"];
-  let txt=!st.lib?"This phone can't run the on-device engine (unsupported processor).":st.installing?"Installing…":inst?(st.ready?"On-device recognizer ready"+(st.fa?" with syllable alignment":" (aligner not loaded)"):"Installed; loading…"):"Not installed. Recognition without Google, with per-character timing and confidence; the aligner places each syllable so tones and pace are checked after you read aloud. About 60 MB, once.";
+  const info=$("asrInfo"),tools=$("asrTools");const inst=st.models&&st.models["asr-zh-14M"],fa=st.models&&st.models["fa-zh"],tone=st.models&&st.models["tone-zh"];
+  let txt=!st.lib?"This phone can't run the on-device engine (unsupported processor).":st.installing?"Installing…":inst?(st.ready?"On-device recognizer ready"+(st.fa?" with syllable alignment":" (aligner not loaded)")+(st.tone?" and the sound check":tone?" (sound model not loaded)":""):"Installed; loading…"):"Not installed. Recognition without Google, with per-character timing and confidence; the aligner places each syllable so tones and pace are checked after you read aloud, and a sound model judges each syllable's tone, initial and final by ear. About 85 MB, once.";
+  if(inst&&!tone&&!st.installing&&st.lib)txt+=" Add the sound model (≈25 MB) to have tones and initials/finals judged by ear as well as by pitch.";
   if(st.bytes)txt+=" · "+Math.round(st.bytes/1048576)+" MB on this phone";
   if(asrProgress)txt=asrProgress;
   info.textContent=txt;
   const pref=S.set.engine||"auto";
-  tools.innerHTML=!st.lib?"":inst?`<button class="btn" id="asrRemove">Remove</button><button class="btn${pref==="google"?" on":""}" id="asrToggle">${pref==="google"?"Using Google":"Using on-device"}</button>`:`<button class="btn main" id="asrInstall" ${st.installing?"disabled":""}>Install (≈60 MB)</button>`;
+  tools.innerHTML=!st.lib?"":inst?`${!tone&&!st.installing?`<button class="btn main" id="asrInstall">Add sound model</button>`:""}<button class="btn" id="asrRemove">Remove</button><button class="btn${pref==="google"?" on":""}" id="asrToggle">${pref==="google"?"Using Google":"Using on-device"}</button>`:`<button class="btn main" id="asrInstall" ${st.installing?"disabled":""}>Install (≈85 MB)</button>`;
 }
 /* ---------- Speech lab: flag a verdict as wrong, keep the recording, export for calibration ---------- */
 const LAB_KEY="hsk-lab-v1",LAB_MAX=30,LAB_BYTES=5e6;
@@ -4527,6 +4532,59 @@ function weeklyHTML(){
   const body=f.lines.length?`<ul class="tips" style="text-align:left;margin:0 0 4px;padding-left:18px">${f.lines.map(l=>`<li>${esc(l.text)} <button class="chip sm" data-go="${l.go.h}" data-gm="${l.go.m}" data-sub="${l.go.sub}"${l.snd?` data-sndsel="${esc(l.snd)}"`:""}>${l.label}</button></li>`).join("")}</ul>`:
     `<p class="hint" style="text-align:left;margin:0">${f.any?"Nothing stands out yet this week — keep reading aloud.":"Read aloud and do a tone drill or two; what to work on shows up here after a few sessions."}</p>`;
   return`<div class="card sum" style="text-align:left;margin-top:10px"><div class="cmph">This week's focus</div>${head}${body}</div>`;
+}
+/* ---------- Acoustic tone / sound check: charsiu frame-level phone posteriors fused with the pitch verdict ---------- */
+/* charsiu's phone set: initials (b…s, zh ch sh r) and tonal finals in its own spelling (iou, ui, un, v, ve, iii for zhi/chi/shi/ri, ii for zi/ci/si).
+   The labels are lexical tones (dictionary tone 3 even where sandhi makes it tone 2), so the acoustic verdict is read against the lexical tone. */
+const CS_T={ju:"jv",qu:"qv",xu:"xv",jue:"jve",que:"qve",xue:"xve",quan:"qvan",xuan:"xvan",juan:"jvan",qun:"qvn",xun:"xvn",jun:"jvn",yuan:"van",yue:"ve",yun:"vn",you:"iou",yan:"ian",yin:"in",wa:"ua",wo:"uo",wai:"uai",weng:"ueng",wang:"uang",wu:"u",yu:"v",yi:"i",yo:"io",ya:"ia",ye:"ie",yao:"iao",yang:"iang",ying:"ing",yong:"iong",wei:"ui",wan:"uan",wen:"un",zhi:"zhiii",chi:"chiii",shi:"shiii",zi:"zii",ci:"cii",si:"sii",lue:"lve",nue:"nve"};
+const CS_CONS=["zh","ch","sh","b","p","m","f","d","t","n","l","g","k","h","j","q","x","r","z","c","s"];
+function csSyl(py){
+  let b=String(py||"").normalize("NFD").replace(/[\u0300\u0301\u0304\u030c]/g,"").normalize("NFC").toLowerCase().replace(/ü/g,"v").replace(/u:/g,"v").replace(/[^a-z]/g,"");
+  if(!b)return null;b=CS_T[b]||b;
+  if(b==="ri")return{ini:"r",fin:"iii"};if(b==="er"||b==="r")return{ini:"",fin:"e",er:true};
+  let ini="";for(const c of CS_CONS)if(b.startsWith(c)){ini=c;break}
+  let fin=b.slice(ini.length);if(fin==="iu")fin="iou";if(/^[jqx]$/.test(ini)&&/^u/.test(fin))fin="v"+fin.slice(1);
+  return{ini,fin};
+}
+/* back to a pinyin spelling the learner recognises */
+const CS_BACK={iou:"iu",iii:"i",ii:"i"};const CS_Y={i:"yi",in:"yin",ing:"ying",ia:"ya",ie:"ye",iao:"yao",iou:"you",ian:"yan",iang:"yang",iong:"yong",io:"yo",u:"wu",ua:"wa",uo:"wo",uai:"wai",ui:"wei",uan:"wan",un:"wen",uang:"wang",ueng:"weng",v:"yu",ve:"yue",van:"yuan",vn:"yun"};
+function csToPy(ini,fin,tone){let base;if(!ini)base=CS_Y[fin]||fin;else{let f=CS_BACK[fin]||fin;if(/^[jqxy]$/.test(ini))f=f.replace(/^v/,"u");base=ini+f}base=base.replace(/v/g,"ü");return pyWithTone(base,tone)}
+const csIsFinal=t=>/^[a-z]+[1-5]$/.test(t),csIsInitial=t=>/^[a-z]+$/.test(t)&&CS_CONS.includes(t);
+/* per aligned syllable: tone distribution over its vowel part, the initial and final heard, from the frame posteriors */
+function acousticSyllables(tn,ivs){
+  if(!tn||!tn.tone||!tn.runs)return null;const ms=tn.ms||10,sc=10/ms;const T=tn.n;
+  return ivs.map(iv=>{const a=Math.max(0,Math.round(iv.a/sc)),b=Math.min(T,Math.round(iv.b/sc));if(b-a<3)return null;
+    const from=a+Math.round((b-a)*0.3);const acc=[0,0,0,0,0];let n=0;for(let f=from;f<b;f++){for(let t=0;t<5;t++)acc[t]+=tn.tone[5*f+t];n++}
+    let best=0;for(let t=1;t<5;t++)if(acc[t]>acc[best])best=t;const conf=n?acc[best]/n/100:0;const second=acc.map((v,i)=>i===best?-1:v).reduce((m,v)=>Math.max(m,v),-1);const margin=n?(acc[best]-second)/n/100:0;
+    const mid=a+Math.round((b-a)*0.5);let ini=null,fin=null;
+    tn.runs.forEach(r=>{const [tok,s,e,p]=r;const o1=Math.max(s,a),o2=Math.min(e,b);if(o2-o1<2)return;
+      if(csIsInitial(tok)){const ov=Math.min(e,mid)-Math.max(s,a);if(ov>=2&&p>=0.5&&(!ini||ov>ini.ov))ini={tok,ov,p}}
+      else if(csIsFinal(tok)){const ov=o2-o1;if(p>=0.4&&(!fin||ov>fin.ov))fin={tok:tok.slice(0,-1),tone:+tok.slice(-1),ov,p}}});
+    return{t:best+1,conf:+conf.toFixed(2),margin:+margin.toFixed(2),ini,fin}});
+}
+/* fuse with the pitch verdicts; tones[k].ok / closest may change, seg lists initial/final substitutions */
+function acousticFuse(ac,ck,tones){
+  const seg=[];
+  tones.forEach((t,k)=>{const a=ac[k];if(!a)return;const lex=ck.syl[k].tone||0;const expT=lex===0?5:lex;t.ac={t:a.t,conf:a.conf};
+    const sandhi=lex===3&&t.exp==="2";const match=a.t===expT||(sandhi&&a.t===2);
+    const strong=a.conf>=0.6&&a.margin>=0.25;
+    if(t.ok===true){if(strong&&!match&&a.conf>=0.8){t.ok=null;t.note="pitch and ear disagree"}}
+    else if(t.ok===false){if(match&&a.conf>=0.7){t.ok=null;t.note="pitch says "+t.closest+", ear says "+String(lex).replace("0","neutral")}else if(strong&&!match&&String(a.t===5?0:a.t)!==t.closest)t.closest=String(a.t===5?0:a.t)}
+    else{if(strong){t.ok=match;if(!match)t.closest=String(a.t===5?0:a.t)}}
+    const cs=csSyl(ck.syl[k].py);if(!cs)return;
+    if(a.ini&&cs.ini&&a.ini.tok!==cs.ini&&a.ini.p>=0.6)seg.push({k,ch:ck.syl[k].ch,kind:"ini",exp:cs.ini,got:a.ini.tok,py:csToPy(a.ini.tok,cs.fin,lex||5)});
+    else if(a.ini&&!cs.ini&&a.ini.p>=0.75&&a.ini.ov>=4)seg.push({k,ch:ck.syl[k].ch,kind:"ini",exp:"",got:a.ini.tok,py:csToPy(a.ini.tok,cs.fin,lex||5)});
+    if(a.fin&&cs.fin&&a.fin.tok!==cs.fin&&a.fin.p>=0.6&&a.fin.ov>=5&&!(cs.er))seg.push({k,ch:ck.syl[k].ch,kind:"fin",exp:cs.fin,got:a.fin.tok,py:csToPy(cs.ini,a.fin.tok,lex||5)});
+  });
+  return seg;
+}
+function segLines(c){
+  if(!c.seg||!c.seg.length)return[];
+  return c.seg.slice(0,2).map(s=>`${s.ch} ${c.ck.syl[s.k].py} sounded like ${s.py}${s.kind==="ini"?(s.exp?" — initial "+s.exp+" came out as "+s.got:" — an extra "+s.got+" at the start"):" — final "+(CS_BACK[s.exp]||s.exp).replace(/v/g,"ü")+" came out as "+(CS_BACK[s.got]||s.got).replace(/v/g,"ü")}`);
+}
+function segChips(c){
+  if(!c.seg||!c.seg.length)return"";
+  return c.seg.filter(s=>{const w=c.ck.syl[s.k].ti!=null&&c.toks?c.toks[c.ck.syl[s.k].ti]:null;return w&&WORDS[w.h]}).slice(0,2).map(s=>{const w=c.toks[c.ck.syl[s.k].ti].h,ki=c.ck.syl[s.k].k,exp=(sylSplit(WORDS[w].p,[...w].length,w)||[])[ki]||"";if(!exp)return"";const type=fxType(exp,s.py);if(!type||type==="other")return"";return`<button class="chip sm fxchip" data-fxword="${esc(w)}" data-fxk="${ki}" data-fxexp="${esc(exp)}" data-fxgot="${esc(s.py)}">Fix ${esc(s.ch)}</button>`}).join("");
 }
 /* ---------- tone drills: minimal pairs ---------- */
 const TONESETS=[

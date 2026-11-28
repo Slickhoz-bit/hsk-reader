@@ -446,7 +446,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void asrInstall() {
             if (sherpa == null) return;
             new Thread(() -> {
-                sherpa.install(new String[]{SherpaEngine.ASR_ID, SherpaEngine.FA_ID});
+                sherpa.install(new String[]{SherpaEngine.ASR_ID, SherpaEngine.FA_ID, SherpaEngine.TONE_ID});
                 // wait for the installer thread to finish, then load
                 for (int i = 0; i < 1800; i++) { try { Thread.sleep(500); } catch (InterruptedException ignored) { } if (!sherpa.status().contains("\"installing\":true")) break; }
                 if (sherpa.installed(SherpaEngine.ASR_ID)) emit("asr", sherpa.load() ? "ready" : "failed");

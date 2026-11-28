@@ -51,13 +51,14 @@ class SherpaEngine {
     interface Listener { void emit(String name, String value); }
 
     static final String MODELS_URL = "https://github.com/Slickhoz-bit/hsk-reader/releases/download/models/";
-    static final String ASR_ID = "asr-zh-14M", FA_ID = "fa-zh";
+    static final String ASR_ID = "asr-zh-14M", FA_ID = "fa-zh", TONE_ID = ToneModel.ID;
     private static final int SR = 16000;
 
     private final File root;
     private final Listener out;
     private OnlineRecognizer rec;
     private ForcedAligner fa;
+    private final ToneModel tone = new ToneModel();
     private volatile boolean loading = false, running = false, stopping = false;
     private Thread worker;
     private float[] lastPcm = new float[0];
@@ -79,18 +80,20 @@ class SherpaEngine {
         File d = dir(id);
         if (ASR_ID.equals(id)) return new File(d, "tokens.txt").exists() && new File(d, "encoder.onnx").exists() && new File(d, "decoder.onnx").exists() && new File(d, "joiner.onnx").exists();
         if (FA_ID.equals(id)) return new File(d, "final.alimdl").exists() && new File(d, "lexicon.txt").exists() && new File(d, "meta.json").exists() && new File(d, "tree").exists();
+        if (TONE_ID.equals(id)) { for (String f : ToneModel.FILES) if (!new File(d, f).exists()) return false; return true; }
         return false;
     }
     boolean ready() { return rec != null; }
     boolean faReady() { return fa != null; }
+    boolean toneReady() { return tone.ready(); }
     boolean isRunning() { return running; }
 
     String status() {
         JSONObject o = new JSONObject();
         try {
-            o.put("lib", libAvailable()); o.put("ready", ready()); o.put("fa", faReady()); o.put("loading", loading); o.put("installing", installing);
+            o.put("lib", libAvailable()); o.put("ready", ready()); o.put("fa", faReady()); o.put("tone", toneReady()); o.put("loading", loading); o.put("installing", installing);
             JSONObject m = new JSONObject();
-            m.put(ASR_ID, installed(ASR_ID)); m.put(FA_ID, installed(FA_ID));
+            m.put(ASR_ID, installed(ASR_ID)); m.put(FA_ID, installed(FA_ID)); m.put(TONE_ID, installed(TONE_ID));
             o.put("models", m);
             long bytes = 0; if (root.exists()) for (File f : root.listFiles() == null ? new File[0] : root.listFiles()) bytes += size(f);
             o.put("bytes", bytes);
@@ -196,12 +199,13 @@ class SherpaEngine {
                     fa = new ForcedAligner(null, fc);
                 } catch (Throwable e) { Log.w("HSK", "forced aligner failed to load: " + e); fa = null; }
             }
+            if (installed(TONE_ID) && !tone.ready()) tone.load(dir(TONE_ID));
             return true;
         } catch (Throwable e) {
             Log.w("HSK", "sherpa load failed: " + e); rec = null; return false;
         } finally { loading = false; }
     }
-    synchronized void release() { try { if (rec != null) rec.release(); } catch (Throwable ignored) { } rec = null; try { if (fa != null) fa.release(); } catch (Throwable ignored) { } fa = null; }
+    synchronized void release() { try { if (rec != null) rec.release(); } catch (Throwable ignored) { } rec = null; try { if (fa != null) fa.release(); } catch (Throwable ignored) { } fa = null; tone.close(); }
 
     /* ---------- recognition ---------- */
     /** @param readMode stop at the first endpoint (one utterance, keep its audio); otherwise run until stop(), one final per segment. */
@@ -297,13 +301,18 @@ class SherpaEngine {
 
     /* ---------- forced alignment of the last utterance against a known text ---------- */
     String align(String text) {
-        if (fa == null || lastPcm.length < SR / 4 || text == null || text.isEmpty()) return "";
+        if (lastPcm.length < SR / 4 || text == null || text.isEmpty()) return "";
+        if (fa == null) {
+            if (!tone.ready()) return "";
+            try { String tj = tone.run(lastPcm); if (tj.isEmpty()) return ""; JSONObject o = new JSONObject(); o.put("tone", new JSONObject(tj)); return o.toString(); } catch (Throwable e) { return ""; }
+        }
         try {
             OfflineStream st = fa.createStream();
             st.acceptWaveform(lastPcm, SR);
             ForcedAlignmentResult res = fa.compute(st, text);
             st.release();
             JSONObject o = new JSONObject(); o.put("duration", res.getDuration());
+            if (tone.ready()) { String tj = tone.run(lastPcm); if (!tj.isEmpty()) o.put("tone", new JSONObject(tj)); }
             for (AlignmentTier tier : res.getTiers()) {
                 JSONArray arr = new JSONArray();
                 for (AlignmentInterval iv : tier.getIntervals()) { JSONObject j = new JSONObject(); j.put("t", iv.getText()); j.put("a", Math.round(iv.getStart() * 1000) / 1000.0); j.put("b", Math.round(iv.getEnd() * 1000) / 1000.0); arr.put(j); }

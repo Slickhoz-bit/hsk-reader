@@ -52,3 +52,8 @@ android {
         abortOnError false
     }
 }
+
+dependencies {
+    // onnxruntime Java API for the tone/phone classifier; its libonnxruntime.so is the one sherpa-onnx-jni links against too (same version)
+    implementation 'com.microsoft.onnxruntime:onnxruntime-android:1.27.1'
+}
