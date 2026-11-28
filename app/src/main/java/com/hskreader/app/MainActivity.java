@@ -82,6 +82,8 @@ public class MainActivity extends Activity {
     private volatile boolean checking = false;
     private static final int REQ_SPEECH_DIALOG = 8;
     private static final int REQ_BACKUP_SAVE = 9;
+    private static final int REQ_FILE_SAVE = 11;
+    private String pendingFile = null;
     private static final int REQ_BACKUP_OPEN = 10;
     private String pendingBackup = null;
     private static final int MODE_COUNT = 5;
@@ -494,6 +496,19 @@ public class MainActivity extends Activity {
                 } catch (Exception e) { emit("backup", "Couldn't open the file chooser on this phone."); }
             });
         }
+        /** Save any text as a file the learner names (app 2.4+): the Speech lab export. Result on event "export". */
+        @JavascriptInterface public void exportFile(String name, String mime, String text) {
+            pendingFile = text;
+            runOnUiThread(() -> {
+                try {
+                    Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                    i.addCategory(Intent.CATEGORY_OPENABLE);
+                    i.setType(mime == null || mime.isEmpty() ? "application/octet-stream" : mime);
+                    i.putExtra(Intent.EXTRA_TITLE, name == null || name.isEmpty() ? "HSK-Reader-export.json" : name);
+                    startActivityForResult(i, REQ_FILE_SAVE);
+                } catch (Exception e) { emit("export", "Couldn't open the file chooser on this phone."); }
+            });
+        }
         @JavascriptInterface public void importBackup() {
             runOnUiThread(() -> {
                 try {
@@ -537,6 +552,21 @@ public class MainActivity extends Activity {
             tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "u" + (++utterance));
         }
 
+        /** One utterance in a given voice, pitch and rate (app 2.4+; perception drills vary the talker on purpose).
+         *  Android copies the voice/pitch/rate into the request at speak() time, so the learner's chosen voice is restored right after. */
+        @JavascriptInterface public void speakAs(String text, float rate, float pitch, String voice) {
+            if (!ttsOk) return;
+            String pref = getSharedPreferences("hsk", MODE_PRIVATE).getString("voice", "");
+            try {
+                if (voice != null && !voice.isEmpty()) applyVoice(voice);
+                tts.setPitch(Math.max(0.6f, Math.min(1.6f, pitch)));
+                tts.setSpeechRate(Math.max(0.5f, Math.min(1.5f, rate)));
+                tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "u" + (++utterance));
+            } finally {
+                tts.setPitch(1.0f);
+                if (voice != null && !voice.isEmpty()) applyVoice(pref);
+            }
+        }
         @JavascriptInterface public void stopSpeak() { if (tts != null) tts.stop(); }
 
         /** Voice picker: list Chinese voices, choose one (empty = engine default). Remembered across launches. */
@@ -647,6 +677,15 @@ public class MainActivity extends Activity {
                 out.write(json.getBytes(StandardCharsets.UTF_8));
                 emit("backup", "Backup saved.");
             } catch (Exception e) { emit("backup", "Couldn't write the backup file: " + e.getMessage()); }
+            return;
+        }
+        if (req == REQ_FILE_SAVE) {
+            String text = pendingFile; pendingFile = null;
+            if (res != RESULT_OK || data == null || data.getData() == null || text == null) { emit("export", "File not saved."); return; }
+            try (java.io.OutputStream out = getContentResolver().openOutputStream(data.getData(), "wt")) {
+                out.write(text.getBytes(StandardCharsets.UTF_8));
+                emit("export", "File saved.");
+            } catch (Exception e) { emit("export", "Couldn't write the file: " + e.getMessage()); }
             return;
         }
         if (req == REQ_BACKUP_OPEN) {
@@ -862,7 +901,7 @@ public class MainActivity extends Activity {
         try {
             JSONObject o = new JSONObject();
             o.put("device", Build.MANUFACTURER + " " + Build.MODEL + ", Android " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")");
-            o.put("app", "2.3");
+            o.put("app", "2.4");
             o.put("services", new JSONArray(serviceNames));
             o.put("google", googleService != null ? googleService.getPackageName() : "none");
             o.put("dialog", dialogAvailable);
