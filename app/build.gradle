@@ -10,12 +10,12 @@ android {
         applicationId 'com.hskreader.app'
         minSdk 26
         targetSdk 34
-        versionCode 7
-        versionName '1.6'
+        versionCode 8
+        versionName '1.7'
     }
 
-    // A fixed release key, so new builds install over old ones.
-    // The GitHub workflow sets these from the HSK_KEYSTORE_B64 secret; the local build script sets them too.
+    // Optional: a fixed release key, so new builds install over old ones.
+    // Set these four as GitHub secrets (see README) or in ~/.gradle/gradle.properties.
     def ks = System.getenv('HSK_KEYSTORE_FILE')
     signingConfigs {
         release {

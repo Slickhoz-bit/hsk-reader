@@ -78,6 +78,9 @@ public class MainActivity extends Activity {
     private volatile boolean pageReady = false;
     private volatile boolean checking = false;
     private static final int REQ_SPEECH_DIALOG = 8;
+    private static final int REQ_BACKUP_SAVE = 9;
+    private static final int REQ_BACKUP_OPEN = 10;
+    private String pendingBackup = null;
     private static final int MODE_COUNT = 5;
     private static final int MODE_DIALOG = 4;
 
@@ -381,6 +384,48 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface public void speechCheck() { runOnUiThread(MainActivity.this::beginDiag); }
 
+        /** A silent copy of the learner's progress, kept in the app's files (part of Android's app backup). */
+        @JavascriptInterface public void persist(String json) {
+            if (json == null || json.length() < 10) return;
+            new Thread(() -> {
+                try {
+                    File dir = new File(getFilesDir(), "backup");
+                    dir.mkdirs();
+                    File tmp = new File(dir, "state.tmp"), dst = new File(dir, "state.json");
+                    try (FileOutputStream out = new FileOutputStream(tmp)) { out.write(json.getBytes(StandardCharsets.UTF_8)); }
+                    tmp.renameTo(dst);
+                } catch (Exception e) { Log.w("HSK", "persist failed: " + e); }
+            }).start();
+        }
+        @JavascriptInterface public String loadPersisted() {
+            File f = new File(new File(getFilesDir(), "backup"), "state.json");
+            String s = f.exists() ? readFile(f) : null;
+            return s == null ? "" : s;
+        }
+        /** Let the learner choose where to save a backup file (Drive, Downloads, ...). */
+        @JavascriptInterface public void exportBackup(String json) {
+            pendingBackup = json;
+            runOnUiThread(() -> {
+                try {
+                    Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                    i.addCategory(Intent.CATEGORY_OPENABLE);
+                    i.setType("application/json");
+                    i.putExtra(Intent.EXTRA_TITLE, "HSK-Reader-backup-" + new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new java.util.Date()) + ".json");
+                    startActivityForResult(i, REQ_BACKUP_SAVE);
+                } catch (Exception e) { emit("backup", "Couldn't open the file chooser on this phone."); }
+            });
+        }
+        @JavascriptInterface public void importBackup() {
+            runOnUiThread(() -> {
+                try {
+                    Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    i.addCategory(Intent.CATEGORY_OPENABLE);
+                    i.setType("*/*");
+                    startActivityForResult(i, REQ_BACKUP_OPEN);
+                } catch (Exception e) { emit("backup", "Couldn't open the file chooser on this phone."); }
+            });
+        }
+
         /** The page has started; the downloaded page is trusted. */
         @JavascriptInterface public void pageReady() { pageReady = true; }
         @JavascriptInterface public void checkUpdates() { MainActivity.this.checkUpdates(true); }
@@ -502,6 +547,25 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
+        if (req == REQ_BACKUP_SAVE) {
+            String json = pendingBackup; pendingBackup = null;
+            if (res != RESULT_OK || data == null || data.getData() == null || json == null) { emit("backup", "Backup not saved."); return; }
+            try (java.io.OutputStream out = getContentResolver().openOutputStream(data.getData(), "wt")) {
+                out.write(json.getBytes(StandardCharsets.UTF_8));
+                emit("backup", "Backup saved.");
+            } catch (Exception e) { emit("backup", "Couldn't write the backup file: " + e.getMessage()); }
+            return;
+        }
+        if (req == REQ_BACKUP_OPEN) {
+            if (res != RESULT_OK || data == null || data.getData() == null) return;
+            try (InputStream in = getContentResolver().openInputStream(data.getData())) {
+                java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+                byte[] buf = new byte[16384]; int n;
+                while ((n = in.read(buf)) > 0) { bo.write(buf, 0, n); if (bo.size() > 20_000_000) throw new Exception("file too large"); }
+                emit("restore", bo.toString("UTF-8"));
+            } catch (Exception e) { emit("backup", "Couldn't read that file: " + e.getMessage()); }
+            return;
+        }
         if (req != REQ_SPEECH_DIALOG) return;
         dialogOpen = false;
         listening = false;
@@ -651,7 +715,7 @@ public class MainActivity extends Activity {
         try {
             JSONObject o = new JSONObject();
             o.put("device", Build.MANUFACTURER + " " + Build.MODEL + ", Android " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")");
-            o.put("app", "1.6");
+            o.put("app", "1.7");
             o.put("services", new JSONArray(serviceNames));
             o.put("google", googleService != null ? googleService.getPackageName() : "none");
             o.put("dialog", dialogAvailable);
@@ -739,6 +803,13 @@ public class MainActivity extends Activity {
         if (tts != null) tts.stop();
         if (diagRunning) { diagRunning = false; if (diagTimeout != null) web.removeCallbacks(diagTimeout); if (recognizer != null) { try { recognizer.cancel(); } catch (Exception ignored) { } } emit("diag", "{\"error\":\"Speech check was interrupted. Run it again.\"}"); }
         if (recognizer != null && listening && !dialogOpen) { try { recognizer.cancel(); } catch (Exception ignored) { } listening = false; emit("end", ""); }
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        // Ask the page to flush its state into the app's backup copy before we go to the background.
+        if (web != null) web.evaluateJavascript("try{window.__flush&&window.__flush()}catch(e){}", null);
     }
 
     @Override
