@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="hsk-page-version" content="12">
+<meta name="hsk-page-version" content="13">
 <title>HSK Reading SRS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Manrope:wght@400;600;700&display=swap">
@@ -297,7 +297,7 @@ select#voiceSel{max-width:200px;font:inherit;padding:8px 10px;border-radius:10px
     <div class="set" id="voiceRow" hidden><span>Chinese voice<br><small class="hint" style="display:block;text-align:left">Used for sentences, stories and drills. Add more voices in Android Settings › Text-to-speech.</small></span><div class="seg"><select id="voiceSel" aria-label="Chinese voice"></select><button class="btn" id="voiceTest">Test</button></div></div>
     <div class="set"><span>Speech speed</span><div class="seg" id="rateSeg"></div></div>
     <div class="set"><span>Theme</span><div class="seg" id="themeSeg"></div></div>
-    <div class="set"><span>Rate automatically and move on<br><small class="hint" style="display:block;text-align:left">After a graded reading or a listening answer, the app applies the suggested rating itself. You can still tap Change.</small></span><button class="chip" id="autoT"></button></div>
+    <div class="set"><span>Rate automatically and move on<br><small class="hint" style="display:block;text-align:left">After a listening, handwriting or grammar answer, the app applies the suggested rating itself and moves on. You can still tap Change. Readings aloud always wait for you, so the corrections stay on screen until you tap Next.</small></span><button class="chip" id="autoT"></button></div>
     <div class="set" id="diagRow" hidden><span>Speech check<br><small class="hint" style="text-align:left;display:block">Tries every speech recognizer on this phone with Chinese and reports what each one said. Takes up to a minute; stay quiet or talk, either is fine.</small></span><button class="btn" id="diagBtn">Run speech check</button></div>
     <div id="diagBox" hidden><pre id="diagOut" class="diag"></pre><div class="tools"><button class="btn main" id="diagCopy">Copy report</button></div></div>
     <div class="set" id="asrRow" hidden><span>On-device recognition &amp; tone check<br><small class="hint" style="text-align:left;display:block" id="asrInfo"></small></span><div class="seg" id="asrTools"></div></div>
@@ -1850,7 +1850,8 @@ function abandonRec(){
   const was=listening;LC=null;recGen++;listening=false;heardFinal="";heardPartial="";msg="";
   if(was){recBlockUntil=Date.now()+700;try{if(rec&&rec.kind==="native")NATIVE.stopListen();else if(rec&&rec.kind==="dict")rec.d.stop().catch(()=>{});else if(webR)webR.stop()}catch(e){}}
 }
-const sentCtx=()=>({card:cur,root:"#stage",render,done:g=>{if(g){result=g;revealed=true;manualRate=false;if(S.set.auto)startAuto("sent",4000,()=>rate(suggestion()))}render()}});
+/* a graded reading never moves on by itself: the corrections stay on screen until Next (the auto setting only pre-selects the rating) */
+const sentCtx=()=>({card:cur,root:"#stage",render,done:g=>{if(g){result=g;revealed=true;manualRate=false;cancelAuto()}render()}});
 function startRec(ctx){
   if(!rec||listening)return;
   if(Date.now()<recBlockUntil){msg="One moment…";if(ctx&&ctx.render)ctx.render();return}
@@ -2187,7 +2188,7 @@ function render(){
     <div class="ans" ${revealed?"":"hidden"}><div class="py">${py}</div><div class="en">${cur.en}</div>${revealed?gChipsHTML(cur):""}</div>
     <div class="tools">${micBtn}${showBtn}${say}</div>
   </div>
-  ${revealed&&!lst&&S.set.auto&&!manualRate?autoHTML(result?"Rated":"Suggested rating",sug,"nextNow","changeRate"):""}
+  ${revealed&&!lst&&S.set.auto&&!manualRate?autoHTML("Suggested rating",sug,"nextNow","changeRate"):""}
   <div class="rate" ${revealed&&!lst&&(!S.set.auto||manualRate)?"":"hidden"}>${["Again","Hard","Good","Easy"].map((n,g)=>`<button class="${g===0?"a":g===2?"g":""}${g===sug?" sug":""}" data-g="${g}" ${g===sug?'aria-label="'+n+', suggested"':""}>${n}<small>${g===sug?"suggested · ":""}${fmt(next(st||blank(),g).ivl)}</small></button>`).join("")}</div>`;
   if(lst)live();
   if(result&&result.coach)raf(()=>coachDraw($("stage")));
@@ -2346,7 +2347,7 @@ const storyCard=si=>({id:story.id+":"+si,toks:story.sens[si].toks,en:story.sens[
 function storyCtx(si){return{card:storyCard(si),root:"#rStory",sel:`#rStory .w[data-s="${si}"]`,render:renderStory,done:g=>{
   if(g){sRes[si]=g;S.sp.n++;S.sp.sum+=g.speech;
     story.sens[si].toks.forEach((tk,i)=>{if(!tk.p||!g.detail[i]||sLook.has(si+","+i))return;const slips=g.detail[i].filter(x=>x.kind!=="match");if(slips.length)prMiss(tk.h,slips[0],slips);else prHit(tk.h)});
-    save();if(S.set.auto)startAuto("story",2500,storyNext)}
+    save()}
   renderStory()}}}
 function storyNext(){
   cancelAuto();if(!story)return;
