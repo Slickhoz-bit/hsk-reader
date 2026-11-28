@@ -4,6 +4,7 @@ A spaced-repetition Chinese learning app built around the HSK levels. Each word 
 
 - **Today:** one Start button runs every due deck in order, with a daily goal and streak; target setting (HSK levels, DLPT listening/reading or OPI speaking on the ILR scale); placement test.
 - **Read:** graded sentences with tap-to-look-up words and read-aloud grading; stories to read or read aloud sentence by sentence; a DLPT drill (timed passage, no lookups, questions, readiness per ILR level).
+- **Write by hand:** the HSK 3.0 handwriting list (1,200 characters by level) drawn stroke by stroke on a canvas with stroke-order and direction checking (stroke data from makemeahanzi); new characters are traced, reviews are written from the pinyin and meaning, with its own spaced-repetition schedule.
 - **Listen:** sentences (pick the meaning or type the pinyin), stories with comprehension questions and marking the words you didn't catch, and a DLPT drill (one hearing, timed questions).
 - **Words:** one deck per skill plus a mastery view; under Say, pronunciation drills, tone minimal-pair drills and OPI-style speaking prompts with a transcript and band estimate.
 - **Progress:** stats, parked leeches, speech check, voice and speed, theme, auto-rating, backup and restore, updates.
@@ -31,3 +32,9 @@ Open this folder in Android Studio and press Run, or use the `BUILD-HSK-APK.bat`
 
 - `app/src/main/assets/index.html`: the whole app UI, content and logic (also runs in a browser).
 - `app/src/main/java/com/hskreader/app/MainActivity.java`: the WebView host and the bridge to Android's speech recognizer, text-to-speech engine, theme and update checks.
+
+## Data sources
+
+- Word glosses and readings: [CC-CEDICT](https://cc-cedict.org/) (CC BY-SA 4.0), hand-corrected for the sentences here.
+- HSK 3.0 levels: the 2025 《HSK 考试大纲》 vocabulary, handwriting and grammar lists (the 2021 standard's word levels and the 2025 bands are the same for the words used here).
+- Stroke data for handwriting: [makemeahanzi](https://github.com/skishore/makemeahanzi) stroke medians, derived from the Arphic PL fonts (Arphic Public License), simplified and quantised into the page.
