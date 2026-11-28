@@ -1,0 +1,751 @@
+package com.hskreader.app;
+
+import android.Manifest;
+import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import android.content.SharedPreferences;
+import android.content.res.Configuration;
+import android.graphics.Color;
+import android.view.View;
+import android.view.Window;
+import android.view.WindowInsetsController;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.util.Log;
+import android.speech.RecognitionListener;
+import android.speech.RecognitionService;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Toast;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Hosts the HSK Reader page (assets/index.html) in a WebView and gives it
+ * the phone's Chinese speech recognizer and text-to-speech voice
+ * through a small JavaScript bridge named "Android".
+ *
+ * Page -> app:  Android.startListen(), stopListen(), speak(text, rate), stopSpeak(),
+ *               hasRecognizer(), ttsReady(), installVoice(), copy(text), speechCheck()
+ * App -> page:  window.__nativeEvent(name, value) with name one of
+ *               partial, final, end, error, route, recognizer, tts, ttsready, diag
+ *
+ * Not every phone's default recognizer supports Chinese (Android error 12), and
+ * some recognizers drop the connection (error 11). So listening tries several
+ * routes in turn and remembers the one that works:
+ *   0  Google's recognizer, language zh-CN
+ *   1  Google's recognizer, language cmn-Hans-CN (its other name for Mandarin)
+ *   2  the phone's default recognizer, zh-CN
+ *   3  the phone's on-device recognizer, zh-CN (Android 12+)
+ *   4  Google's voice-input dialog (available whenever the Google app is installed)
+ * "Speech check" in the app's Progress tab tries routes 0-3 and reports what each one said.
+ */
+public class MainActivity extends Activity {
+
+    private static final int REQ_MIC = 7;
+    private static final String UPDATE_URL = "https://raw.githubusercontent.com/Slickhoz-bit/hsk-reader/release/version.json";
+    private static final long CHECK_EVERY_MS = 6L * 3600 * 1000;
+    private SharedPreferences prefs;
+    private int builtinPage = 0;       // page version shipped inside this APK
+    private boolean usingDownloaded = false;
+    private volatile boolean pageReady = false;
+    private volatile boolean checking = false;
+    private static final int REQ_SPEECH_DIALOG = 8;
+    private static final int MODE_COUNT = 5;
+    private static final int MODE_DIALOG = 4;
+
+    private WebView web;
+    private TextToSpeech tts;
+    private volatile boolean ttsOk = false;
+    private int utterance = 0;
+
+    private SpeechRecognizer recognizer;
+    private int recognizerMode = -1;              // which route the current recognizer was built for
+    private int generation = 0;                   // bumps whenever a recognizer is replaced; stale callbacks are ignored
+    private ComponentName googleService;          // Google's RecognitionService, if installed
+    private final List<String> serviceNames = new ArrayList<>();
+    private boolean dialogAvailable = false;
+    private int mode = 0;                         // route being tried right now
+    private int preferredMode = 0;                // first route to try next time
+    private boolean listening = false;
+    private boolean dialogOpen = false;
+    private boolean pendingListen = false;
+    private boolean pendingDiag = false;
+
+    // Speech check
+    private boolean diagRunning = false;
+    private int diagMode = -1;
+    private JSONArray diagResults;
+    private Runnable diagTimeout;
+
+    @Override
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+
+        web = new WebView(this);
+        setContentView(web);
+
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);           // localStorage keeps your progress
+        s.setMediaPlaybackRequiresUserGesture(false);
+        s.setTextZoom(100);
+
+        web.addJavascriptInterface(new Bridge(), "Android");
+
+        findRecognizers();
+
+        tts = new TextToSpeech(this, status -> {
+            if (status == TextToSpeech.SUCCESS) {
+                int r = tts.setLanguage(Locale.SIMPLIFIED_CHINESE);
+                ttsOk = r != TextToSpeech.LANG_MISSING_DATA && r != TextToSpeech.LANG_NOT_SUPPORTED;
+            }
+            emit("ttsready", ttsOk ? "yes" : "no");
+        });
+        tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+            @Override public void onStart(String id) { emit("tts", "speaking"); }
+            @Override public void onDone(String id) { emit("tts", "idle"); }
+            @Override public void onError(String id) { emit("tts", "idle"); }
+            @Override public void onStop(String id, boolean interrupted) { emit("tts", "idle"); }
+        });
+
+        final boolean autoDiag = getIntent() != null && getIntent().getBooleanExtra("autodiag", false);
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                Uri u = r.getUrl();
+                String scheme = u.getScheme();
+                if ("http".equals(scheme) || "https".equals(scheme)) {
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) { }
+                    return true;
+                }
+                return false;
+            }
+            @Override
+            public void onPageFinished(WebView v, String url) {
+                Log.i("HSK", "page loaded " + url);
+                if (autoDiag) web.postDelayed(() -> { web.evaluateJavascript("location.hash='#progress'", null); beginDiag(); }, 1500);
+            }
+        });
+        prefs = getSharedPreferences("hsk", MODE_PRIVATE);
+        builtinPage = pageVersionOf(readAsset("index.html", 4096));
+        loadPage();
+        if (System.currentTimeMillis() - prefs.getLong("lastCheck", 0) > CHECK_EVERY_MS) checkUpdates(false);
+    }
+
+    /* ---------------- page loading + over-the-air page updates ---------------- */
+
+    private File pageFile() { return new File(new File(getFilesDir(), "page"), "index.html"); }
+
+    private static int pageVersionOf(String html) {
+        if (html == null) return 0;
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("name=\"hsk-page-version\" content=\"(\\d+)\"").matcher(html);
+        return m.find() ? Integer.parseInt(m.group(1)) : 0;
+    }
+
+    private String readAsset(String name, int maxChars) {
+        try (InputStream in = getAssets().open(name)) {
+            byte[] buf = new byte[maxChars];
+            int n = in.read(buf);
+            return n > 0 ? new String(buf, 0, n, StandardCharsets.UTF_8) : "";
+        } catch (Exception e) { return ""; }
+    }
+
+    private static String readFile(File f) {
+        try (BufferedReader r = new BufferedReader(new InputStreamReader(new java.io.FileInputStream(f), StandardCharsets.UTF_8))) {
+            StringBuilder sb = new StringBuilder();
+            char[] buf = new char[8192];
+            int n;
+            while ((n = r.read(buf)) > 0) sb.append(buf, 0, n);
+            return sb.toString();
+        } catch (Exception e) { return null; }
+    }
+
+    private static boolean looksLikePage(String html) {
+        return html != null && html.startsWith("<!DOCTYPE html>") && html.contains("</html>") && html.contains("hsk-page-version") && html.contains("window.__nativeEvent");
+    }
+
+    /** Loads the newest valid page: a downloaded one if it is newer than the built-in one, else the asset. */
+    private void loadPage() {
+        pageReady = false;
+        int dl = prefs.getInt("pageVersion", 0);
+        File f = pageFile();
+        if (dl > builtinPage && f.exists()) {
+            String html = readFile(f);
+            if (looksLikePage(html) && pageVersionOf(html) == dl) {
+                usingDownloaded = true;
+                web.loadDataWithBaseURL("file:///android_asset/index.html", html, "text/html", "utf-8", null);
+                // Safety net: if the downloaded page never reports in, discard it and fall back to the built-in page.
+                web.postDelayed(() -> {
+                    if (!pageReady && usingDownloaded) {
+                        Log.w("HSK", "downloaded page did not start; reverting to built-in page");
+                        f.delete();
+                        prefs.edit().putInt("pageVersion", 0).apply();
+                        usingDownloaded = false;
+                        web.loadUrl("file:///android_asset/index.html");
+                    }
+                }, 12000);
+                return;
+            }
+        }
+        usingDownloaded = false;
+        web.loadUrl("file:///android_asset/index.html");
+    }
+
+    private int effectivePage() { return usingDownloaded ? prefs.getInt("pageVersion", 0) : builtinPage; }
+
+    private long myVersionCode() {
+        try {
+            return Build.VERSION.SDK_INT >= 28 ? getPackageManager().getPackageInfo(getPackageName(), 0).getLongVersionCode()
+                                                : getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
+        } catch (Exception e) { return 0; }
+    }
+
+    private String myVersionName() {
+        try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return "?"; }
+    }
+
+    private static String fetch(String url) throws Exception {
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        c.setConnectTimeout(10000); c.setReadTimeout(20000);
+        c.setRequestProperty("Cache-Control", "no-cache");
+        c.setRequestProperty("User-Agent", "HSKReader");
+        try (InputStream in = c.getInputStream()) {
+            java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[16384];
+            int n;
+            while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
+            return bo.toString("UTF-8");
+        } finally { c.disconnect(); }
+    }
+
+    private void checkUpdates(boolean manual) {
+        if (checking) return;
+        checking = true;
+        if (manual) emit("update", "checking");
+        new Thread(() -> {
+            try {
+                JSONObject v = new JSONObject(fetch(UPDATE_URL + "?t=" + System.currentTimeMillis()));
+                prefs.edit().putLong("lastCheck", System.currentTimeMillis()).apply();
+                int page = v.optInt("pageVersion", 0);
+                long code = v.optLong("apkVersionCode", 0);
+                String apkUrl = v.optString("apkUrl", ""), name = v.optString("apkVersionName", "");
+                boolean any = false;
+                if (page > Math.max(builtinPage, prefs.getInt("pageVersion", 0)) && v.has("pageUrl")) {
+                    String html = fetch(v.getString("pageUrl") + "?t=" + System.currentTimeMillis());
+                    if (looksLikePage(html) && pageVersionOf(html) == page) {
+                        File dir = new File(getFilesDir(), "page");
+                        dir.mkdirs();
+                        File tmp = new File(dir, "index.tmp");
+                        try (FileOutputStream out = new FileOutputStream(tmp)) { out.write(html.getBytes(StandardCharsets.UTF_8)); }
+                        if (tmp.renameTo(pageFile())) {
+                            prefs.edit().putInt("pageVersion", page).apply();
+                            emit("update", "page:" + page);
+                            any = true;
+                        }
+                    } else emit("update", "error:The downloaded page failed its safety check, so it was not applied.");
+                }
+                if (code > myVersionCode() && !apkUrl.isEmpty()) { emit("update", "apk:" + name + ":" + apkUrl); any = true; }
+                if (!any) emit("update", manual ? "none" : "quiet");
+            } catch (Exception e) {
+                if (manual) emit("update", "error:" + (e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage()));
+            } finally { checking = false; }
+        }).start();
+    }
+
+    /* ---------------- which recognizers does this phone have? ---------------- */
+
+    private void findRecognizers() {
+        PackageManager pm = getPackageManager();
+        List<ResolveInfo> services = pm.queryIntentServices(new Intent(RecognitionService.SERVICE_INTERFACE), 0);
+        ComponentName googleApp = null, googleTts = null;
+        for (ResolveInfo ri : services) {
+            if (ri.serviceInfo == null) continue;
+            String pkg = ri.serviceInfo.packageName;
+            serviceNames.add(pkg);
+            ComponentName cn = new ComponentName(pkg, ri.serviceInfo.name);
+            if ("com.google.android.googlequicksearchbox".equals(pkg)) googleApp = cn;
+            else if ("com.google.android.tts".equals(pkg)) googleTts = cn;
+        }
+        googleService = googleApp != null ? googleApp : googleTts;
+        dialogAvailable = !pm.queryIntentActivities(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH), 0).isEmpty();
+        if (googleService == null) preferredMode = 2;
+    }
+
+    private boolean hasAnyRecognizer() {
+        return SpeechRecognizer.isRecognitionAvailable(this) || googleService != null || dialogAvailable;
+    }
+
+    private boolean modeAvailable(int m) {
+        switch (m) {
+            case 0: case 1: return googleService != null;
+            case 2: return SpeechRecognizer.isRecognitionAvailable(this);
+            case 3: return Build.VERSION.SDK_INT >= 31 && SpeechRecognizer.isOnDeviceRecognitionAvailable(this);
+            case 4: return dialogAvailable;
+            default: return false;
+        }
+    }
+
+    private int nextMode(int from) {
+        for (int m = from + 1; m < MODE_COUNT; m++) if (modeAvailable(m)) return m;
+        return -1;
+    }
+
+    private static String modeName(int m) {
+        switch (m) {
+            case 0: return "Google speech recognizer (zh-CN)";
+            case 1: return "Google speech recognizer (cmn-Hans-CN)";
+            case 2: return "phone's default speech recognizer";
+            case 3: return "on-device speech recognizer";
+            case 4: return "Google voice-input dialog";
+            default: return "";
+        }
+    }
+
+    /** A fresh recognizer for a route, or null if it can't be created. Replaces the current one. */
+    private SpeechRecognizer createFor(int m, RecognitionListener l) {
+        if (recognizer != null) { try { recognizer.destroy(); } catch (Exception ignored) { } recognizer = null; }
+        generation++;
+        SpeechRecognizer r = null;
+        try {
+            if (m == 3 && Build.VERSION.SDK_INT >= 31) r = SpeechRecognizer.createOnDeviceSpeechRecognizer(this);
+            else if ((m == 0 || m == 1) && googleService != null) r = SpeechRecognizer.createSpeechRecognizer(this, googleService);
+            else r = SpeechRecognizer.createSpeechRecognizer(this);
+        } catch (Exception ignored) { }
+        if (r != null) r.setRecognitionListener(l);
+        recognizer = r;
+        recognizerMode = r != null ? m : -1;
+        return r;
+    }
+
+    private Intent requestFor(int m) {
+        String lang = (m == 1) ? "cmn-Hans-CN" : "zh-CN";
+        Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, lang);
+        i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
+        i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+        i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2000L);
+        return i;
+    }
+
+    /** Errors that mean "this recognizer won't work for us here", so another route should be tried. */
+    private static boolean isRouteFailure(int err) {
+        return err == 12 || err == 13 || err == 14            // language not supported / unavailable / can't check
+            || err == SpeechRecognizer.ERROR_CLIENT            // 5
+            || err == 11                                       // server disconnected
+            || err == SpeechRecognizer.ERROR_SERVER            // 4
+            || err == 10;                                      // too many requests
+    }
+
+    /* ---------------- bridge ---------------- */
+
+    private class Bridge {
+        @JavascriptInterface public boolean hasRecognizer() { return hasAnyRecognizer(); }
+        @JavascriptInterface public boolean ttsReady() { return ttsOk; }
+
+        @JavascriptInterface public void startListen() { runOnUiThread(MainActivity.this::beginListening); }
+
+        @JavascriptInterface public void stopListen() {
+            runOnUiThread(() -> { if (recognizer != null && listening && !dialogOpen) { try { recognizer.stopListening(); } catch (Exception ignored) { } } });
+        }
+
+        @JavascriptInterface public void speechCheck() { runOnUiThread(MainActivity.this::beginDiag); }
+
+        /** The page has started; the downloaded page is trusted. */
+        @JavascriptInterface public void pageReady() { pageReady = true; }
+        @JavascriptInterface public void checkUpdates() { MainActivity.this.checkUpdates(true); }
+        @JavascriptInterface public String versionInfo() {
+            try {
+                JSONObject o = new JSONObject();
+                o.put("app", myVersionName()); o.put("code", myVersionCode()); o.put("page", effectivePage());
+                o.put("builtin", builtinPage); o.put("downloaded", prefs.getInt("pageVersion", 0)); o.put("usingDownloaded", usingDownloaded);
+                return o.toString();
+            } catch (Exception e) { return "{}"; }
+        }
+        @JavascriptInterface public void restart() { runOnUiThread(() -> { pageReady = false; loadPage(); }); }
+        @JavascriptInterface public void openUrl(String url) {
+            if (url == null || !url.startsWith("https://")) return;
+            runOnUiThread(() -> { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) { } });
+        }
+
+        /** Is the phone itself in dark mode? */
+        @JavascriptInterface public boolean systemDark() {
+            return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        }
+
+        /** The page tells us which theme it is showing, so the system bars can match. */
+        @JavascriptInterface public void setDark(boolean dark) { runOnUiThread(() -> applyBars(dark)); }
+
+        @JavascriptInterface public void speak(String text, float rate) {
+            if (!ttsOk) return;
+            tts.setSpeechRate(Math.max(0.5f, Math.min(1.5f, rate)));
+            tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "u" + (++utterance));
+        }
+
+        @JavascriptInterface public void stopSpeak() { if (tts != null) tts.stop(); }
+
+        @JavascriptInterface public void installVoice() {
+            runOnUiThread(() -> {
+                try {
+                    Intent i = new Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA);
+                    i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(i);
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "Open Settings > Text-to-speech to add a Chinese voice", Toast.LENGTH_LONG).show();
+                }
+            });
+        }
+
+        @JavascriptInterface public void copy(String text) {
+            runOnUiThread(() -> {
+                ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                cm.setPrimaryClip(ClipData.newPlainText("HSK Reader", text));
+                Toast.makeText(MainActivity.this, "Copied", Toast.LENGTH_SHORT).show();
+            });
+        }
+    }
+
+    /* ---------------- listening for a reading ---------------- */
+
+    private boolean ensureMic(boolean forDiag) {
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) return true;
+        if (forDiag) pendingDiag = true; else pendingListen = true;
+        requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_MIC);
+        return false;
+    }
+
+    private void beginListening() {
+        if (listening || diagRunning) return;
+        if (!hasAnyRecognizer()) { emit("error", "unavailable"); emit("end", ""); return; }
+        if (!ensureMic(false)) return;
+        int m = modeAvailable(preferredMode) ? preferredMode : nextMode(-1);
+        if (m < 0) { emit("error", "unavailable"); emit("end", ""); return; }
+        listening = true;
+        startMode(m);
+    }
+
+    private void startMode(int m) {
+        mode = m;
+        if (m == MODE_DIALOG) { startDialog(); return; }
+        if (recognizer == null || recognizerMode != m) {
+            if (createFor(m, new Listener(generation + 1)) == null) { advanceOrFail("error_create"); return; }
+        }
+        try {
+            recognizer.startListening(requestFor(m));
+        } catch (Exception e) {
+            advanceOrFail("error_start");
+        }
+    }
+
+    /** The current route failed: try the next one after a short pause, or report the failure. */
+    private void advanceOrFail(String code) {
+        final int n = nextMode(mode);
+        if (n < 0) {
+            listening = false;
+            emit("error", code);
+            emit("end", "");
+            return;
+        }
+        if (recognizer != null) { try { recognizer.destroy(); } catch (Exception ignored) { } recognizer = null; recognizerMode = -1; generation++; }
+        emit("route", modeName(n));
+        web.postDelayed(() -> { if (listening) startMode(n); }, 350);
+    }
+
+    private void startDialog() {
+        try {
+            Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "zh-CN");
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "zh-CN");
+            i.putExtra(RecognizerIntent.EXTRA_PROMPT, "请读出句子  (read the sentence aloud)");
+            i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+            dialogOpen = true;
+            startActivityForResult(i, REQ_SPEECH_DIALOG);
+        } catch (Exception e) {
+            dialogOpen = false;
+            listening = false;
+            emit("error", "unavailable");
+            emit("end", "");
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req != REQ_SPEECH_DIALOG) return;
+        dialogOpen = false;
+        listening = false;
+        String heard = "";
+        if (res == RESULT_OK && data != null) {
+            ArrayList<String> r = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+            if (r != null && !r.isEmpty() && r.get(0) != null) heard = r.get(0);
+        }
+        if (heard.isEmpty()) {
+            emit("error", res == RESULT_CANCELED ? "cancelled" : "no_match");
+        } else {
+            preferredMode = MODE_DIALOG;
+            emit("recognizer", modeName(MODE_DIALOG));
+            emit("final", heard);
+        }
+        emit("end", "");
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] perms, int[] results) {
+        if (code != REQ_MIC) return;
+        boolean ok = results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
+        if (ok && pendingListen) beginListening();
+        if (ok && pendingDiag) beginDiag();
+        if (!ok && pendingListen) { emit("error", "not_granted"); emit("end", ""); }
+        if (!ok && pendingDiag) emit("diag", "{\"error\":\"Microphone permission was refused.\"}");
+        pendingListen = false;
+        pendingDiag = false;
+    }
+
+    private static String first(Bundle b) {
+        if (b == null) return "";
+        ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+        return (r == null || r.isEmpty() || r.get(0) == null) ? "" : r.get(0);
+    }
+
+    private class Listener implements RecognitionListener {
+        private final int gen;
+        private long lastRms = 0;
+        Listener(int gen) { this.gen = gen; }
+        private boolean stale() { return gen != generation || !listening; }
+
+        @Override public void onReadyForSpeech(Bundle p) { if (!stale()) emit("speech", "ready"); }
+        @Override public void onBeginningOfSpeech() { if (!stale()) emit("speech", "begin"); }
+        @Override public void onRmsChanged(float v) {
+            long now = System.currentTimeMillis();
+            if (stale() || now - lastRms < 120) return;
+            lastRms = now;
+            emitQuiet("rms", String.format(Locale.US, "%.1f", v));
+        }
+        @Override public void onBufferReceived(byte[] b) { }
+        @Override public void onEndOfSpeech() { if (!stale()) emit("speech", "end"); }
+        @Override public void onEvent(int t, Bundle p) { }
+
+        @Override public void onPartialResults(Bundle b) {
+            if (stale()) return;
+            String t = first(b);
+            if (!t.isEmpty()) emit("partial", t);
+        }
+
+        @Override public void onResults(Bundle b) {
+            if (stale()) return;
+            listening = false;
+            preferredMode = mode;
+            emit("recognizer", modeName(mode));
+            emit("final", first(b));
+            emit("end", "");
+        }
+
+        @Override public void onError(int err) {
+            if (stale()) return;
+            if (isRouteFailure(err)) {
+                advanceOrFail((err == 11 || err == SpeechRecognizer.ERROR_SERVER || err == 10) ? "server_" + err : "language_not_supported");
+                return;
+            }
+            listening = false;
+            String code;
+            switch (err) {
+                case SpeechRecognizer.ERROR_NO_MATCH:
+                case SpeechRecognizer.ERROR_SPEECH_TIMEOUT: code = "no_match"; break;
+                case SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS: code = "not_granted"; break;
+                case SpeechRecognizer.ERROR_NETWORK:
+                case SpeechRecognizer.ERROR_NETWORK_TIMEOUT: code = "network"; break;
+                case SpeechRecognizer.ERROR_RECOGNIZER_BUSY: code = "busy"; break;
+                case SpeechRecognizer.ERROR_AUDIO: code = "audio"; break;
+                default: code = "error_" + err;
+            }
+            emit("error", code);
+            emit("end", "");
+        }
+    }
+
+    /* ---------------- speech check (diagnostics) ---------------- */
+
+    private void beginDiag() {
+        if (listening || diagRunning) return;
+        if (!ensureMic(true)) return;
+        diagRunning = true;
+        diagResults = new JSONArray();
+        diagMode = -1;
+        diagNext();
+    }
+
+    private void diagNext() {
+        if (diagTimeout != null) { web.removeCallbacks(diagTimeout); diagTimeout = null; }
+        int next = nextMode(diagMode);
+        if (next == MODE_DIALOG) next = -1;        // the dialog can't be tested silently
+        if (next < 0) { finishDiag(); return; }
+        final int m = next;
+        diagMode = m;
+        final int gen = generation + 1;
+        if (createFor(m, new DiagListener(gen)) == null) { diagRecord(m, false, "could not create"); diagNext(); return; }
+        try {
+            recognizer.startListening(requestFor(m));
+        } catch (Exception e) {
+            diagRecord(m, false, "exception on start");
+            diagNext();
+            return;
+        }
+        diagTimeout = () -> { if (diagRunning && diagMode == m && gen == generation) { diagRecord(m, false, "no answer in 8 s"); diagAdvance(); } };
+        web.postDelayed(diagTimeout, 8000);
+    }
+
+    private void diagAdvance() {
+        if (recognizer != null) { try { recognizer.cancel(); recognizer.destroy(); } catch (Exception ignored) { } recognizer = null; recognizerMode = -1; generation++; }
+        web.postDelayed(this::diagNext, 400);
+    }
+
+    private void diagRecord(int m, boolean ok, String detail) {
+        try {
+            JSONObject o = new JSONObject();
+            o.put("route", modeName(m));
+            o.put("mode", m);
+            o.put("ok", ok);
+            o.put("detail", detail);
+            diagResults.put(o);
+        } catch (Exception ignored) { }
+    }
+
+    private void finishDiag() {
+        diagRunning = false;
+        // Use the first route that worked for real readings from now on.
+        for (int k = 0; k < diagResults.length(); k++) {
+            JSONObject r = diagResults.optJSONObject(k);
+            if (r != null && r.optBoolean("ok")) { preferredMode = r.optInt("mode", preferredMode); break; }
+        }
+        try {
+            JSONObject o = new JSONObject();
+            o.put("device", Build.MANUFACTURER + " " + Build.MODEL + ", Android " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")");
+            o.put("app", "1.6");
+            o.put("services", new JSONArray(serviceNames));
+            o.put("google", googleService != null ? googleService.getPackageName() : "none");
+            o.put("dialog", dialogAvailable);
+            o.put("onDevice", modeAvailable(3));
+            o.put("results", diagResults);
+            emit("diag", o.toString());
+        } catch (Exception e) {
+            emit("diag", "{\"error\":\"could not build report\"}");
+        }
+    }
+
+    private class DiagListener implements RecognitionListener {
+        private final int gen;
+        private boolean done = false;
+        DiagListener(int gen) { this.gen = gen; }
+        private boolean live() { return diagRunning && gen == generation && !done; }
+        private void finish(boolean ok, String detail) { if (!live()) return; done = true; diagRecord(diagMode, ok, detail); diagAdvance(); }
+
+        @Override public void onReadyForSpeech(Bundle p) { finish(true, "ready to listen"); }
+        @Override public void onBeginningOfSpeech() { finish(true, "heard speech"); }
+        @Override public void onPartialResults(Bundle b) { finish(true, "returned text"); }
+        @Override public void onResults(Bundle b) { finish(true, "returned text"); }
+        @Override public void onError(int err) {
+            if (err == SpeechRecognizer.ERROR_NO_MATCH || err == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) finish(true, "listened (no speech yet)");
+            else finish(false, "error " + err + (err == 12 ? " language not supported" : err == 13 ? " language unavailable" : err == 11 ? " server disconnected" : err == 5 ? " client error" : err == 9 ? " no mic permission" : err == 2 ? " network" : err == 4 ? " server error" : err == 8 ? " busy" : ""));
+        }
+        @Override public void onRmsChanged(float v) { }
+        @Override public void onBufferReceived(byte[] b) { }
+        @Override public void onEndOfSpeech() { }
+        @Override public void onEvent(int t, Bundle p) { }
+    }
+
+    /* ---------------- theme ---------------- */
+
+    private void applyBars(boolean dark) {
+        Window w = getWindow();
+        w.setStatusBarColor(dark ? Color.parseColor("#3a1412") : Color.parseColor("#9e1d16"));
+        w.setNavigationBarColor(dark ? Color.parseColor("#141113") : Color.WHITE);
+        if (web != null) web.setBackgroundColor(dark ? Color.parseColor("#141113") : Color.WHITE);
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController c = w.getInsetsController();
+            if (c != null) {
+                // Status bar is always red, so always light icons there; navigation bar icons follow the theme.
+                c.setSystemBarsAppearance(0, WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS);
+                c.setSystemBarsAppearance(dark ? 0 : WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS, WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+            }
+        } else {
+            View d = w.getDecorView();
+            int f = d.getSystemUiVisibility() & ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            f = dark ? (f & ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR) : (f | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+            d.setSystemUiVisibility(f);
+        }
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration c) {
+        super.onConfigurationChanged(c);
+        emit("dark", (c.uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES ? "yes" : "no");
+    }
+
+    /* ---------------- helpers + lifecycle ---------------- */
+
+    /** Like emit, but not logged (for frequent events such as microphone level). */
+    private void emitQuiet(String name, String value) {
+        final String js = "window.__nativeEvent&&window.__nativeEvent(" + JSONObject.quote(name) + "," + JSONObject.quote(value) + ")";
+        runOnUiThread(() -> { if (web != null) web.evaluateJavascript(js, null); });
+    }
+
+    private void emit(String name, String value) {
+        Log.i("HSK", name + " " + value);
+        final String js = "window.__nativeEvent&&window.__nativeEvent(" + JSONObject.quote(name) + "," + JSONObject.quote(value) + ")";
+        runOnUiThread(() -> { if (web != null) web.evaluateJavascript(js, null); });
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onBackPressed() {
+        if (web != null && web.canGoBack()) web.goBack();
+        else super.onBackPressed();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (tts != null) tts.stop();
+        if (diagRunning) { diagRunning = false; if (diagTimeout != null) web.removeCallbacks(diagTimeout); if (recognizer != null) { try { recognizer.cancel(); } catch (Exception ignored) { } } emit("diag", "{\"error\":\"Speech check was interrupted. Run it again.\"}"); }
+        if (recognizer != null && listening && !dialogOpen) { try { recognizer.cancel(); } catch (Exception ignored) { } listening = false; emit("end", ""); }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (recognizer != null) recognizer.destroy();
+        if (tts != null) tts.shutdown();
+        if (web != null) web.destroy();
+        super.onDestroy();
+    }
+}
