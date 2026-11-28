@@ -1,7 +1,7 @@
 name: Publish speech models
 
 # Repackages the on-device speech models the app can download (sherpa-onnx streaming zipformer for Chinese,
-# and the Mandarin forced-alignment model) as plain zips with only the files the app needs, and publishes them
+# the Mandarin forced-alignment model, and charsiu's frame-level tone/phone classifier exported to ONNX) as plain zips with only the files the app needs, and publishes them
 # with a manifest to the "models" release. Run it manually when the model versions change.
 
 on:
@@ -34,13 +34,28 @@ jobs:
           mkdir -p fa-zh
           cp $FA/final.alimdl $FA/lda.mat $FA/lexicon.txt $FA/meta.json $FA/phones.txt $FA/tree $FA/README.md fa-zh/
           (cd fa-zh && zip -q -r ../../out/fa-zh.zip .)
-          cd ../out
+          cp $FA/zh.wav ../zh-test.wav
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Export the tone/phone classifier (charsiu, MIT) to int8 ONNX
+        run: |
+          set -e
+          pip install -q --index-url https://download.pytorch.org/whl/cpu torch
+          pip install -q "transformers<5" onnx onnxruntime soundfile numpy
+          mkdir -p work/tone-zh
+          python3 scripts/export_tone_model.py work/tone-zh zh-test.wav
+          (cd work/tone-zh && zip -q -r ../../out/tone-zh.zip .)
+          ls -la out
+      - name: Manifest
+        run: |
+          cd out
           python3 - <<'PY'
           import hashlib, json, os
           m = {}
-          for id_, f in (("asr-zh-14M", "asr-zh-14M.zip"), ("fa-zh", "fa-zh.zip")):
+          for id_, f, src in (("asr-zh-14M", "asr-zh-14M.zip", "k2-fsa/sherpa-onnx releases (asr-models)"), ("fa-zh", "fa-zh.zip", "k2-fsa/sherpa-onnx releases (fa-models); lars76/forced-alignment-chinese (MIT)"), ("tone-zh", "tone-zh.zip", "charsiu/zh_w2v2_tiny_fc_10ms (lingjzhu/charsiu, MIT), int8 ONNX export")):
               h = hashlib.sha256(open(f, "rb").read()).hexdigest()
-              m[id_] = {"file": f, "bytes": os.path.getsize(f), "sha256": h, "source": "k2-fsa/sherpa-onnx releases (asr-models, fa-models)"}
+              m[id_] = {"file": f, "bytes": os.path.getsize(f), "sha256": h, "source": src}
           json.dump(m, open("models.json", "w"), indent=1)
           print(json.dumps(m, indent=1))
           PY
@@ -50,4 +65,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view models >/dev/null 2>&1 || gh release create models --title "Speech models" --notes "On-device speech models for HSK Reader (opt-in download inside the app). Recognizer: sherpa-onnx streaming zipformer zh-14M (Apache-2.0). Forced aligner: zh-aishell3-pinyin from lars76/forced-alignment-chinese via sherpa-onnx fa-models."
-          gh release upload models out/asr-zh-14M.zip out/fa-zh.zip out/models.json --clobber
+          gh release upload models out/asr-zh-14M.zip out/fa-zh.zip out/tone-zh.zip out/models.json --clobber
