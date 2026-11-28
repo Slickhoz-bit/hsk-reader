@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="hsk-page-version" content="10">
+<meta name="hsk-page-version" content="11">
 <title>HSK Reading SRS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Manrope:wght@400;600;700&display=swap">
@@ -15,7 +15,7 @@
    LAYOUT: one column, card first, rating row pinned under it */
 :root{color-scheme:light dark;
 --bg:#ffffff;--ink:#1c1a1d;--mute:#6c666b;--red:#b3261e;--band:#9e1d16;--paper:#ffffff;--grid:#f1d9d6;--line:#e6e1e2;--soft:#faf3f2;
---redsoft:#f4d9d7;--redfaint:#f9ebea;--teal-soft:#dfeef1;--red-mid:#e8a9a4;--teal:var(--teal);--amber:#8a5a00;--chipon:#b3261e}
+--redsoft:#f4d9d7;--redfaint:#f9ebea;--teal-soft:#dfeef1;--red-mid:#e8a9a4;--teal:#1a7f74;--amber:#8a5a00;--chipon:#b3261e}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141113;--ink:#efeaea;--mute:#a59ea2;--red:#ff6b5c;--band:#3a1412;--paper:#1d191b;--grid:#3a2b2c;--line:#332d30;--soft:#241d1f;--redsoft:#4a2622;--redfaint:#33201e;--teal-soft:#1b3238;--red-mid:#7a3a34;--teal:#6cc3d5;--amber:#f0b84a;--chipon:#c4342b}}
 :root[data-theme=dark]{--bg:#141113;--ink:#efeaea;--mute:#a59ea2;--red:#ff6b5c;--band:#3a1412;--paper:#1d191b;--grid:#3a2b2c;--line:#332d30;--soft:#241d1f;--redsoft:#4a2622;--redfaint:#33201e;--teal-soft:#1b3238;--red-mid:#7a3a34;--teal:#6cc3d5;--amber:#f0b84a;--chipon:#c4342b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -204,6 +204,8 @@ select#voiceSel{max-width:200px;font:inherit;padding:8px 10px;border-radius:10px
 .sum{text-align:center;padding:6px 0}
 .sum .words{justify-content:center;margin:10px 0}
 .wcard{text-align:center}
+.fxsteps{display:flex;gap:6px;margin:0 0 8px;flex-wrap:wrap}.fxsteps span{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--mute)}.fxsteps span.now{background:var(--red);color:#fff}.fxsteps span.done{background:var(--teal);color:#fff}.cue{background:var(--soft);border-radius:12px;padding:10px 12px;margin:10px 0;text-align:start}.cue p{margin:4px 0 0;font-size:15px;line-height:1.5}.cue.one{display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:15px}.fxchip{margin-left:6px}.big mark{background:none;color:var(--red)}
+.zh.cad{font-size:clamp(22px,6vw,30px);line-height:1.7}.cad .cs.nt{color:var(--mute)}.cad .cs.bad{text-decoration:underline wavy var(--red);text-underline-offset:4px}.cad .fb{color:var(--mute);font-size:.7em;margin:0 .15em;vertical-align:middle}.cad .fb.soft{opacity:.6}.cad .fb.ft{margin:0 .18em}.cad .pm{font-size:.75em;margin:0 .15em;vertical-align:middle;font-weight:700}.cad .pm.ok{color:var(--teal)}.cad .pm.wrong{color:var(--red)}.cad .pm.tol{color:var(--mute)}canvas.strip{width:100%;height:90px;display:block;margin:8px 0 4px}.tips.cadl{text-align:left}.beatbar{display:flex;gap:8px;align-items:center;justify-content:center;margin:8px 0}.beatbar .dot{width:14px;height:14px;border-radius:50%;background:var(--line);transition:background .05s}.beatbar .dot.on{background:var(--teal)}.beatbar .btn{min-width:0;padding:6px 12px}
 .rpchat{display:flex;flex-direction:column;gap:6px;margin:10px 0}.rpl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:8px 12px;border-radius:14px;background:var(--soft);max-width:92%;text-align:start}.rpl.y{background:var(--paper);border:1px solid var(--line);margin-left:auto}.rpl.now{box-shadow:inset 0 0 0 2px var(--red)}.rpl .who{grid-row:1/3;font-size:12px;color:var(--mute);align-self:start;padding-top:3px}.rpl .zh{font-size:18px;line-height:1.5;text-align:start}.rpl .en{font-size:13px;color:var(--mute);grid-column:2}.rpl.miss .en{color:var(--red)}.rpl .back{grid-column:2;justify-self:start;font-size:12px}
 .gex{font-size:18px;line-height:1.75;text-align:start;margin:6px 0}.gex.big2x{font-size:22px;text-align:center;margin:10px 0 14px}.gex.small{font-size:15px;margin:4px 0}.gex .w{border-bottom:1px dotted var(--mute);cursor:pointer}.gblank{display:inline-block;min-width:2.2em;border-bottom:2px solid var(--red);color:transparent}.gfill{color:var(--teal)}.gopts{grid-template-columns:1fr 1fr}.gopts .opt{text-align:center;font-size:20px;min-height:48px}.gans{text-align:start;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.gans b{font-size:19px}.gen{color:var(--mute);font-size:14px;display:block;margin-top:2px}.gcat{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin:14px 0 4px}.gp{border-bottom:1px solid var(--line)}.gph{display:block;width:100%;text-align:start;padding:10px 4px;background:none;border:0;color:var(--ink);font:inherit;cursor:pointer}.gph b{font-size:17px}.gp.open .gph{background:var(--soft)}.gpb{padding:4px 6px 12px}.gchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;justify-content:center}
 .hwbox{position:relative;width:min(100%,320px);aspect-ratio:1;margin:10px auto 6px;border:1px solid var(--line);border-radius:12px;background:var(--paper);overflow:hidden}.hwbox canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}.hwbig{position:absolute;top:6px;right:10px;font:700 40px/1 "Noto Serif SC","Noto Serif CJK SC",serif;color:var(--teal);pointer-events:none}.hwprompt{margin-top:10px}.hwcard .hint{min-height:20px}
@@ -298,6 +300,7 @@ select#voiceSel{max-width:200px;font:inherit;padding:8px 10px;border-radius:10px
     <div class="set"><span>Rate automatically and move on<br><small class="hint" style="display:block;text-align:left">After a graded reading or a listening answer, the app applies the suggested rating itself. You can still tap Change.</small></span><button class="chip" id="autoT"></button></div>
     <div class="set" id="diagRow" hidden><span>Speech check<br><small class="hint" style="text-align:left;display:block">Tries every speech recognizer on this phone with Chinese and reports what each one said. Takes up to a minute; stay quiet or talk, either is fine.</small></span><button class="btn" id="diagBtn">Run speech check</button></div>
     <div id="diagBox" hidden><pre id="diagOut" class="diag"></pre><div class="tools"><button class="btn main" id="diagCopy">Copy report</button></div></div>
+    <div class="set" id="packRow" hidden><span>On-device Chinese speech pack<br><small class="hint" style="text-align:left;display:block" id="packInfo">Android 13+: recognition that works offline with steadier timing. Check whether the Chinese pack is installed and ask the phone to download it.</small></span><div class="seg"><button class="btn" id="packCheck">Check</button><button class="btn" id="packGet">Download</button></div></div>
     <div class="set" id="fileBkRow" hidden><span>Backup file<br><small class="hint" style="display:block;text-align:left">Saves everything to a file you choose (Google Drive, Downloads…). A silent copy is also kept inside the app and included in Android's own backup.</small></span><div class="seg"><button class="btn" id="bkFile">Save file</button><button class="btn" id="rsFile">Open file</button></div></div>
     <p class="msg" id="fileBkMsg" hidden style="text-align:left"></p>
     <div class="set"><span>Back up as text</span><div class="seg"><button class="btn" id="bk">Copy</button><button class="btn" id="rsT">Paste</button></div></div>
@@ -1708,7 +1711,7 @@ function charInfo(word){
 const $=id=>document.getElementById(id);
 const today=()=>{const d=new Date();return Math.floor((d-d.getTimezoneOffset()*6e4)/864e5)};
 const KEY="hsk-reader-v1";
-const fresh=()=>({v:1,t:0,cards:{},nd:{day:0,n:0},rv:{day:0,n:0},words:{},sp:{n:0,sum:0},lc:{},lnd:{day:0,n:0},ls:{n:0,sum:0},wc:{},st:{},pr:{words:{},sounds:{}},wl:{},ww:{},wwnd:{day:0,n:0},lwnd:{day:0,n:0},hw:{},hwnd:{day:0,n:0},gr:{},grnd:{day:0,n:0},lst:{},hist:{},dl:{},opi:[],tones:{hear:{},say:{},n:0,ok:0},place:null,set:{lv:[1],per:10,py:false,lm:"mc",rm:"sent",tr:false,auto:true,sm:"read",lmode:"sent",ws:"read",saysub:"drill",wrsub:"py",grsub:"drill",theme:"system",goal:30,target:{fw:"hsk",listen:"2",read:"2",speak:"2"}}});
+const fresh=()=>({v:1,t:0,cards:{},nd:{day:0,n:0},rv:{day:0,n:0},words:{},sp:{n:0,sum:0},lc:{},lnd:{day:0,n:0},ls:{n:0,sum:0},wc:{},st:{},pr:{words:{},sounds:{}},wl:{},ww:{},wwnd:{day:0,n:0},lwnd:{day:0,n:0},hw:{},hwnd:{day:0,n:0},gr:{},grnd:{day:0,n:0},lst:{},hist:{},dl:{},opi:[],tones:{hear:{},say:{},n:0,ok:0},place:null,cad:{hist:[],n:0,day:0,bpm:110,shadow:0.7},fx:{items:{},seen:{}},tp:{tier:1,stats:{},met:{}},set:{lv:[1],per:10,py:false,lm:"mc",rm:"sent",tr:false,auto:true,sm:"read",lmode:"sent",ws:"read",saysub:"drill",wrsub:"py",grsub:"drill",theme:"system",goal:30,target:{fw:"hsk",listen:"2",read:"2",speak:"2"}}});
 let S=fresh();
 /* Accept only a sane backup: plain-object ledgers, numeric schedules, a sensible settings block. Returns a merged state or null. */
 function validState(o){
@@ -1722,6 +1725,10 @@ function validState(o){
   out.pr={words:{},sounds:{}};const pr=obj(o.pr);if(pr){Object.entries(obj(pr.words)||{}).forEach(([k,v])=>{if(obj(v))out.pr.words[k]=v});Object.entries(obj(pr.sounds)||{}).forEach(([k,v])=>{if(typeof v==="number")out.pr.sounds[k]=v})}
   ["nd","rv","lnd","wwnd","lwnd","hwnd","grnd"].forEach(k=>{const v=obj(o[k]);out[k]=v?{day:num(v.day,0),n:num(v.n,0)}:base[k]});
   ["sp","ls"].forEach(k=>{const v=obj(o[k]);out[k]=v?{n:num(v.n,0),sum:num(v.sum,0)}:base[k]});
+  {const f=obj(o.sp)&&obj(o.sp.f0);if(f&&[f.med,f.lo,f.hi,f.n].every(Number.isFinite)&&f.lo<f.hi)out.sp.f0={med:+f.med,lo:+f.lo,hi:+f.hi,n:Math.min(400,Math.max(0,Math.round(+f.n)))}}
+  {const f=obj(o.fx);const items={};if(f&&obj(f.items))Object.entries(f.items).forEach(([k,it])=>{if(obj(it)&&typeof it.h==="string"&&Number.isInteger(it.k)&&typeof it.type==="string")items[k]={h:it.h,k:it.k,type:it.type,exp:String(it.exp||""),got:it.got?String(it.got):null,step:Math.min(4,Math.max(0,num(it.step,0))),due:num(it.due,0),n:num(it.n,0),pass:(Array.isArray(it.pass)?it.pass:[]).map(Number).filter(Number.isFinite)}});out.fx={items,seen:f&&obj(f.seen)?f.seen:{}}}
+  {const t=obj(o.tp);out.tp={tier:Math.min(5,Math.max(1,num(t&&t.tier,1))),stats:t&&obj(t.stats)?t.stats:{},met:t&&obj(t.met)?t.met:{}}}
+  {const c=obj(o.cad);out.cad=Object.assign({},base.cad,c?{hist:(Array.isArray(c.hist)?c.hist:[]).filter(obj).slice(-60),n:num(c.n,0),day:num(c.day,0),bpm:Math.min(180,Math.max(70,num(c.bpm,110))),shadow:Math.min(1,Math.max(0.6,num(c.shadow,0.7)))}:{})}
   out.opi=Array.isArray(o.opi)?o.opi.filter(obj):[];out.tones=obj(o.tones)&&obj(o.tones.hear)&&obj(o.tones.say)?o.tones:base.tones;out.place=obj(o.place)||null;
   out.t=num(o.t,0);out.v=1;
   const set=Object.assign({},base.set,obj(o.set)||{});set.lv=Array.isArray(set.lv)?set.lv.map(Number).filter(x=>x>=1&&x<=7&&Number.isInteger(x)):base.set.lv;if(!set.lv.length)set.lv=base.set.lv;
@@ -1732,7 +1739,7 @@ function validState(o){
 function adoptState(o){
   const v=validState(o);if(!v)return false;
   const prev=S;S=v;
-  try{build();buildL();buildW();if(!$("read").hidden)renderRead();if(!$("prog").hidden)renderProg();if(!$("todayS").hidden)renderToday();if(!$("listen").hidden)renderL()}
+  try{if(typeof FX!=="undefined"){FX=null;TPD=null;CD=null;TD=null}build();buildL();buildW();if(!$("read").hidden)renderRead();if(!$("prog").hidden)renderProg();if(!$("todayS").hidden)renderToday();if(!$("listen").hidden)renderL()}
   catch(e){S=prev;try{build();buildL();buildW()}catch(e2){}return false}
   save();return true;
 }
@@ -1741,7 +1748,7 @@ try{const j=localStorage.getItem(KEY);if(j){const v=validState(JSON.parse(j));if
 try{if(!S.t&&window.Android&&window.Android.loadPersisted){const j=window.Android.loadPersisted();if(j&&j.length>20){const v=validState(JSON.parse(j));if(v){S=v;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}}}}catch(e){}
 S.set=Object.assign(fresh().set,S.set);
 let queue=[],cur=null,revealed=false;
-let tapped=new Set(),result=null,listening=false,heardFinal="",heardPartial="",msg="";
+let tapped=new Set(),result=null,listening=false,heardFinal="",heardPartial="",heardAlts=[],msg="";
 
 /* ---------- storage + account sync ---------- */
 let ref=null,writing=Promise.resolve(),pend=null;
@@ -1775,7 +1782,7 @@ const PAGE_VERSION=+(document.querySelector('meta[name="hsk-page-version"]')||{c
 const SRc=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(NATIVE&&NATIVE.hasRecognizer())rec={kind:"native"};
 else if(SRc&&!NATIVE)rec={kind:"web",SR:SRc};
-if(NATIVE){$("sync").textContent="Saved on this phone";$("diagRow").hidden=false;$("updRow").hidden=false;if(NATIVE.exportBackup)$("fileBkRow").hidden=false;document.querySelector(".note").innerHTML=`<span id="noteN"></span>, all written for this app. Every word you look up, in a sentence or a story, joins your word review; words you read without help count as a successful review. Speech grading uses this phone's speech recognizer (run the Speech check above if it misbehaves) and Listen uses the phone's Chinese voice. Progress is stored on this phone; use Back up before switching phones.`}
+if(NATIVE){$("sync").textContent="Saved on this phone";$("diagRow").hidden=false;if(NATIVE.recognitionSupport)$("packRow").hidden=false;$("updRow").hidden=false;if(NATIVE.exportBackup)$("fileBkRow").hidden=false;document.querySelector(".note").innerHTML=`<span id="noteN"></span>, all written for this app. Every word you look up, in a sentence or a story, joins your word review; words you read without help count as a successful review. Speech grading uses this phone's speech recognizer (run the Speech check above if it misbehaves) and Listen uses the phone's Chinese voice. Progress is stored on this phone; use Back up before switching phones.`}
 function applyTheme(){
   const t=S.set.theme||"system";let dark;
   if(t==="dark")dark=true;else if(t==="light")dark=false;
@@ -1789,6 +1796,7 @@ window.__nativeEvent=(name,val)=>{
   if(name==="partial"){heardPartial=val;live();liveMark()}
   else if(name==="rms"){const m=$("lvl");if(m)m.style.width=Math.max(0,Math.min(100,(parseFloat(val)+2)*9))+"%"}
   else if(name==="speech"){speechState=val;live()}
+  else if(name==="alts"){try{heardAlts=JSON.parse(val)||[]}catch(e){heardAlts=[]}}
   else if(name==="final"){heardFinal=val;heardPartial=""}
   else if(name==="error"){
     nativeErr=val==="not_granted"?"Microphone permission is off. Turn it on in Android Settings > Apps > HSK Reader > Permissions."
@@ -1803,6 +1811,9 @@ window.__nativeEvent=(name,val)=>{
   else if(name==="recognizer"){recogName=val}
   else if(name==="route"){const el=$("live");if(el)el.textContent="Trying the "+val+"…"}
   else if(name==="diag"){showDiag(val)}
+  else if(name==="support"){let o={};try{o=JSON.parse(val)||{}}catch(e){}const el=$("packInfo");if(!el)return;const zh=l=>/^(zh|cmn)/i.test(l);
+    el.textContent=!o.api?"This Android version can't report or download speech packs (needs Android 13).":o.error?"Couldn't check the speech packs ("+o.error+").":o.download?"Download requested — Android downloads the pack in the background; check again in a few minutes.":
+      "Chinese pack: "+((o.installed||[]).some(zh)?"installed":(o.pending||[]).some(zh)?"downloading":(o.supported||[]).some(zh)?"available to download":"not offered on this phone")+" · installed: "+((o.installed||[]).join(", ")||"none")}
   else if(name==="dark"){applyTheme()}
   else if(name==="update"){updState=val;renderUpdate()}
   else if(name==="backup"){const m=$("fileBkMsg");if(m){m.hidden=false;m.textContent=val}}
@@ -1836,7 +1847,7 @@ function startRec(ctx){
   if(!rec||listening)return;
   if(Date.now()<recBlockUntil){msg="One moment…";if(ctx&&ctx.render)ctx.render();return}
   if(ctx)LC=ctx;if(!LC||!LC.card)return;
-  heardFinal="";heardPartial="";msg="";nativeErr="";listening=true;speechState="";
+  heardFinal="";heardPartial="";heardAlts=[];msg="";nativeErr="";listening=true;speechState="";
   const gen=LC.gen=++recGen;
   clearTimeout(recWatch);recWatch=setTimeout(()=>{if(listening&&LC&&LC.gen===gen&&!heardFinal&&!heardPartial&&!speechState){const l=LC;abandonRec();msg="The microphone didn't start. Tap the button and try again.";if(l.render)l.render()}},20000);
   if(rec.kind==="native"){try{NATIVE.startListen()}catch(e){listening=false;msg="Couldn't start the microphone."}}
@@ -1871,7 +1882,10 @@ function finish(){
   if(ctx.free){ctx.done(heard);return}
   if(!heard){msg=nativeErr||"I didn't catch anything. Tap the microphone and try again.";ctx.done(null);return}
   if(!(heard.match(CJK)||[]).length){msg="The recognizer heard non-Chinese text (“"+heard.slice(0,60)+"”). It may not support Chinese on this device.";ctx.done(null);return}
-  ctx.done(grade(ctx.card,heard));
+  const r=grade(ctx.card,heard);
+  // N-best: if the recognizer's other guesses fit the target better, note a near miss (prompt to repeat; never a pass)
+  if(r.speech<100&&heardAlts&&heardAlts.length>1){let best=null;heardAlts.slice(1,5).forEach(a=>{if(!a||!a.t||a.t===heard)return;const g=grade(ctx.card,a.t);if(g.speech>r.speech&&(!best||g.speech>best.speech))best=g});if(best&&best.speech>=r.speech+10)r.near={speech:best.speech,heard:best.heard}}
+  ctx.done(r);
 }
 
 /* ---------- grading ---------- */
@@ -1879,12 +1893,14 @@ const DIG={"0":"零","1":"一","2":"二","3":"三","4":"四","5":"五","6":"六"
 const CANON={"她":"他","它":"他","地":"的","得":"的","再":"在","嘛":"吗","俩":"两"};
 const norm=ch=>CANON[ch]||ch;
 function grade(c,heard){
-  const tgt=[];c.toks.forEach((t,w)=>{if(t.p){const ps=sylSplit(t.p,[...t.h].length,t.h);[...t.h].forEach((ch,k)=>tgt.push({raw:ch,ch:norm(ch),py:ps[k]||pyOf(ch),w,opt:ch==="儿"&&t.h.length>1}))}});
+  const tgt=[];c.toks.forEach((t,w)=>{if(t.p){const ps=sylSplit(t.p,[...t.h].length,t.h);[...t.h].forEach((ch,k)=>tgt.push({raw:ch,ch:norm(ch),py:ps[k]||pyOf(ch),w,k,word:t.h,opt:ch==="儿"&&t.h.length>1}))}});
   const T=tgt.filter(x=>!x.opt);
-  const H=[...heard.replace(/[0-9]/g,d=>DIG[d])].filter(ch=>/[一-鿿]/.test(ch)&&ch!=="儿").map(ch=>({raw:ch,ch:norm(ch)}));
+  const H=[...heard.replace(/[0-9]/g,d=>DIG[d])].filter(ch=>/[一-鿿]/.test(ch)&&ch!=="儿").map(ch=>({raw:ch,ch:norm(ch),py:pyOf(ch)}));
+  // a heard character counts when it is the same character or the same syllable with the same tone (homophones pass)
+  const same=(t,h)=>t.ch===h.ch||(!!t.py&&!!h.py&&t.py===h.py);
   const n=T.length,m=H.length,L=Array.from({length:n+1},()=>new Array(m+1).fill(0));
-  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=T[i].ch===H[j].ch?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
-  let i=0,j=0;while(i<n&&j<m){if(T[i].ch===H[j].ch){T[i].hit=1;T[i].j=j;i++;j++}else if(L[i+1][j]>=L[i][j+1])i++;else j++}
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=same(T[i],H[j])?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  let i=0,j=0;while(i<n&&j<m){if(same(T[i],H[j])){T[i].hit=1;T[i].j=j;if(T[i].ch!==H[j].ch)T[i].homo=H[j].raw;i++;j++}else if(L[i+1][j]>=L[i][j+1])i++;else j++}
   const matched=L[0][0];
   // Pair each missed target character with the heard characters that fell in the same gap.
   let lastJ=-1,ti=0;
@@ -1988,7 +2004,7 @@ const GUIDE=`<details class="guide"><summary>Tone and sound guide</summary>
 <p>Recognizers judge the whole syllable, so a wrong tone often shows up as a different character. Say the expected syllable slowly three times, then the whole sentence at normal speed.</p></details>`;
 function pillHTML(ch,py,label){const sp=canSpeak();return sp?`<button class="pb" data-say="${esc(ch)}" aria-label="Hear ${esc(ch)}">${SPK}<span class="pl">${label}</span><b lang="zh-CN">${esc(ch)}</b> ${esc(py||"")}</button>`:`<span class="pb"><span class="pl">${label}</span><b lang="zh-CN">${esc(ch)}</b> ${esc(py||"")}</span>`}
 function bothHTML(a,b){return canSpeak()&&a&&b&&a!==b?`<button class="pb both" data-say="${esc(a)}，${esc(b)}。${esc(a)}，${esc(b)}。">${SPK}Hear both</button>`:""}
-function cmpRowHTML(x){const saidCh=x.kind==="match"?x.raw:x.sub,saidPy=x.kind==="match"?x.py:(x.subPy||"");const said=saidCh?pillHTML(saidCh,saidPy,"You said"):`<span class="pb dim"><span class="pl">You said</span>nothing</span>`;const tip=advice(x);return`<div class="cmpr ${KIND[x.kind]?x.kind:"different"}"><div class="cmpp">${pillHTML(x.raw,x.py,"Expected")}<span class="arr">→</span>${said}</div><div class="cmpl"><em>${KIND[x.kind]}${x.extra?" · also heard "+esc(x.extra.join("")):""}</em>${bothHTML(x.raw,saidCh)}</div>${tip?`<p class="tip">${esc(tip)}</p>`:""}</div>`}
+function cmpRowHTML(x){const saidCh=x.kind==="match"?x.raw:x.sub,saidPy=x.kind==="match"?x.py:(x.subPy||"");const said=saidCh?pillHTML(saidCh,saidPy,"You said"):`<span class="pb dim"><span class="pl">You said</span>nothing</span>`;const tip=advice(x);return`<div class="cmpr ${KIND[x.kind]?x.kind:"different"}"><div class="cmpp">${pillHTML(x.raw,x.py,"Expected")}<span class="arr">→</span>${said}</div><div class="cmpl"><em>${KIND[x.kind]}${x.extra?" · also heard "+esc(x.extra.join("")):""}</em>${x.kind!=="match"&&x.word&&WORDS[x.word]&&fxType(x.py,x.subPy||null)?`<button class="chip sm fxchip" data-fxword="${esc(x.word)}" data-fxk="${x.k||0}" data-fxexp="${esc(x.py)}" data-fxgot="${esc(x.subPy||"")}">Fix it</button>`:""}${bothHTML(x.raw,saidCh)}</div>${tip?`<p class="tip">${esc(tip)}</p>`:""}</div>`}
 const cmpRowsHTML=d=>d.map(cmpRowHTML).join("");
 /* pronunciation practice ledger */
 function soundKeys(x){
@@ -2017,7 +2033,7 @@ function summaryLine(r){
   if(r.counts.sound)parts.push(r.counts.sound+" sound slip"+(r.counts.sound>1?"s":""));
   if(r.counts.missing)parts.push(r.counts.missing+" not heard");
   if(r.counts.extra)parts.push(r.counts.extra+" extra");
-  return r.matched+" of "+r.total+" characters matched"+(parts.length?" · "+parts.join(", "):"");
+  return r.matched+" of "+r.total+" characters matched"+(parts.length?" · "+parts.join(", "):"")+(r.near?" · the recognizer's second guess was closer ("+r.near.speech+"%) — say it once more, a little slower":"");
 }
 function vocabScore(c){const ws=c.toks.filter(t=>t.p).length;let k=0;c.toks.forEach((t,i)=>{if(t.p&&!tapped.has(i))k++});return Math.round(100*k/ws)}
 function suggestion(){
@@ -2411,6 +2427,8 @@ function drillDone(g){
 function renderPractice(){
   const sub=S.set.saysub||"drill";
   if(sub==="opi"){renderOpi();return}
+  if(sub==="cad"){renderCadence();return}
+  if(sub==="fix"){renderFix();return}
   if(sub==="tones"){renderTones();return}
   renderDrill();
 }
@@ -2423,7 +2441,7 @@ function renderDrill(){
   if(!dw){deckEmpty("say");const all=prAll();el.innerHTML=saySubHTML()+weak+`<div class="card done"><div class="zh">练习</div><p>${all?"Nothing due for speaking practice right now. "+all+" word"+(all>1?"s are":" is")+" scheduled to come back for a check.":"Nothing to practise yet. Words you mispronounce while reading aloud land here, ranked by how often they trip you."}</p></div>`;return}
   const W=WORDS[dw],pw=S.pr.words[dw],ex=example(dw),slip=pw&&pw.slip;
   const lst=listening&&LC&&LC.root==="#rPractice";
-  const lastSlip=slip&&!dRes&&dStep==="word"?`<div class="cmpw"><div class="cmph">Last time</div>${cmpRowHTML(slip)}</div>`:"";
+  const lastSlip=slip&&!dRes&&dStep==="word"?`<div class="cmpw"><div class="cmph">Last time</div>${cmpRowHTML(Object.assign({},slip,{word:dw,k:Math.max(0,[...dw].indexOf(slip.raw))}))}</div>`:"";
   const sent=dStep==="sent"&&dSentCard?`<div class="zh" lang="zh-CN" style="margin-top:14px">${dSentCard.toks.map((t,i)=>t.p?`<button class="w${dRes&&dRes.g.marks[i]!=null?(dRes.g.marks[i]>=.99?" ok":dRes.g.marks[i]>=.5?" part":" miss"):""}${t.h===dw?" target":""}" data-i="${i}" data-d="1">${t.h}</button>`:`<span class="p">${t.h}</span>`).join("")}</div><div class="exe">${esc(dSentCard.en)}</div>`:"";
   const res=dRes?`<div class="verdict" style="color:${dRes.clean?"var(--teal)":"var(--red)"}">${dRes.clean?"Clean":"Not yet"}</div><div class="heard">Heard: <q lang="zh-CN">${esc(dRes.g.heard)}</q></div>${dRes.clean||!dRes.detail.length?"":`<div class="cmpw">${cmpRowsHTML(dRes.detail)}</div>`}`:"";
   const mic=rec?`<button class="btn mic main${lst?" on":""}" id="dmic">${MIC}${lst?"Stop":dStep==="word"?"Say the word":"Read the sentence"}</button>`:`<p class="hint">No microphone here; practise by listening and repeating.</p>`;
@@ -3626,7 +3644,9 @@ function opiAnalyze(text,secs){
   if(band==="2"||(band==="1+"&&chars>=120))tips.push("State a clear opinion and support it: 我认为…，因为…，比如…. Handle the other side: 有人说…，但是….");
   if(conn.elab.length===0&&chars>=80)tips.push("Add an example or detail: 比如, 另外, 特别是.");
   if(cpm<60&&chars>=40)tips.push("Pace: "+cpm+" characters a minute. Comfortable speech is 120–180; long pauses to translate are what an interviewer notices first.");
-  return{chars,words:words.length,uniq:uniq.size,cpm,lvN,conn,connTotal,band,tips:tips.slice(0,3)};
+  const fillers={};["那个","这个","嗯","呃","啊","就是说","然后"].forEach(f=>{const n=(text.match(new RegExp(f,"g"))||[]).length;if(n)fillers[f]=n});const fillerN=Object.values(fillers).reduce((a,b)=>a+b,0);
+  const psc=(cpm<90?"语速偏慢":cpm<150?"语速适中":"语速自然")+(fillerN>Math.max(3,chars/40)?"，口头语较多":"")+(connTotal>=3?"，衔接自然":"，衔接较少");
+  return{chars,words:words.length,uniq:uniq.size,cpm,lvN,conn,connTotal,band,tips:tips.slice(0,3),fillers,fillerN,psc};
 }
 function opiBest(ilr){const rs=(S.opi||[]).filter(r=>r.ilr===ilr);let b="";rs.forEach(r=>{if(bandRank(r.band)>bandRank(b))b=r.band});return b}
 function renderOpi(){
@@ -3660,6 +3680,7 @@ function renderOpi(){
     <div class="score"><div><b>${a.chars}</b><span>characters</span></div><div><b>${a.cpm}</b><span>per minute</span></div><div><b>${a.uniq}</b><span>different words</span></div><div><b>${a.connTotal}</b><span>linking words</span></div></div>
     ${a.tips.length?`<ul class="tips">${a.tips.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<p class="msg">That is a full, well-linked answer for this level. Move up a level.</p>`}
     <div class="cmph" style="margin-top:10px">Vocabulary used</div><div class="hint" style="text-align:left">${LEVELS().map(l=>lvName(l).replace("HSK 3.0 L","L")+": "+a.lvN[l]).join(" · ")}${a.connTotal?" · linked with "+Object.values(a.conn).flat().slice(0,8).join("、"):""}</div>
+    <div class="cmph" style="margin-top:10px">Cadence</div><div class="hint" style="text-align:left">${a.cpm} characters a minute${a.fillerN?" · fillers: "+Object.entries(a.fillers).map(([f,n])=>f+" ×"+n).join(", ")+" (natives use 那个 before a noun phrase and 嗯 at the start of a clause, about one per hundred words)":" · no fillers transcribed"} · <span lang="zh-CN">${esc(a.psc||"")}</span>${(S.cad&&S.cad.hist&&S.cad.hist.length)?" · cadence practice: "+Math.round(100*S.cad.hist.slice(-6).reduce((x,h)=>x+h.pace,0)/Math.min(6,S.cad.hist.length))+"% of model pace lately":""}</div>
     <div class="cmph" style="margin-top:10px">Self-check</div><div class="modes" style="justify-content:flex-start">${rub.map(([k,n])=>`<button class="chip sm${rb[k]?" on":""}" data-rub="${k}" aria-pressed="${!!rb[k]}">${n}</button>`).join("")}</div>
     <div class="cmph" style="margin-top:10px">What the recognizer heard</div><div class="heard" lang="zh-CN">${esc(OP.text)||"(nothing was transcribed — check the Speech check in Progress)"}</div>${OP.err?`<div class="msg">${esc(OP.err)}</div>`:""}
     <div class="tools" style="margin-top:10px"><button class="btn main" id="opRetry">Same prompt again</button><button class="btn" id="opNext">Next prompt</button>${canSpeak()&&OP.text?`<button class="btn" id="opHearMe">${SPK}Hear it read back</button>`:""}</div></div>`+histHTML;
@@ -3824,6 +3845,476 @@ function rpHTML(){
     ${a.tips.length?`<ul class="tips">${a.tips.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
     <div class="tools" style="margin-top:10px"><button class="btn main" id="rpAgain">Same role-play again</button><button class="btn" id="rpBack">Other role-plays</button></div></div>`;
 }
+/* ---------- Audio capture and analysis: pitch (YIN), voicing, pauses, syllables, speaker-normalised tone levels ---------- */
+const AN={SR:16000,HOP:160,WIN:512,TMIN:32,TMAX:267};   // 10 ms hop, 32 ms window, 60–500 Hz
+const AU={ctx:null,stream:null,proc:null,src:null,gain:null,chunks:[],n:0,on:false,level:0,max:40,onLevel:null,err:""};
+function auSupported(){try{return !!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&(window.AudioContext||window.webkitAudioContext))}catch(e){return false}}
+async function auStart(onLevel){
+  if(AU.on)return true;AU.err="";
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    const AC=window.AudioContext||window.webkitAudioContext;const ctx=new AC();try{await ctx.resume()}catch(e){}
+    const src=ctx.createMediaStreamSource(stream),proc=ctx.createScriptProcessor(2048,1,1),gain=ctx.createGain();gain.gain.value=0;
+    AU.ctx=ctx;AU.stream=stream;AU.proc=proc;AU.src=src;AU.gain=gain;AU.chunks=[];AU.n=0;AU.on=true;AU.onLevel=onLevel||null;
+    proc.onaudioprocess=e=>{if(!AU.on)return;const d=e.inputBuffer.getChannelData(0);AU.chunks.push(new Float32Array(d));AU.n+=d.length;let s=0;for(let i=0;i<d.length;i++)s+=d[i]*d[i];AU.level=Math.sqrt(s/d.length);if(AU.onLevel)AU.onLevel(AU.level);if(AU.n>AU.max*ctx.sampleRate)auStop()};
+    src.connect(proc);proc.connect(gain);gain.connect(ctx.destination);
+    return true;
+  }catch(e){AU.err=(e&&(e.name==="NotAllowedError"||e.name==="SecurityError"))?"not_granted":(e&&e.name==="NotFoundError")?"no_mic":"error";AU.on=false;return false}
+}
+let auResult=null;
+function auStop(){
+  if(!AU.on)return auResult;AU.on=false;
+  const sr=AU.ctx?AU.ctx.sampleRate:AN.SR;const n=AU.n;const pcm=new Float32Array(n);let o=0;AU.chunks.forEach(c=>{pcm.set(c,o);o+=c.length});
+  try{AU.proc.disconnect();AU.src.disconnect();AU.gain.disconnect()}catch(e){}try{AU.stream.getTracks().forEach(t=>t.stop())}catch(e){}try{AU.ctx.close()}catch(e){}
+  AU.chunks=[];AU.ctx=null;AU.stream=null;AU.proc=null;AU.src=null;AU.gain=null;
+  auResult={pcm:sr===AN.SR?pcm:anResample(pcm,sr,AN.SR),sr:AN.SR};auResult.dur=auResult.pcm.length/AN.SR;return auResult;
+}
+function anResample(x,from,to){const r=from/to,n=Math.floor(x.length/r),y=new Float32Array(n),k=Math.max(1,Math.round(r));for(let i=0;i<n;i++){const c=i*r;let s=0,m=0;for(let j=0;j<k;j++){const q=Math.floor(c)+j;if(q<x.length){s+=x[q];m++}}y[i]=m?s/m:0}return y}
+/* per-frame RMS (dB) and YIN pitch */
+function anFrames(pcm,sr){
+  sr=sr||AN.SR;const hop=AN.HOP,W=AN.WIN,tmax=AN.TMAX,tmin=AN.TMIN,need=W+tmax;const n=Math.max(0,Math.floor((pcm.length-need)/hop)+1);
+  const db=new Float32Array(n),f0=new Float32Array(n),cl=new Float32Array(n),d=new Float32Array(tmax+1);
+  for(let i=0;i<n;i++){const o=i*hop;let s=0;for(let j=0;j<W;j++)s+=pcm[o+j]*pcm[o+j];const rms=Math.sqrt(s/W);db[i]=20*Math.log10(rms+1e-6);
+    if(db[i]<-60){f0[i]=0;cl[i]=0;continue}
+    // YIN difference function + cumulative mean normalisation
+    let run=0;d[0]=1;for(let t=1;t<=tmax;t++){let acc=0;for(let j=0;j<W;j++){const v=pcm[o+j]-pcm[o+j+t];acc+=v*v}run+=acc;d[t]=acc*t/(run||1e-9)}
+    let best=-1,bv=1;for(let t=tmin;t<=tmax;t++){if(d[t]<0.3){let m=t;while(m+1<=tmax&&d[m+1]<d[m])m++;best=m;bv=d[m];break}}
+    if(best<0){for(let t=tmin;t<=tmax;t++)if(d[t]<bv){bv=d[t];best=t}}
+    if(best>0){let t=best;if(t>tmin&&t<tmax){const a=d[t-1],b=d[t],c=d[t+1],den=a-2*b+c;if(Math.abs(den)>1e-9)t=t-(c-a)/(2*den)}f0[i]=sr/t;cl[i]=1-bv}else{f0[i]=0;cl[i]=0}}
+  return{n,hop,sr,db,f0,cl};
+}
+const anMedian=a=>{if(!a.length)return 0;const b=[...a].sort((x,y)=>x-y);return b[b.length>>1]};
+const anPct=(a,p)=>{if(!a.length)return 0;const b=[...a].sort((x,y)=>x-y);return b[Math.min(b.length-1,Math.max(0,Math.round(p*(b.length-1))))]};
+/* voicing (clarity + energy), median smoothing, octave-jump repair; speech mask and pauses */
+function anVoice(fr){
+  const n=fr.n,floor=anPct(Array.from(fr.db),0.1),peak=anPct(Array.from(fr.db),0.97);
+  const thr=Math.max(floor+8,peak-32),vthr=Math.max(floor+10,peak-30);
+  const speech=new Uint8Array(n),voiced=new Uint8Array(n),f0=new Float32Array(n);
+  for(let i=0;i<n;i++){speech[i]=fr.db[i]>thr?1:0;voiced[i]=(fr.cl[i]>=0.55&&fr.db[i]>vthr&&fr.f0[i]>0)?1:0;f0[i]=voiced[i]?fr.f0[i]:0}
+  // drop voiced islands shorter than 3 frames, fill 1–2 frame holes
+  for(let i=0;i<n;){if(!voiced[i]){i++;continue}let j=i;while(j<n&&voiced[j])j++;if(j-i<3)for(let k=i;k<j;k++){voiced[k]=0;f0[k]=0}i=j}
+  for(let i=1;i<n-2;i++){if(!voiced[i]&&voiced[i-1]&&(voiced[i+1]||voiced[i+2])){voiced[i]=1;f0[i]=f0[i-1]}}
+  // median filter (5) within voiced runs + octave repair
+  const out=new Float32Array(n);for(let i=0;i<n;i++){if(!voiced[i]){out[i]=0;continue}const w=[];for(let k=-2;k<=2;k++){const q=i+k;if(q>=0&&q<n&&voiced[q])w.push(f0[q])}out[i]=anMedian(w)}
+  for(let i=1;i<n;i++){if(out[i]&&out[i-1]){const r=out[i]/out[i-1];if(r>1.8&&r<2.2)out[i]/=2;else if(r>0.45&&r<0.55)out[i]*=2}}
+  // speech mask: close gaps < 80 ms, drop islands < 60 ms
+  for(let i=0;i<n;){if(speech[i]){i++;continue}let j=i;while(j<n&&!speech[j])j++;if(i>0&&j<n&&j-i<8)for(let k=i;k<j;k++)speech[k]=1;i=j}
+  for(let i=0;i<n;){if(!speech[i]){i++;continue}let j=i;while(j<n&&speech[j])j++;if(j-i<6)for(let k=i;k<j;k++)speech[k]=0;i=j}
+  let first=-1,last=-1;for(let i=0;i<n;i++)if(speech[i]){if(first<0)first=i;last=i}
+  const pauses=[],micro=[];if(first>=0){for(let i=first;i<=last;){if(speech[i]){i++;continue}let j=i;while(j<=last&&!speech[j])j++;const ms=(j-i)*10;if(ms>=250)pauses.push({a:i,b:j,ms});else if(ms>=80)micro.push({a:i,b:j,ms});i=j}}
+  return{speech,voiced,f0:out,first,last,pauses,micro,floor,peak};
+}
+/* speaker normalisation: semitones re the speaker's median; 5-level T value from the speaker's 5th–95th percentile range */
+function anSpeaker(f0s){const v=Array.from(f0s).filter(x=>x>0);if(v.length<20)return null;const st=v.map(x=>12*Math.log2(x/100));return{med:anMedian(st),lo:anPct(st,0.05),hi:anPct(st,0.95),n:v.length}}
+function anSpeakerMerge(sp){const P=S.sp.f0||null;if(!sp)return P;if(!P||P.n<60)return{med:sp.med,lo:sp.lo,hi:sp.hi,n:Math.min(400,(P?P.n:0)+sp.n)};const w=Math.min(0.5,sp.n/200);return{med:P.med+(sp.med-P.med)*w,lo:Math.min(P.lo+(sp.lo-P.lo)*w,P.med-2),hi:Math.max(P.hi+(sp.hi-P.hi)*w,P.med+2),n:Math.min(400,P.n+sp.n)}}
+function anLevel(f0,sp){if(!f0||!sp)return 0;const st=12*Math.log2(f0/100);const r=Math.max(4,sp.hi-sp.lo);return 1+4*Math.min(1.25,Math.max(-0.25,(st-sp.lo)/r))}
+/* syllable boundaries: energy valleys and voicing onsets, chosen to give N segments between first and last speech frame */
+function anSyllables(fr,vc,N){
+  const {first,last,speech,voiced}=vc;if(first<0||N<1)return[];
+  const env=new Float32Array(fr.n);for(let i=0;i<fr.n;i++){let s=0,m=0;for(let k=-2;k<=2;k++){const q=i+k;if(q>=0&&q<fr.n){s+=fr.db[q];m++}}env[i]=s/m}
+  const cands=[];
+  for(let i=first+3;i<last-3;i++){
+    if(!speech[i]){if(speech[i-1])cands.push({i,w:6});continue}   // pause start: a sure boundary
+    if(voiced[i]&&!voiced[i-1]&&i-first>4)cands.push({i,w:3});     // voicing onset after an unvoiced initial
+    if(env[i]<env[i-1]&&env[i]<=env[i+1]){let l=env[i],r=env[i];for(let k=1;k<=8;k++){if(i-k>=first)l=Math.max(l,env[i-k]);if(i+k<=last)r=Math.max(r,env[i+k])}const prom=Math.min(l,r)-env[i];if(prom>=2.5)cands.push({i,w:Math.min(5,prom/2)})}
+  }
+  // prefer N-1 boundaries with the best weight, at least 60 ms apart, filling from the longest gaps if too few
+  cands.sort((a,b)=>b.w-a.w);const picked=[];
+  for(const c of cands){if(picked.length>=N-1)break;if(picked.every(p=>Math.abs(p-c.i)>=6))picked.push(c.i)}
+  picked.sort((a,b)=>a-b);
+  while(picked.length<N-1){const pts=[first,...picked,last+1];let gi=0,gl=0;for(let k=0;k<pts.length-1;k++){const L=pts[k+1]-pts[k];if(L>gl){gl=L;gi=k}}if(gl<12)break;picked.push(Math.round((pts[gi]+pts[gi+1])/2));picked.sort((a,b)=>a-b)}
+  const pts=[first,...picked,last+1],out=[];
+  for(let k=0;k<pts.length-1;k++){let a=pts[k],b=pts[k+1];while(a<b&&!speech[a])a++;let e=b;while(e>a&&!speech[e-1])e--;const f0=[];for(let i=a;i<e;i++)if(vc.f0[i])f0.push(vc.f0[i]);out.push({a,b:e,ms:(e-a)*10,f0,cov:e>a?f0.length/(e-a):0})}
+  return out;
+}
+/* tone templates on the 5-level scale (10 points, time-normalised) */
+const TONE_T={1:[4.5,4.5,4.5,4.5,4.5,4.5,4.5,4.5,4.5,4.5],2:[2.6,2.6,2.7,2.9,3.2,3.5,3.9,4.3,4.6,4.8],3:[2.0,1.6,1.3,1.1,1.0,1.1,1.5,2.2,3.0,3.6],
+  "3h":[2.0,1.7,1.5,1.3,1.2,1.1,1.0,1.0,1.0,1.0],4:[4.8,4.6,4.3,3.9,3.4,2.9,2.4,1.9,1.5,1.2],"0a":[2.6,2.4,2.2,2.0,1.8,1.6,1.5,1.4,1.3,1.2],"0b":[3.4,3.3,3.2,3.1,3.0,3.0,2.9,2.9,2.8,2.8]};
+function anContour(f0s,sp,k){k=k||10;const v=f0s.filter(x=>x>0);if(v.length<3)return null;const lv=v.map(f=>anLevel(f,sp));const out=[];for(let i=0;i<k;i++){const p=i*(lv.length-1)/(k-1),a=Math.floor(p),b=Math.min(lv.length-1,a+1);out.push(lv[a]+(lv[b]-lv[a])*(p-a))}return out}
+const anDist=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=Math.abs(a[i]-b[i]);const slope=(a[9]-a[0])-(b[9]-b[0]);return s/a.length+0.15*Math.abs(slope)};
+/* expected surface tones with sandhi for a list of base tones (0 = neutral) */
+function anSurface(tones){const out=tones.map(t=>({t,s:String(t)}));for(let i=0;i<out.length;i++){if(out[i].t===3){const nx=out[i+1];if(nx&&nx.t===3)out[i].s="2";else if(nx&&nx.t!==undefined)out[i].s="3h";else out[i].s="3"}if(out[i].t===0){const pv=out[i-1];out[i].s=pv&&pv.t===3?"0b":"0a"}}return out}
+/* verify one syllable's contour against its expected surface tone; abstains when the evidence is thin */
+function anTone(syl,exp,sp){
+  const c=syl&&syl.f0.length>=3&&syl.cov>=0.45&&syl.ms>=60?anContour(syl.f0,sp):null;
+  if(!c)return{ok:null,why:"unclear"};
+  const keys=["1","2","3","3h","4"],d={};keys.forEach(k=>d[k]=anDist(c,TONE_T[k]));d["0a"]=anDist(c,TONE_T["0a"]);d["0b"]=anDist(c,TONE_T["0b"]);
+  const e=d[exp]!=null?d[exp]:99;let best=null;Object.keys(d).forEach(k=>{if(k===exp||(exp==="3h"&&k==="3")||(exp==="3"&&k==="3h")||(exp.startsWith("0")&&k.startsWith("0")))return;if(!best||d[k]<d[best])best=k});
+  const margin=e-(best?d[best]:99);
+  return{ok:margin<=0.35?true:margin>0.8?false:null,closest:best?best.replace("h","").replace(/^0.$/,"0"):null,e,c:best?d[best]:null,margin,contour:c};
+}
+/* draw a contour strip: learner levels per syllable (teal), expected template (grey), labels */
+function anDrawStrip(canvas,syls,exps,sp,labels){
+  if(!canvas||!canvas.getContext)return;const W=canvas.clientWidth||300,H=90,dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=W*dpr;canvas.height=H*dpr;const g=canvas.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  const th=document.documentElement.dataset.theme,dark=th==="dark"||(!th&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
+  const n=Math.max(1,syls.length),cw=W/n,y=v=>H-8-(v-1)/4*(H-24);
+  g.lineCap="round";g.lineJoin="round";
+  syls.forEach((s,k)=>{const x0=k*cw+4,x1=(k+1)*cw-4;const tpl=TONE_T[exps[k]];
+    if(tpl){g.strokeStyle=dark?"#4a4e57":"#cfcfcf";g.lineWidth=5;g.beginPath();tpl.forEach((v,i)=>{const x=x0+(x1-x0)*i/9;i?g.lineTo(x,y(v)):g.moveTo(x,y(v))});g.stroke()}
+    const c=s.contour||(s.f0&&s.f0.length>=3?anContour(s.f0,sp):null);
+    if(c){g.strokeStyle=s.ok===false?(dark?"#ff6b6b":"#c62828"):(dark?"#4fc3b5":"#1d8f82");g.lineWidth=3.5;g.beginPath();c.forEach((v,i)=>{const x=x0+(x1-x0)*i/9;i?g.lineTo(x,y(v)):g.moveTo(x,y(v))});g.stroke()}
+    g.fillStyle=dark?"#aaa":"#666";g.font="12px system-ui";g.textAlign="center";g.fillText(labels[k]||"",(x0+x1)/2,H-2);
+    if(k)g.strokeStyle=dark?"#2a2d33":"#e6e6e6";g.lineWidth=1;g.beginPath();g.moveTo(k*cw,4);g.lineTo(k*cw,H-14);g.stroke();
+  });
+}
+/* ---------- Cadence: prosodic chunking, pace and pause metrics, exercises (Say › Cadence) ---------- */
+const CONN_B=new Set(["然后","但是","可是","不过","因为","所以","如果","虽然","而且","于是","后来","最后","首先","其次","另外","因此","要是","只要","无论","不管","既然","即使","哪怕","尽管","由于","比如","其实","当然","总之","可能","也许","那么","这样","还有","不然","否则","同时","接着","此外"]);
+const CLAUSE_END=["的时候","以后","以前","之后","之前","的话","以来","为止","之中"];
+const TIME_W=new Set(["今天","明天","昨天","现在","以前","以后","早上","上午","中午","下午","晚上","周末","去年","今年","明年","每天","有时候","后来","最近","刚才","平时","过去","将来","后天","前天","春天","夏天","秋天","冬天","星期天","星期六"]);
+const PRON=new Set(["我","你","他","她","它","您","我们","你们","他们","她们","咱们","大家","这","那","这个","那个","这些","那些","这里","那里","这儿","那儿"]);
+const PART=new Set(["了","吗","呢","吧","啊","的","嘛","啦","呀","呗","过","着","得","地"]);
+const NEG=new Set(["不","没","没有","别","不要","未","非"]);
+const PREP=new Set(["在","从","到","跟","给","对","往","离","把","被","向","比","为","用","和","与","让","叫","使","朝","沿","自"]);
+const MEAS=/^[一二三四五六七八九十两几这那每半百千万]+[个本件杯瓶只条张位次块斤口辆双把家层间门节课岁天年月号点分种些项份套篇首部台所座封幅群批]?$|^[个本件杯瓶只条张位次块斤口辆双把家层间门节课岁项份套篇首部台所座封幅群批]$/;
+/* -> {syl:[{ch,py,tone,ti}], gaps:{allow:Set,forbid:Set,hard:Set}, feet:[[sylIdx]], clauses:[[sylIdx]] } */
+function chunkSentence(toks){
+  const syl=[];const tokSyl=[];
+  toks.forEach((t,ti)=>{if(!t.p){tokSyl.push(null);return}const chs=[...t.h],ps=sylSplit(t.p,chs.length,t.h)||[];const idx=[];chs.forEach((ch,k)=>{const py=ps[k]||pyOf(ch);idx.push(syl.length);syl.push({ch,py,tone:pyTone(py),ti,k})});tokSyl.push(idx)});
+  const N=syl.length,allow=new Set(),forbid=new Set(),hard=new Set();
+  // hard boundaries: punctuation between tokens
+  toks.forEach((t,ti)=>{if(t.p)return;if(!/[，。！？；：、]/.test(t.h))return;let prev=ti-1;while(prev>=0&&!tokSyl[prev])prev--;if(prev>=0){const g=tokSyl[prev][tokSyl[prev].length-1];if(g<N-1){hard.add(g);allow.add(g)}}});
+  // word-internal gaps are never pause sites
+  tokSyl.forEach(idx=>{if(idx)for(let k=0;k<idx.length-1;k++)forbid.add(idx[k])});
+  // clause-level rules
+  const wordToks=toks.map((t,ti)=>({t,ti,idx:tokSyl[ti]})).filter(x=>x.idx);
+  let clauseStart=true;
+  wordToks.forEach((w,wi)=>{const h=w.t.h,last=w.idx[w.idx.length-1],next=wordToks[wi+1],prev=wordToks[wi-1];
+    const gapAfter=last<N-1?last:null,gapBefore=w.idx[0]>0?w.idx[0]-1:null;
+    if(gapAfter!=null){
+      if(clauseStart&&(CONN_B.has(h)||TIME_W.has(h)))allow.add(gapAfter);
+      if(clauseStart&&PRON.has(h)&&next&&!PART.has(next.t.h)&&!MEAS.test(next.t.h))allow.add(gapAfter);
+      if(CLAUSE_END.some(e=>h.endsWith(e)&&h.length>=2))allow.add(gapAfter);
+      if(h==="的"&&prev&&next&&wi>=2){let span=0;for(let k=wi-1;k>=0&&span<6;k--){if(hard.has(wordToks[k].idx[wordToks[k].idx.length-1]))break;span+=wordToks[k].idx.length}if(span>=3&&next.idx.length>=2)allow.add(gapAfter)}
+      if(NEG.has(h)||PREP.has(h)||MEAS.test(h))forbid.add(gapAfter);
+      if(next&&PART.has(next.t.h))forbid.add(gapAfter);
+    }
+    if(gapBefore!=null&&PART.has(h))forbid.add(gapBefore);
+    clauseStart=gapAfter!=null&&hard.has(gapAfter);
+  });
+  hard.forEach(g=>forbid.delete(g));allow.forEach(g=>forbid.delete(g));
+  // feet: words of two syllables are feet; single syllables pair with a neighbour; 3 = 2+1, 4 = 2+2
+  const feet=[];let carry=null;
+  wordToks.forEach((w,wi)=>{const idx=w.idx,next=wordToks[wi+1];const isPart=PART.has(w.t.h),endsClause=hard.has(idx[idx.length-1]);
+    if(idx.length===1){
+      if(carry){feet.push([...carry,idx[0]]);carry=null}
+      else if(isPart){if(feet.length&&!hard.has(feet[feet.length-1][feet[feet.length-1].length-1]))feet[feet.length-1].push(idx[0]);else feet.push([idx[0]])}
+      else if(next&&next.idx.length===1&&!endsClause&&!PART.has(next.t.h)){carry=[idx[0]]}
+      else if(feet.length&&!hard.has(feet[feet.length-1][feet[feet.length-1].length-1])&&feet[feet.length-1].length<3)feet[feet.length-1].push(idx[0]);
+      else feet.push([idx[0]]);
+    }else{if(carry){feet.push(carry);carry=null}for(let k=0;k<idx.length;k+=2){const part=idx.slice(k,k+2);if(part.length===1&&feet.length&&feet[feet.length-1].length===2)feet[feet.length-1].push(part[0]);else feet.push(part)}}
+  });
+  if(carry)feet.push(carry);
+  const F=feet.filter(Boolean);
+  const clauses=[];let cur=[];syl.forEach((s,k)=>{cur.push(k);if(hard.has(k)||k===N-1){clauses.push(cur);cur=[]}});
+  return{syl,gaps:{allow,forbid,hard},feet:F,clauses,N};
+}
+/* text with feet (thin spaces) and clause marks; optional pause marks per gap: {gap:kind} */
+function chunkHTML(ck,marks,dim){
+  const footEnd=new Set(ck.feet.map(f=>f[f.length-1]));let html="";
+  ck.syl.forEach((s,k)=>{const neutral=s.tone===0;html+=`<span class="cs${neutral?" nt":""}${dim&&dim[k]?" "+dim[k]:""}" data-k="${k}">${esc(s.ch)}</span>`;
+    const m=marks&&marks[k];if(m)html+=`<span class="pm ${m.kind}" title="${m.ms} ms">${m.kind==="wrong"?"✗":m.kind==="ok"?"‖":"·"}</span>`;
+    else if(ck.gaps.hard.has(k))html+=`<span class="fb">‖</span>`;else if(ck.gaps.allow.has(k))html+=`<span class="fb soft">｜</span>`;else if(footEnd.has(k))html+=`<span class="fb ft"> </span>`});
+  return html;
+}
+const CAD_T={"0+":{ar:2.0,wrong:1,pp:4},"1":{ar:2.0,wrong:1,pp:4},"1+":{ar:2.5,wrong:.5,pp:3},"2":{ar:3.0,wrong:.35,pp:2},"2+":{ar:3.5,wrong:.25,pp:1.5},"3":{ar:4.0,wrong:.15,pp:1}};
+const modelAR=()=>5.5*(S.set.rate||1);
+/* metrics for one recorded sentence */
+function cadenceMetrics(fr,vc,syls,ck,info){
+  const N=ck.N,totalMs=vc.first>=0?(vc.last-vc.first+1)*10:0;let pauseMs=0;vc.pauses.forEach(p=>pauseMs+=p.ms);const phonMs=Math.max(1,totalMs-pauseMs);
+  const ar=N/(phonMs/1000),pace=ar/modelAR();
+  const pauses=vc.pauses.map(p=>{let gap=null;for(let k=0;k<syls.length-1;k++){if(syls[k].b<=p.a+1&&syls[k+1].a>=p.b-1){gap=k;break}}if(gap==null){for(let k=0;k<syls.length-1;k++)if(syls[k].b<=p.a+2){gap=k}}
+    const kind=gap==null?"tol":ck.gaps.forbid.has(gap)?"wrong":ck.gaps.allow.has(gap)?"ok":"tol";return{gap,ms:p.ms,kind}});
+  const wrong=pauses.filter(p=>p.kind==="wrong").length,ok=pauses.filter(p=>p.kind==="ok").length;
+  const sp=info.sp;const st=f=>12*Math.log2(f/100);
+  // neutral-tone length ratio and half-third shape
+  const neutral=[],half3=[];const surf=anSurface(ck.syl.map(s=>s.tone)).map(x=>x.s);
+  syls.forEach((s,k)=>{if(k>=N)return;if(surf[k].startsWith("0")&&k>0&&syls[k-1].ms>0)neutral.push({k,ratio:s.ms/syls[k-1].ms});
+    if(surf[k]==="3h"&&s.f0.length>=4){const c=anContour(s.f0,sp);if(c){const mn=Math.min(...c);half3.push({k,dip:c[9]-mn>=0.9,low:Math.max(...c)<=2.6})}}});
+  // pitch span, declination, final movement
+  const vf=[];for(let i=0;i<fr.n;i++)if(vc.f0[i])vf.push({t:i/100,s:st(vc.f0[i])});
+  let span=0,decl=0,finalMove=null;
+  if(vf.length>=10){const ss=vf.map(v=>v.s);span=anPct(ss,.95)-anPct(ss,.05);const n=vf.length;let sx=0,sy=0,sxx=0,sxy=0;vf.forEach(v=>{sx+=v.t;sy+=v.s;sxx+=v.t*v.t;sxy+=v.t*v.s});const den=n*sxx-sx*sx;decl=den?(n*sxy-sx*sy)/den:0;
+    const lastT=vf[vf.length-1].t,tail=vf.filter(v=>v.t>lastT-0.1),pre=vf.filter(v=>v.t<=lastT-0.1&&v.t>lastT-0.3);if(tail.length>=3&&pre.length>=5)finalMove=tail.reduce((a,v)=>a+v.s,0)/tail.length-pre.reduce((a,v)=>a+v.s,0)/pre.length}
+  const lastTone=ck.syl[N-1]?ck.syl[N-1].tone:0;
+  const rise=info.statement&&finalMove!=null&&finalMove>1.0&&lastTone!==2;
+  return{N,totalMs,phonMs,ar,pace,pauses,wrong,ok,tol:pauses.length-wrong-ok,pp:pauses.length/Math.max(1,N)*10,mlr:N/(pauses.length+1),neutral,half3,span,decl,finalMove,rise};
+}
+/* feedback lines for a result (at most two flags + praise) */
+function cadenceLines(m,ck,ex){
+  const lv=tgt().speak,T=CAD_T[lv]||CAD_T["1+"],out=[],flags=[];
+  const paceTxt=`Pace ${m.ar.toFixed(1)} syllables/s — ${Math.round(100*m.pace)}% of the model${m.ar>=T.ar?" ✓":" (aim ≥ "+T.ar+" for ILR "+lv+")"}`;
+  if(m.pauses.length){const w=m.pauses.filter(p=>p.kind==="wrong");const where=w.slice(0,2).map(p=>"after "+ck.syl[p.gap].ch).join(", ");
+    if(w.length)flags.push(`${w.length} pause${w.length>1?"s":""} inside a group (${where}) — keep each group as one breath`);
+    else if(m.pp>T.pp)flags.push(`${m.pauses.length} pauses in ${m.N} syllables — natives pause only at ‖ marks`);}
+  const dip=m.half3.filter(h=>h.dip);if(dip.length)flags.push(`${ck.syl[dip[0].k].ch} dipped and rose — inside a word keep tone 3 low and flat (half-third)`);
+  const longN=m.neutral.filter(n=>n.ratio>0.8);if(longN.length)flags.push(`${ck.syl[longN[0].k].ch} is as long as the syllable before it — make the neutral tone short and light`);
+  if(m.rise)flags.push("the ending rose like a question — statements fall at the end");
+  out.push(paceTxt);
+  if(!flags.length){if(m.pauses.length===0&&m.N>=6)out.push("One breath, no breaks — natural grouping");else if(m.ok)out.push("Pauses in the right places ✓");}
+  flags.slice(0,2).forEach(f=>out.push(f));
+  const psc=(m.wrong?"停连不当":"停连基本得当")+"，"+(m.pace<0.5?"语速偏慢":m.pace<0.8?"语速适中":"语速自然")+(m.rise?"，句末语调偏升":"");
+  return{lines:out,psc,flags:flags.length,pass:!flags.length&&m.ar>=T.ar};
+}
+/* ---- exercises ---- */
+const CAD_EX=[["chunk","Chunks"],["beat","Beat"],["squeeze","Squeeze"],["end","Endings"],["shadow","Shadow"]];
+const ENDINGS=[["他来了","He's coming / he came"],["你吃饭了","You've eaten"],["我们明天去","We're going tomorrow"],["她是老师","She's a teacher"],["你喜欢这个","You like this one"],["他在家","He's at home"]];
+let CD=null,cdAuto=null,cdBeat=null;
+function cadDoneToday(){return S.cad&&S.cad.day===today()?S.cad.n:0}
+function cadCount(){if(!cadAvailable())return 0;return Math.max(0,3-cadDoneToday())}
+function cadAvailable(){if(NATIVE){const v=versionInfo();const a=parseFloat(v.app||"0");if(a&&a<2.2)return false}return auSupported()}
+function cadPool(ex){
+  const pool=CARDS.filter(c=>inLv(c)&&c.toks.filter(t=>t.p).reduce((n,t)=>n+[...t.h].length,0)>=(ex==="squeeze"?4:6));
+  if(ex==="squeeze"){const f=pool.filter(c=>{const ck=chunkSentence(c.toks);const tones=ck.syl.map(s=>s.tone);return tones.some((t,i)=>t===0&&i>0)||tones.some((t,i)=>t===3&&i<tones.length-1&&tones[i+1]!==3)});return f.length?f:pool}
+  const known=pool.filter(c=>S.cards[c.id]);return known.length>=5?known:pool;
+}
+function cadPick(ex){if(ex==="end"){const it=ENDINGS[Math.floor(Math.random()*ENDINGS.length)];return{end:it,step:0}}const pool=cadPool(ex);if(!pool.length)return null;const c=pool[Math.floor(Math.random()*pool.length)];return{card:c}}
+function cadStart(ex){cadStop(true);const p=cadPick(ex);if(!p){CD={ex,empty:true};renderCadence();return}
+  if(p.end){const [zh,en]=p.end;CD={ex,end:p.end,step:0,phase:"idle",res:[],card:null};cdEndCard(0)}
+  else{CD={ex,card:p.card,ck:chunkSentence(p.card.toks),phase:"idle",res:null,tries:0,level:S.cad.shadow||0.7}}
+  renderCadence();window.scrollTo({top:0});
+}
+function cdEndCard(step){const [zh,en]=CD.end;const forms=[zh+"。",zh+"吗？",zh+"？"];const t={id:"end",toks:[],en};const text=forms[step];t.toks=[...zh].map(c=>({h:c,p:pyOf(c),m:""})).concat(step===1?[{h:"吗",p:"ma",m:"(question)"}]:[]).concat([{h:step===0?"。":"？"}]);CD.card=t;CD.ck=chunkSentence(t.toks);CD.step=step;CD.text=text;CD.phase="idle";CD.res=null;CD.err=""}
+function cadStop(silent){clearTimeout(cdAuto);cdAuto=null;if(typeof FX!=="undefined"&&FX)FX.rec=false;if(typeof TPD!=="undefined"&&TPD)TPD.rec=false;if(typeof TD!=="undefined"&&TD)TD.rec=false;if(cdBeat){clearInterval(cdBeat.iv);try{cdBeat.ctx.close()}catch(e){}cdBeat=null}if(AU.on){auStop()}if(!silent&&CD){CD.phase="idle";renderCadence()}}
+async function cadRecord(){
+  if(!CD||CD.phase==="rec")return;stopSpeech();CD.phase="rec";CD.err="";renderCadence();
+  let spoke=false,lastLoud=0,t0=Date.now();
+  const ok=await auStart(l=>{const m=$("cdLvl");if(m)m.style.width=Math.min(100,l*600)+"%";const now=Date.now();if(l>0.012){spoke=true;lastLoud=now}if(spoke&&now-lastLoud>1400&&now-t0>1500)cadFinish();else if(now-t0>15000)cadFinish()});
+  if(!ok){CD.phase="idle";CD.err=AU.err==="not_granted"?"The page can't use the microphone. On Android, allow the microphone for HSK Reader; this needs app version 2.2 or later.":AU.err==="no_mic"?"No microphone found.":"Couldn't start recording.";renderCadence()}
+}
+function cadFinish(){
+  if(!CD||CD.phase!=="rec")return;const a=auStop();CD.phase="done";
+  if(!a||a.dur<0.4){CD.res=null;CD.err="Nothing recorded — try again.";renderCadence();return}
+  const fr=anFrames(a.pcm,a.sr),vc=anVoice(fr);
+  if(vc.first<0||(vc.last-vc.first)<20){CD.res=null;CD.err="I couldn't hear speech — speak a little louder, closer to the phone.";renderCadence();return}
+  const spClip=anSpeaker(vc.f0),sp=anSpeakerMerge(spClip)||spClip;if(spClip){S.sp.f0=anSpeakerMerge(spClip)}
+  const syls=anSyllables(fr,vc,CD.ck.N);
+  const statement=CD.ex==="end"?CD.step===0:!/[？?]/.test(CD.card.toks.map(t=>t.h).join(""));
+  const m=cadenceMetrics(fr,vc,syls,CD.ck,{sp,statement});
+  const surf=anSurface(CD.ck.syl.map(s=>s.tone)).map(x=>x.s);
+  syls.forEach((s,k)=>{if(k<surf.length){const r=anTone(s,surf[k],sp);s.ok=r.ok;s.contour=r.contour;s.closest=r.closest}});
+  CD.res={m,syls,sp,surf,fb:cadenceLines(m,CD.ck,CD.ex)};CD.tries++;
+  if(CD.ex==="end"){const fm=m.finalMove;const want=CD.step===0?"fall":CD.step===1?"fall":"rise";const got=fm==null?null:fm>1?"rise":fm<-0.5?"fall":"level";CD.res.endOk=got===null?null:want==="rise"?got==="rise":got!=="rise";CD.res.endGot=got;CD.res.fb.lines=[CD.step===0?"Statement: the end should fall":CD.step===1?"吗 question: 吗 itself falls — the lift comes before it":"Question without 吗: the end rises",got==null?"Couldn't read the ending — say it a little louder":"Your ending "+(got==="rise"?"rose":got==="fall"?"fell":"stayed level")+(CD.res.endOk?" ✓":" — try again")]}
+  if(CD.ex==="beat"&&cdBeat){const tgtAR=cdBeat.bpm/60*2;CD.res.fb.lines.unshift(`Beat ${cdBeat.bpm}: target ${tgtAR.toFixed(1)} syllables/s, you ${m.ar.toFixed(1)}${Math.abs(m.ar-tgtAR)/tgtAR<0.15?" ✓ in step":m.ar<tgtAR?" — a little behind the beat":" — ahead of the beat"}`)}
+  if(!S.cad)S.cad={hist:[],n:0,day:0};const t=today();if(S.cad.day!==t){S.cad.day=t;S.cad.n=0}S.cad.n++;
+  S.cad.hist.push({day:t,ex:CD.ex,ar:+m.ar.toFixed(2),pace:+m.pace.toFixed(2),p:m.pauses.length,w:m.wrong,N:m.N,flags:CD.res.fb.flags});if(S.cad.hist.length>60)S.cad.hist=S.cad.hist.slice(-60);
+  if(CD.ex==="shadow"&&CD.res.fb.pass&&m.pace>=0.85*CD.level/1&&CD.level<1){S.cad.shadow=Math.min(1,+(CD.level+0.15).toFixed(2))}
+  logReview();save();renderCadence();
+  requestAnimationFrame(()=>{const cv=$("cdStrip");if(cv)anDrawStrip(cv,syls.slice(0,CD.ck.N),surf,sp,CD.ck.syl.map(s=>s.ch))});
+}
+function cadHear(whole){if(!CD||!canSpeak())return;const text=CD.ex==="end"?CD.text:CD.card.toks.map(t=>t.h).join("");if(whole||CD.ex==="end"){speak(text,false);return}
+  const parts=CD.ck.clauses.map(c=>c.map(k=>CD.ck.syl[k].ch).join(""));let i=0;const next=()=>{if(!CD)return;if(i<parts.length){speakThen(parts[i++],()=>setTimeout(next,350))}else speakThen(text,()=>{})};next()}
+function cadBeatStart(){if(cdBeat)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const ctx=new AC();const bpm=(S.cad&&S.cad.bpm)||110;cdBeat={ctx,bpm,iv:null,n:0};
+  const tick=()=>{try{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=cdBeat.n%2?880:1200;g.gain.value=0.15;o.connect(g);g.connect(ctx.destination);const t=ctx.currentTime;o.start(t);g.gain.setValueAtTime(0.15,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.06);o.stop(t+0.07)}catch(e){}cdBeat.n++;const b=$("cdBeatDot");if(b){b.classList.add("on");setTimeout(()=>b.classList.remove("on"),90)}};
+  cdBeat.iv=setInterval(tick,60000/bpm);tick()}
+function cadBeatStop(){if(!cdBeat)return;clearInterval(cdBeat.iv);try{cdBeat.ctx.close()}catch(e){}cdBeat=null}
+function renderCadence(){
+  const el=$("rPractice"),ex=CD?CD.ex:(S.set.cadex||"chunk");
+  const tabs=`<div class="modes" style="justify-content:flex-start;margin:0 0 8px">${CAD_EX.map(([k,n])=>`<button class="chip sm${ex===k?" on":""}" data-cadex="${k}">${n}</button>`).join("")}</div>`;
+  const intro={chunk:"Read the sentence in its natural groups: one breath per ‖ group, no breaks inside a word or before 了/吗. Hear it group by group, then record.",beat:"Two-by-two: tap once per foot (two syllables) with the beat and read in time. Start slow, then raise the beat.",squeeze:"Neutral tones short and light; tone 3 inside a word low and flat (no dip-rise). Hear it, then record.",end:"Statements fall at the end. A 吗 question lifts before 吗 and 吗 itself falls. Only a question without 吗 rises.",shadow:"Hear the model, then say it straight after at the same pace. The model speeds up as you keep up."}[ex];
+  if(!cadAvailable()){el.innerHTML=saySubHTML()+tabs+`<div class="card"><div class="cmph">Cadence</div><p class="msg" style="text-align:left">${NATIVE?"Cadence practice records your voice directly and needs app version 2.2 or later — Progress › Check now.":"This browser can't record audio here."}</p></div>`;return}
+  if(!CD||CD.empty){el.innerHTML=saySubHTML()+tabs+`<div class="card"><div class="cmph">Cadence · ${CAD_EX.find(x=>x[0]===ex)[1]}</div><p class="msg" style="text-align:left;margin-top:4px">${esc(intro)}</p>${CD&&CD.empty?`<p class="hint">No sentences at your levels fit this exercise yet.</p>`:""}<div class="tools" style="justify-content:flex-start"><button class="btn main" id="cdStart">Start</button></div><p class="hint" style="text-align:left">${cadDoneToday()} sentence${cadDoneToday()===1?"":"s"} today · goal 3. Pace is judged against the model voice at your speed setting; pauses against the ‖ and ｜ marks.</p></div>`+cadHistHTML();return}
+  const ck=CD.ck,r=CD.res,rec=CD.phase==="rec";
+  const marks={};if(r)r.m.pauses.forEach(p=>{if(p.gap!=null)marks[p.gap]={kind:p.kind,ms:p.ms}});
+  const dim={};if(r)r.syls.forEach((s,k)=>{if(s.ok===false)dim[k]="bad"});
+  const textHTML=CD.ex==="end"?`<div class="zh cad" lang="zh-CN">${chunkHTML(ck,marks,dim)}${CD.step===0?"。":"？"}</div><div class="en">${esc(CD.end[1])} — ${["as a statement","as a 吗 question","as a question without 吗"][CD.step]}</div>`:`<div class="zh cad" lang="zh-CN">${chunkHTML(ck,marks,dim)}</div><div class="en">${esc(CD.card.en)}</div>`;
+  const legend=`<div class="hint" style="text-align:left">‖ breath group · ｜ optional pause · ✗ a pause where none belongs${r&&r.syls.some(s=>s.ok===false)?" · red syllable: tone sounded different":""}</div>`;
+  let body="";
+  if(rec)body=`<div class="meter"><i id="cdLvl"></i></div><div class="hint">Listening… stops by itself after you finish</div><div class="tools"><button class="btn mic on" id="cdStop">${MIC}Stop</button></div>`;
+  else if(r){body=`<ul class="tips cadl">${r.fb.lines.map(l=>`<li>${esc(l)}</li>`).join("")}</ul><canvas id="cdStrip" class="strip" aria-label="Pitch contour"></canvas><div class="hint" style="text-align:left">${esc(r.fb.psc)}${r.m.span?" · pitch span "+r.m.span.toFixed(1)+" st":""}</div>
+    <div class="tools">${canSpeak()?`<button class="btn" id="cdHear">${SPK}Model</button>`:""}<button class="btn mic main" id="cdRec">${MIC}Again</button><button class="btn main" id="cdNext">${CD.ex==="end"&&CD.step<2?"Next form":"Next"}</button></div>`}
+  else body=`${CD.err?`<div class="msg">${esc(CD.err)}</div>`:""}${CD.ex==="beat"?`<div class="beatbar"><span class="dot" id="cdBeatDot"></span><span>Beat <b>${(S.cad&&S.cad.bpm)||110}</b> per foot</span><button class="btn" data-bpm="-10">−</button><button class="btn" data-bpm="10">+</button><button class="btn" id="cdBeatT">${cdBeat?"Stop beat":"Start beat"}</button></div>`:""}${CD.ex==="shadow"?`<div class="hint">Model at ${Math.round(CD.level*100)}% speed</div>`:""}
+    <div class="tools">${canSpeak()?`<button class="btn" id="cdHear">${SPK}${CD.ex==="shadow"?"Model, then speak":CD.ex==="chunk"?"Hear by groups":"Model"}</button>`:""}<button class="btn mic main" id="cdRec">${MIC}Record</button><button class="btn" id="cdNext">Skip</button></div>`;
+  el.innerHTML=saySubHTML()+tabs+`<div class="meta"><span>${CAD_EX.find(x=>x[0]===ex)[1]}${CD.tries?" · try "+CD.tries:""}</span><span>${cadDoneToday()} / 3 today</span></div><div class="card wcard">${textHTML}${legend}${body}</div>`;
+}
+function cadHistHTML(){const h=(S.cad&&S.cad.hist||[]).slice(-6).reverse();if(!h.length)return"";return`<div class="card" style="margin-top:10px"><div class="cmph">Recent</div>${h.map(x=>`<div class="row" style="grid-template-columns:70px minmax(0,1fr) auto"><b>${esc(CAD_EX.find(e=>e[0]===x.ex)?.[1]||x.ex)}</b><span style="font-size:14px;color:var(--mute)">${x.ar.toFixed(1)} syl/s · ${Math.round(100*x.pace)}% of model</span><span>${x.p} pause${x.p===1?"":"s"}${x.w?" · "+x.w+" misplaced":""}</span></div>`).join("")}</div>`}
+/* shadow: model then record automatically */
+function cadShadowGo(){if(!CD||CD.ex!=="shadow")return;const text=CD.card.toks.map(t=>t.h).join("");const keep=S.set.rate;S.set.rate=CD.level;speakThen(text,()=>{S.set.rate=keep;setTimeout(()=>{if(CD&&CD.phase==="idle")cadRecord()},300)});S.set.rate=keep}
+/* ---------- Stage 2: tone verification from audio, tone-pair ladder, error registry and the Fix-it loop ---------- */
+const TONE_MARK={a:"aāáǎà",e:"eēéěè",i:"iīíǐì",o:"oōóǒò",u:"uūúǔù","ü":"üǖǘǚǜ"};
+function pyWithTone(base,t){base=pyBase(base).replace(/v/g,"ü");if(!t||t===5||t===0)return base;const i=base.includes("a")?base.indexOf("a"):base.includes("e")?base.indexOf("e"):base.includes("ou")?base.indexOf("o"):Math.max(...[..."iouü"].map(v=>base.lastIndexOf(v)));if(i<0)return base;const ch=base[i],row=TONE_MARK[ch];return row?base.slice(0,i)+row[t]+base.slice(i+1):base}
+const TONE_NAME={1:"high level",2:"rising",3:"low (dipping)",4:"falling",0:"neutral"};
+/* error-type registry: cue text (shown in full the first time), one-line reminder, gesture, minimal pairs [zh,py] × 2, feedback template */
+const CUES={
+"t2>3":{name:"Tone 2 heard as tone 3",cue:"Your tone 2 starts too low and sags before it rises, so it sounds like a third tone. Start in the MIDDLE of your voice, not the bottom, and climb like a short “huh?”.",line:"Tone 2: start mid, climb.",gest:"hand from chest to face",pairs:[["麻","má","马","mǎ"],["埋","mái","买","mǎi"],["无","wú","五","wǔ"],["言","yán","眼","yǎn"],["明天","míngtiān","每天","měitiān"]],fb:"Your {s} sagged like a third tone — start in the middle and climb."},
+"t3>2":{name:"Tone 3 heard as tone 2",cue:"Your third tone rises too early or too far, so it sounds like a second tone. Third tone = drop into the bottom of your voice and stay there (creaky is fine). The rise only exists when you stop after it; before another syllable it just stays low.",line:"Tone 3: sink and stay low.",gest:"hand flat at the hip",pairs:[["马","mǎ","麻","má"],["买","mǎi","埋","mái"],["五","wǔ","无","wú"],["眼","yǎn","言","yán"],["每天","měitiān","明天","míngtiān"]],fb:"Your {s} climbed like a question — keep it low, right at the bottom of your voice."},
+"t1>4":{name:"Tone 1 drops",cue:"English stressed words end with a pitch fall, so your level tone starts high and then drops. Hold a sung note — a doctor's “aaah” — the same pitch from start to finish, and keep holding it at the end of a sentence.",line:"Tone 1: hold one level note.",gest:"hand flat at face level, sliding sideways",pairs:[["妈","mā","骂","mà"],["汤","tāng","烫","tàng"],["书","shū","树","shù"],["东","dōng","动","dòng"],["吃","chī","赤","chì"]],fb:"Nice high start on {s} — now hold it level to the very end instead of letting it drop."},
+"t2>1":{name:"Tone 2 flattened",cue:"You start high and stay high; the rise is missing. Start LOWER than feels natural — the middle of your voice — and slide up. The climb is the tone.",line:"Tone 2: begin lower, slide up.",gest:"hand from chest to face",pairs:[["麻","má","妈","mā"],["甜","tián","天","tiān"],["糖","táng","汤","tāng"],["回","huí","灰","huī"],["鞋","xié","些","xiē"]],fb:"Your {s} stayed high — begin lower and let it rise, like asking “huh?”"},
+"t4":{name:"Tone 4 too weak",cue:"Your falling tone starts halfway down and only drifts. Start at the very TOP of your voice and drop fast, like a firm “No!” — short and decisive.",line:"Tone 4: top of the voice, drop fast.",gest:"hand chops from face to hip",pairs:[["要","yào","腰","yāo"],["去","qù","区","qū"],["卖","mài","买","mǎi"],["大","dà","搭","dā"],["看","kàn","刊","kān"]],fb:"Your {s} started halfway down — begin at the top and drop sharply."},
+"t1":{name:"Tone 1 not level",cue:"Tone 1 is one steady high note from start to finish — no slide up, no drop. Think of the doctor's “aaah”.",line:"Tone 1: one steady high note.",gest:"hand flat at face level",pairs:[["妈","mā","麻","má"],["汤","tāng","糖","táng"],["书","shū","熟","shú"],["天","tiān","甜","tián"],["吃","chī","池","chí"]],fb:"Keep {s} on one high note from start to finish."},
+"t3":{name:"Tone 3 shape",cue:"Third tone lives at the bottom of your voice: drop in and stay there. Only when the syllable is the last thing you say does it rise a little at the end.",line:"Tone 3: low, then stay low.",gest:"hand flat at the hip",pairs:[["马","mǎ","骂","mà"],["买","mǎi","卖","mài"],["眼","yǎn","燕","yàn"],["五","wǔ","雾","wù"],["好","hǎo","号","hào"]],fb:"Sink {s} to the bottom of your voice and stay there."},
+"half3":{name:"Full third tone inside a word",cue:"Before another syllable the third tone is just LOW: drop and move on. The dip-and-rise only happens when it is the last thing you say (老。 but 老师). The slow dip makes the word sing-song and sounds like tone 2.",line:"Inside a word, tone 3 stays low.",gest:"hand flat at the hip, then straight on",pairs:[["老","lǎo","老师","lǎoshī"],["北京","běijīng","北","běi"],["美国","měiguó","美","měi"],["可是","kěshì","可","kě"],["我们","wǒmen","我","wǒ"]],fb:"In {w}, keep {s} low and short — the rise only happens when {s} ends the phrase."},
+"sandhi33":{name:"Two third tones in a row",cue:"Rule: two third tones in a row — the first becomes a RISING second tone. 你好 is ní hǎo, 可以 is ké yǐ. (A third tone before any other tone stays low.)",line:"3+3: the first one rises.",gest:"hand up for the first, flat low for the second",pairs:[["你好","níhǎo","美国","měiguó"],["可以","kéyǐ","可是","kěshì"],["水果","shuíguǒ","水平","shuǐpíng"],["老虎","láohǔ","老师","lǎoshī"],["手表","shóubiǎo","手机","shǒujī"]],fb:"In {w}, the first syllable should rise — {s} becomes a second tone before another third tone."},
+"neutral":{name:"Neutral tone too long",cue:"A neutral tone is half the length, no effort, no tune of its own — it falls off the previous syllable (low after tones 1, 2, 4; a little higher after 3). Tap it, don't say it.",line:"Neutral tone: short and light.",gest:"a quick flick of the hand",pairs:[["东西","dōngxi","东西","dōngxī"],["地方","dìfang","地方","dìfāng"],["妈妈","māma","妈","mā"],["桌子","zhuōzi","桌","zhuō"],["我们","wǒmen","我","wǒ"]],fb:"The {s} in {w} should be half as long and light — let it drop off the syllable before."},
+"retro":{name:"s/z/c vs sh/zh/ch vs x/j/q",cue:"Three series, one English habit. s/z/c: tongue tip behind the lower teeth, flat, a thin hiss. zh/ch/sh/r: tip curled up and back, lips slightly out, a dark “sh”. j/q/x: tip DOWN behind the lower teeth, tongue body against the roof, big smile, a bright thin “sh”. Spelling tells you which: j/q/x only ever come before i or ü.",line:"Tip up (zh/ch/sh), flat (z/c/s), or down with a smile (j/q/x).",gest:"",pairs:[["四","sì","是","shì"],["细","xì","是","shì"],["子","zǐ","纸","zhǐ"],["三","sān","山","shān"],["从","cóng","虫","chóng"],["吃","chī","七","qī"]],fb:"Your {s} sounded like {g} — {hint}"},
+"asp":{name:"Aspiration (the puff of air)",cue:"Chinese tells b/p, d/t, g/k, z/c, zh/ch, j/q apart by AIR, not voice. Hold your palm in front of your mouth: p, t, k, c, ch, q must move it; b, d, g, z, zh, j must not. Chinese b is the p in “spin”, not the b in “bin”.",line:"p/t/k/c/ch/q: a puff on your palm.",gest:"palm in front of the mouth",pairs:[["爸","bà","怕","pà"],["肚","dù","兔","tù"],["哥","gē","科","kē"],["在","zài","菜","cài"],["住","zhù","处","chù"],["鸡","jī","七","qī"]],fb:"Your {s} needed {more} air — {hint}"},
+"umlaut":{name:"ü vs u",cue:"Say “ee”, freeze the tongue, then round the lips tightly as if whistling — nothing else moves. After j, q, x, y the u is ALWAYS ü. lü/nü keep the dots because lu/nu are different words.",line:"ü = “ee” with whistling lips.",gest:"lips rounded, tongue forward",pairs:[["绿","lǜ","路","lù"],["女","nǚ","努","nǔ"],["鱼","yú","无","wú"],["去","qù","处","chù"],["句","jù","住","zhù"],["雨","yǔ","五","wǔ"]],fb:"Your {s} had a plain “oo” — say “ee” first, then round your lips without moving the tongue."},
+"ng":{name:"-n vs -ng",cue:"-n: the tongue tip touches the ridge behind the top teeth, mouth fairly closed, the a moves toward “e”. -ng: the tongue stays back, the tip never touches, mouth open “ah”, and it rings in the nose like “song”.",line:"-ng: tongue back, ring in the nose; -n: tip up front.",gest:"",pairs:[["反","fǎn","访","fǎng"],["班","bān","帮","bāng"],["分","fēn","风","fēng"],["心","xīn","星","xīng"],["人","rén","仍","réng"],["前","qián","墙","qiáng"]],fb:"At the end of {s}, {hint}"},
+"apical":{name:"The “-i” after zh/ch/sh/r and z/c/s",cue:"There is no “ee” here. Keep the tongue exactly where the consonant was and just voice it: zi/ci/si is a buzzing “zzz”, zhi/chi/shi/ri an r-coloured hum with relaxed lips.",line:"zi/ci/si: hold the consonant and buzz — no “ee”.",gest:"",pairs:[["四","sì","细","xì"],["字","zì","记","jì"],["词","cí","七","qí"],["是","shì","戏","xì"],["吃","chī","七","qī"],["知","zhī","鸡","jī"]],fb:"In {s}, don't open to “ee” — hold the consonant position and buzz."},
+"r":{name:"The r sound",cue:"Start from the buzz in English “measure”, curl the tongue tip back, and keep the lips relaxed — no rounding, no English r.",line:"r: the buzz of “measure”, tip curled, lips relaxed.",gest:"",pairs:[["热","rè","乐","lè"],["入","rù","路","lù"],["让","ràng","样","yàng"],["然","rán","言","yán"],["肉","ròu","漏","lòu"]],fb:"For {s}, start from the buzz in “measure” with the tongue tip curled back — no lip rounding."},
+"e":{name:"e and o",cue:"e (哥/喝/车): say “uh” as in “the”, then pull the tongue back and up with the lips spread — a polite “ugh”. bo/po/mo/fo hide a w: “bwo”.",line:"e: tongue back, lips spread.",gest:"",pairs:[["喝","hē","呼","hū"],["乐","lè","路","lù"],["哥","gē","姑","gū"],["波","bō","不","bù"],["默","mò","木","mù"]],fb:"Your {s} sounded like “huh” — pull the tongue back and keep the lips unrounded."},
+"er":{name:"er and 儿化",cue:"A relaxed “uh” that curls into an American r late — “her” without the h. In 这儿, the 儿 is not a syllable: just curl the tongue at the end of 这.",line:"er: “uh”, then curl late.",gest:"",pairs:[["二","èr","饿","è"],["儿","ér","鹅","é"],["耳","ěr","恶","ě"],["这儿","zhèr","这","zhè"]],fb:"For {s}, start with “uh” and curl the tongue only at the end."},
+"ian":{name:"ian vs iang",cue:"ian rhymes with “yen”, mouth half closed; iang opens wide to “ah” and ends in the nose.",line:"ian = “yen”, iang = “yahng”.",gest:"",pairs:[["前","qián","墙","qiáng"],["年","nián","娘","niáng"],["先","xiān","香","xiāng"],["连","lián","凉","liáng"],["剪","jiǎn","讲","jiǎng"]],fb:"In {s}, aim for “yen”, not “yan”."},
+"ou":{name:"ou vs uo",cue:"ou: start “oh” and close toward “oo”. uo: start rounded “oo” and open to “aw” — the lips move the opposite way.",line:"ou closes, uo opens.",gest:"",pairs:[["都","dōu","多","duō"],["走","zǒu","左","zuǒ"],["够","gòu","过","guò"],["楼","lóu","罗","luó"],["头","tóu","脱","tuō"]],fb:"{s} — {hint}"},
+"iu":{name:"ui / iu / un hidden vowels",cue:"The hidden vowel comes back: ui is “way”, iu is “yo” (as in yo-yo), un is “wun”.",line:"ui = “way”, iu = “yo”, un = “wun”.",gest:"",pairs:[["水","shuǐ","书","shū"],["回","huí","胡","hú"],["六","liù","路","lù"],["牛","niú","奴","nú"],["对","duì","度","dù"]],fb:"{s} — the hidden vowel comes back: {hint}"},
+"other":{name:"A different sound",cue:"Listen to the model and your own version back to back, copy the mouth shape, and say it slowly three times before putting it in a sentence.",line:"Copy the model's mouth shape.",gest:"",pairs:[],fb:"Your {s} sounded like {g} — listen to both and copy the mouth shape."},
+};
+const ASP_PAIRS={b:"p",p:"b",d:"t",t:"d",g:"k",k:"g",z:"c",c:"z",zh:"ch",ch:"zh",j:"q",q:"j"};
+/* classify an expected / produced pinyin pair into an error type (produced may be a tone number for audio verdicts) */
+function fxType(exp,got,ctx){
+  const te=pyTone(exp),eb=pyBase(exp),ei=pyInitial(eb),ef=finalOf(exp);
+  if(typeof got==="number"){const th=got;if(te===th)return null;if(ctx&&ctx.half&&te===3)return"half3";if(te===2&&th===3)return"t2>3";if(te===3&&th===2)return"t3>2";if(te===1&&th===4)return"t1>4";if(te===2&&th===1)return"t2>1";if(te===4)return"t4";if(te===1)return"t1";if(te===3)return"t3";if(te===2)return"t2>1";return"other"}
+  if(!got)return"other";const th=pyTone(got),hb=pyBase(got),hi=pyInitial(hb),hf=finalOf(got);
+  if(ei!==hi){if(ASP_PAIRS[ei]===hi)return"asp";if(/^(z|c|s|zh|ch|sh|j|q|x)$/.test(ei)&&/^(z|c|s|zh|ch|sh|j|q|x)$/.test(hi))return"retro";if(ei==="r"||hi==="r")return"r";return"other"}
+  if(ef!==hf){if(/ü/.test(ef)||/ü/.test(hf)||(/^(u|un|uan)$/.test(ef)&&/^[jqxy]/.test(ei)))return"umlaut";if(ef.replace(/ng$/,"n")===hf.replace(/ng$/,"n"))return"ng";if(/^i$/.test(ef)&&/^(z|c|s|zh|ch|sh|r)$/.test(ei))return"apical";if((ef==="ian"&&hf==="iang")||(ef==="iang"&&hf==="ian"))return"ian";if(/^(ou|uo)$/.test(ef)&&/^(ou|uo)$/.test(hf))return"ou";if(/^(ui|iu|un)$/.test(ef))return"iu";if(/^er$/.test(ef))return"er";if(/^(e|o|uo)$/.test(ef)&&/^(e|o|u|uo)$/.test(hf))return"e";return"other"}
+  if(te!==th)return fxType(exp,th,ctx);
+  return null;
+}
+function fxHint(type,exp,got){const eb=pyBase(exp||""),ei=pyInitial(eb),ef=finalOf(exp||"");
+  if(type==="retro")return/^(zh|ch|sh)/.test(ei)?"curl the tongue tip up and back and make it darker.":/^[jqx]/.test(ei)?"tongue tip down behind the lower teeth, big smile, bright and thin.":"tongue tip flat behind the lower teeth, a thin hiss.";
+  if(type==="asp")return/^(p|t|k|c|ch|q)$/.test(ei)?"push a puff you could feel on your hand.":"no puff at all — like the p in “spin”.";
+  if(type==="ng")return/ng$/.test(ef)?"keep the tongue back and let it ring in the nose — don't let the tip touch.":"touch the tongue tip to the ridge behind your top teeth.";
+  if(type==="ou")return ef==="ou"?"start “oh” and close toward “oo”.":"start rounded “oo” and open out — “dwaw”, not “doh”.";
+  if(type==="iu")return ef==="ui"?"ui is “way”.":ef==="iu"?"iu is “yo”, as in yo-yo.":"un is “wun”.";
+  return"";}
+function fxFeedback(type,word,syl,exp,got){const c=CUES[type]||CUES.other;const more=type==="asp"&&/^(p|t|k|c|ch|q)$/.test(pyInitial(pyBase(exp||"")))?"more":"less";return c.fb.replace(/\{w\}/g,word).replace(/\{s\}/g,syl).replace(/\{g\}/g,got||"something else").replace(/\{more\}/g,more).replace(/\{hint\}/g,fxHint(type,exp,got))}
+/* ---- registry + schedule ---- */
+const FX_LADDER=[1,3,7,14,30];
+function fxKey(h,k){return h+":"+k}
+function fxAdd(h,k,type,exp,got){if(!S.fx)S.fx={items:{},seen:{}};const key=fxKey(h,k),it=S.fx.items[key]||{h,k,type,exp,got:got||null,step:0,due:today(),n:0,pass:[]};it.type=type;it.exp=exp;if(got)it.got=got;it.n++;it.due=Math.min(it.due,today());S.fx.items[key]=it;save();return it}
+function fxDue(){const t=today();return Object.values(S.fx&&S.fx.items||{}).filter(it=>it.due<=t&&WORDS[it.h])}
+function fxCount(){return fxDue().length}
+let FX=null,fxAudio=null;
+function fxStart(it){cadStop(true);FX={it,step:1,word:WORDS[it.h],picks:[],pi:0,play:null,tries:0,res:null,phraseRes:null,done:false,why:false};const type=it.type;const seen=S.fx.seen[type];FX.full=!seen;if(!seen)S.fx.seen[type]=today();fxBuildPicks();renderFix();window.scrollTo({top:0})}
+function fxBuildPicks(){const c=CUES[FX.it.type]||CUES.other;const pairs=c.pairs.length?c.pairs:[];FX.picks=[];for(let i=0;i<6&&pairs.length;i++){const p=pairs[Math.floor(Math.random()*pairs.length)];const which=Math.random()<0.5?0:2;FX.picks.push({zh:p[which],py:p[which+1],opts:[[p[0],p[1]],[p[2],p[3]]],ans:which?1:0,got:null})}if(!FX.picks.length)FX.step=3}
+function fxCtx(){const W=FX.word,h=FX.it.h;return{card:FX.step===4&&FX.sent?FX.sent:{id:"fx:"+h,toks:[{h,p:W.p,m:W.m}],en:W.m},root:"#rPractice",render:renderFix,done:g=>{if(!FX)return;if(!g){renderFix();return}
+  if(FX.step===3){FX.tries++;const d=g.detail&&g.detail[0]||[];const x=d[FX.it.k];const clean=g.speech>=100||(x&&x.kind==="match");FX.res={clean,g,x};if(canSpeak())setTimeout(()=>speak(h,false),400)}
+  else{FX.tries++;const ti=FX.sent.toks.findIndex(t=>t.h===h);const mark=g.marks&&ti>=0?g.marks[ti]:null;FX.phraseRes={clean:mark!=null&&mark>=.99,g}}
+  renderFix()}}}
+const fxToneType=t=>/^t|^half3|^sandhi|^neutral/.test(t);
+async function fxRecord(){if(!FX||FX.rec)return;stopSpeech();FX.rec=true;FX.err="";renderFix();let spoke=false,last=0,t0=Date.now();
+  const ok=await auStart(l=>{const m=$("fxLvl");if(m)m.style.width=Math.min(100,l*600)+"%";const now=Date.now();if(l>0.012){spoke=true;last=now}if(spoke&&now-last>1200&&now-t0>1200)fxStopRec();else if(now-t0>12000)fxStopRec()});
+  if(!ok){FX.rec=false;FX.err="Couldn't use the microphone here.";renderFix()}}
+function fxStopRec(){if(!FX||!FX.rec)return;const a=auStop();FX.rec=false;FX.tries++;
+  const h=FX.it.h,W=FX.word,inPhrase=FX.step===4&&FX.sent;const text=inPhrase?FX.sent.toks.map(t=>t.h).join(""):h;
+  const toks=inPhrase?FX.sent.toks:[{h,p:W.p,m:W.m}];const ck=chunkSentence(toks);
+  if(!a||a.dur<0.3){FX.res={clean:false,none:true};renderFix();return}
+  const fr=anFrames(a.pcm,a.sr),vc=anVoice(fr);if(vc.first<0){(inPhrase?FX.phraseRes=FX.phraseRes:0);FX.res={clean:false,none:true};renderFix();return}
+  const spClip=anSpeaker(vc.f0),sp=anSpeakerMerge(spClip)||spClip;if(spClip)S.sp.f0=anSpeakerMerge(spClip);
+  const syls=anSyllables(fr,vc,ck.N),surf=anSurface(ck.syl.map(s=>s.tone)).map(x=>x.s);
+  // the target syllable's index in this text
+  let k=FX.it.k;if(inPhrase){const ti=toks.findIndex(t=>t.h===h);const first=ck.syl.findIndex(s=>s.ti===ti);k=first>=0?first+FX.it.k:0}
+  const exp=inPhrase?surf[k]:(FX.it.type==="half3"||FX.it.type==="sandhi33"||FX.it.type==="neutral"?surf[k]:String(ck.syl[k]?ck.syl[k].tone:0));
+  const r=anTone(syls[k],exp==="3"&&!inPhrase&&W.p.split(/\s+/).length===1?"3":exp,sp);
+  syls.forEach((s,i)=>{if(i<surf.length){const v=anTone(s,i===k?exp:surf[i],sp);s.ok=v.ok;s.contour=v.contour}});
+  const res={clean:r.ok===true,unclear:r.ok===null,closest:r.closest,syls,surf,sp,ck,k,verdict:r};
+  if(inPhrase)FX.phraseRes=res;else FX.res=res;
+  if(canSpeak())setTimeout(()=>speak(text,false),400);
+  renderFix();requestAnimationFrame(()=>{const cv=$("fxStrip");if(cv)anDrawStrip(cv,syls.slice(0,ck.N),surf.map((s,i)=>i===k?exp:s),sp,ck.syl.map(s=>s.ch))});
+}
+function fxPass(step){const it=FX.it,t=today();if(!it.pass.includes(t))it.pass.push(t);it.step=Math.min(FX_LADDER.length-1,it.step+1);it.due=t+FX_LADDER[it.step];S.fx.items[fxKey(it.h,it.k)]=it;logReview();save()}
+function fxNext(){if(!FX)return;cadStop(true);abandonRec();
+  if(FX.step===1){FX.step=FX.picks.length?2:3}
+  else if(FX.step===2){FX.step=3;FX.tries=0;FX.res=null}
+  else if(FX.step===3){FX.step=4;FX.tries=0;FX.sent=example(FX.it.h)||null;if(!FX.sent)FX.step=5}
+  else if(FX.step===4){FX.step=5}
+  if(FX.step===5&&!FX.done){FX.done=true;fxPass()}
+  renderFix();window.scrollTo({top:0})}
+function fxPick(oi){const p=FX.picks[FX.pi];if(!p||p.got!=null)return;p.got=oi;const ok=oi===p.ans;const T=S.tones||(S.tones={hear:{},say:{},n:0,ok:0});T.n++;if(ok)T.ok++;renderFix()}
+function renderFix(){
+  const el=$("rPractice");if(!FX){renderFixList();return}
+  const it=FX.it,W=FX.word,c=CUES[it.type]||CUES.other,syl=[...it.h][it.k]||it.h,audio=cadAvailable()&&fxToneType(it.type);
+  const steps=["Hear","Pick","Say","Phrase","Done"];const prog=`<div class="fxsteps">${steps.map((n,i)=>`<span class="${i+1<FX.step?"done":i+1===FX.step?"now":""}">${n}</span>`).join("")}</div>`;
+  const head=`<div class="meta"><span>Fix it · <b lang="zh-CN">${esc(it.h)}</b> ${esc(W.p)}</span><span>${esc(c.name)}</span></div>`;
+  const cueHTML=FX.full||FX.why?`<div class="cue"><b>${esc(c.name)}</b><p>${esc(c.cue)}</p>${c.gest?`<p class="hint" style="text-align:left">Gesture: ${esc(c.gest)} while you say it.</p>`:""}</div>`:`<div class="cue one"><span>${esc(c.line)}</span><button class="back" id="fxWhy">Why?</button></div>`;
+  let body="";
+  if(FX.step===1)body=`<div class="big" lang="zh-CN">${[...it.h].map((ch,i)=>i===it.k?`<mark>${ch}</mark>`:ch).join("")}</div><div class="py" style="font-size:24px">${esc(W.p)}</div><div>${esc(W.m)}</div>${cueHTML}
+    <p class="hint">${it.got?esc(fxFeedback(it.type,it.h,syl,it.exp,it.got)):"Listen, then say it with the model in mind."}</p>
+    <div class="tools">${canSpeak()?`<button class="btn main" id="fxModel">${SPK}Model</button><button class="btn" id="fxSlow">${SPK}Slow</button>`:""}<button class="btn main" id="fxNext">Next</button></div>`;
+  else if(FX.step===2){const p=FX.picks[FX.pi];const n=FX.picks.filter(x=>x.got!=null&&x.got===x.ans).length;
+    body=`<div class="hint">Which one did you hear? · ${FX.pi+1} of ${FX.picks.length} · ${n} right</div><div class="plays"><button class="play${speaking?" on":""}" id="fxPlay" aria-label="Play">${PLAY}</button></div>
+    <div class="opts" style="margin-top:10px">${p.opts.map((o,oi)=>`<button class="opt${p.got!=null?(oi===p.ans?" right":oi===p.got?" wrong":""):""}" data-fxo="${oi}" ${p.got!=null?"disabled":""} style="font-size:22px;text-align:center">${esc(o[1])}<small style="display:block;font-size:14px;color:var(--mute)" lang="zh-CN">${esc(o[0])}</small></button>`).join("")}</div>
+    ${p.got!=null?`<div class="verdict" style="color:${p.got===p.ans?"var(--teal)":"var(--red)"}">${p.got===p.ans?"Right":"It was "+esc(p.py)}</div><div class="tools">${bothHTML(p.opts[0][0],p.opts[1][0])}<button class="btn main" id="fxPickNext">${FX.pi<FX.picks.length-1?"Next":"Done picking"}</button></div>`:""}`;}
+  else if(FX.step===3||FX.step===4){const inPhrase=FX.step===4;const r=inPhrase?FX.phraseRes:FX.res;const lst=listening&&LC&&LC.root==="#rPractice";
+    const text=inPhrase?`<div class="zh" lang="zh-CN">${FX.sent.toks.map(t=>t.p?(t.h===it.h?`<mark>${esc(t.h)}</mark>`:esc(t.h)):`<span class="p">${esc(t.h)}</span>`).join("")}</div><div class="en">${esc(FX.sent.en)}</div>`:`<div class="big" lang="zh-CN">${[...it.h].map((ch,i)=>i===it.k?`<mark>${ch}</mark>`:ch).join("")}</div><div class="py" style="font-size:24px">${esc(W.p)}</div>`;
+    const verdict=!r?"":r.none?`<div class="msg">Nothing heard — try again.</div>`:r.clean?`<div class="verdict" style="color:var(--teal)">${inPhrase?"Clean in the sentence":"Clean"} ✓</div>`:r.unclear?`<div class="verdict" style="color:var(--amber)">Hard to tell — say it a little louder and longer</div>`:`<div class="verdict" style="color:var(--red)">${r.closest?"Sounds closer to tone "+esc(r.closest):"Not yet"}</div><p class="tip">${esc(fxFeedback(it.type,it.h,syl,it.exp,r.closest?"tone "+r.closest:(r.x&&r.x.sub)||null))}</p>`;
+    body=text+cueHTML+`${FX.rec?`<div class="meter"><i id="fxLvl"></i></div><div class="hint">Listening…</div>`:lst?`<div class="live" id="live" lang="zh-CN"></div>${NATIVE?`<div class="meter"><i id="lvl"></i></div>`:""}`:""}${verdict}${r&&r.syls?`<canvas id="fxStrip" class="strip"></canvas>`:""}
+    <div class="hint">Attempt ${Math.min(3,FX.tries+(FX.rec||lst?1:0))} of 3${FX.tries>=3&&!(r&&r.clean)?" — good enough for today; it's scheduled to come back":""}</div>
+    <div class="tools">${canSpeak()?`<button class="btn" id="fxModel">${SPK}Model</button>`:""}${audio?`<button class="btn mic main${FX.rec?" on":""}" id="fxRec">${MIC}${FX.rec?"Stop":r?"Again":"Say it"}</button>`:rec?`<button class="btn mic main${lst?" on":""}" id="fxMic">${MIC}${lst?"Stop":r?"Again":"Say it"}</button>`:""}${(r&&r.clean)||FX.tries>=3?`<button class="btn main" id="fxNext">${inPhrase?"Finish":"In a sentence"}</button>`:`<button class="btn" id="fxNext">Skip</button>`}</div>`;}
+  else body=`<div class="big" lang="zh-CN">${esc(it.h)}</div><div class="verdict" style="color:var(--teal)">Scheduled</div><p class="msg">${esc(it.h)} comes back in ${FX_LADDER[it.step]} day${FX_LADDER[it.step]>1?"s":""}. Mastery needs clean passes on two different days.</p><div class="tools"><button class="btn main" id="fxDone">Done</button></div>`;
+  el.innerHTML=saySubHTML()+prog+head+`<div class="card wcard">${body}</div>`;
+  if(listening&&LC&&LC.root==="#rPractice")live();
+  if((FX.step===3||FX.step===4)){const r=FX.step===4?FX.phraseRes:FX.res;if(r&&r.syls)requestAnimationFrame(()=>{const cv=$("fxStrip");if(cv)anDrawStrip(cv,r.syls.slice(0,r.ck.N),r.surf,r.sp,r.ck.syl.map(s=>s.ch))})}
+}
+function renderFixList(){
+  const el=$("rPractice"),due=fxDue(),all=Object.values(S.fx&&S.fx.items||{}).filter(it=>WORDS[it.h]);
+  const seen=Object.keys(S.fx&&S.fx.seen||{});
+  el.innerHTML=saySubHTML()+`<div class="card"><div class="cmph">Fix it</div><p class="msg" style="text-align:left;margin-top:4px">A six-step loop for one diagnosed error: hear the model, pick it out of a minimal pair, say it (with the contour for tones), say it in a sentence, and it's scheduled to come back. Items arrive from Tones › Say, from reading aloud, and from the Drills.</p>
+  ${due.length?`<div class="dlist">${due.map(it=>`<button class="drow" data-fx="${esc(fxKey(it.h,it.k))}"><span class="dn"><span lang="zh-CN">${esc(it.h)}</span> ${esc(WORDS[it.h].p)} · ${esc((CUES[it.type]||CUES.other).name)}<small>${it.pass.length?"passed "+it.pass.length+" day"+(it.pass.length>1?"s":"")+" · ":""}step ${it.step+1} of ${FX_LADDER.length}</small></span><span class="dc">›</span></button>`).join("")}</div>`:`<p class="hint">${all.length?"Nothing due. "+all.length+" item"+(all.length>1?"s":"")+" scheduled.":"Nothing to fix yet."}</p>`}
+  ${seen.length?`<div class="cmph" style="margin-top:10px">Error types met</div><div class="words">${seen.map(t=>`<span class="wd">${esc((CUES[t]||CUES.other).name)}</span>`).join("")}</div>`:""}</div>`;
+}
+/* ---- tone-pair ladder ---- */
+const TP_TIERS=[["11","14","41","44"],["12","21","24","42"],["13","43","31","34"],["22","23","32"],["33","10","20","30","40"]];
+function tpPairOf(py){const ps=py.trim().split(/\s+/);if(ps.length!==2)return null;const t=p=>{const x=pyTone(p);return x===5?0:x};return String(t(ps[0]))+String(t(ps[1]))}
+let TP_INDEX=null;function tpIndex(){if(TP_INDEX)return TP_INDEX;TP_INDEX={};Object.entries(WORDS).forEach(([h,w])=>{if([...h].length!==2||!/^[一-鿿]{2}$/.test(h))return;const pr=tpPairOf(w.p);if(!pr)return;(TP_INDEX[pr]=TP_INDEX[pr]||[]).push(h)});return TP_INDEX}
+function tpTier(){return(S.tp&&S.tp.tier)||1}
+function tpStat(pr){const st=S.tp&&S.tp.stats&&S.tp.stats[pr]||{h:[0,0],s:[0,0]};return st}
+function tpRecord(pr,mode,ok){if(!S.tp)S.tp={tier:1,stats:{},met:{}};const st=S.tp.stats[pr]=S.tp.stats[pr]||{h:[0,0],s:[0,0]};const a=st[mode==="hear"?"h":"s"];a[0]+=ok?1:0;a[1]++;if(a[1]>20){a[0]=Math.round(a[0]*20/a[1]);a[1]=20}
+  // tier met today?
+  const tier=tpTier(),pairs=TP_TIERS[tier-1];const done=pairs.every(p=>{const x=S.tp.stats[p];return x&&x.h[1]>=8&&x.h[0]/x.h[1]>=.9&&x.s[1]>=4&&x.s[0]/x.s[1]>=.75});
+  if(done){const m=S.tp.met[tier]=S.tp.met[tier]||[];if(!m.includes(today()))m.push(today());if(m.length>=2&&tier<TP_TIERS.length){S.tp.tier=tier+1;S.tp.unlocked=today()}}
+  save()}
+let TPD=null;
+function tpNew(){const tier=tpTier(),pairs=TP_TIERS[tier-1],idx=tpIndex();const items=[];const avail=pairs.filter(p=>idx[p]&&idx[p].length);if(!avail.length){TPD={none:true};return}
+  for(let i=0;i<25;i++){const pr=avail[Math.floor(Math.random()*avail.length)],h=idx[pr][Math.floor(Math.random()*idx[pr].length)];const say=i%5===4&&cadAvailable();
+    const ps=WORDS[h].p.trim().split(/\s+/),bases=ps.map(pyBase);const opts=[pr];const pool=TP_TIERS.flat().filter(x=>x!==pr);while(opts.length<4&&pool.length){const j=Math.floor(Math.random()*pool.length);opts.push(pool.splice(j,1)[0])}
+    const shown=shuffle(opts).map(p=>({pr:p,py:pyWithTone(bases[0],+p[0])+pyWithTone(bases[1],+p[1])}));items.push({h,pr,say,opts:shown,ans:shown.findIndex(o=>o.pr===pr),got:null,res:null})}
+  TPD={items,i:0,ok:0,tier,done:false}}
+function tpCur(){return TPD&&TPD.items&&TPD.items[TPD.i]}
+function tpAnswer(oi){const it=tpCur();if(!it||it.got!=null)return;it.got=oi;const ok=oi===it.ans;if(ok)TPD.ok++;tpRecord(it.pr,"hear",ok);renderTones()}
+async function tpRecordSay(){const it=tpCur();if(!it||TPD.rec)return;stopSpeech();TPD.rec=true;renderTones();let spoke=false,last=0,t0=Date.now();
+  const ok=await auStart(l=>{const m=$("tpLvl");if(m)m.style.width=Math.min(100,l*600)+"%";const now=Date.now();if(l>0.012){spoke=true;last=now}if(spoke&&now-last>1100&&now-t0>1000)tpStopSay();else if(now-t0>8000)tpStopSay()});
+  if(!ok){TPD.rec=false;msg="Couldn't use the microphone.";renderTones()}}
+function tpStopSay(){const it=tpCur();if(!it||!TPD.rec)return;const a=auStop();TPD.rec=false;if(!a||a.dur<0.3){it.res={none:true};renderTones();return}
+  const fr=anFrames(a.pcm,a.sr),vc=anVoice(fr);if(vc.first<0){it.res={none:true};renderTones();return}
+  const spClip=anSpeaker(vc.f0),sp=anSpeakerMerge(spClip)||spClip;if(spClip)S.sp.f0=anSpeakerMerge(spClip);
+  const tones=[+it.pr[0],+it.pr[1]],surf=anSurface(tones).map(x=>x.s),syls=anSyllables(fr,vc,2);
+  const v=syls.slice(0,2).map((s,k)=>{const r=anTone(s,surf[k],sp);s.ok=r.ok;s.contour=r.contour;return r});
+  const ok=v.length===2&&v.every(r=>r.ok===true),unclear=v.some(r=>r.ok===null)&&!v.some(r=>r.ok===false);
+  it.res={ok,unclear,v,syls,surf,sp};if(ok)TPD.ok++;if(!unclear)tpRecord(it.pr,"say",ok);
+  if(!ok&&!unclear){const bad=v.findIndex(r=>r.ok===false);if(bad>=0){const type=fxType(WORDS[it.h].p.trim().split(/\s+/)[bad],v[bad].closest?+v[bad].closest:0,{half:surf[bad]==="3h"});if(type)it.fix={type,k:bad,exp:WORDS[it.h].p.trim().split(/\s+/)[bad],got:"tone "+v[bad].closest}}}
+  if(canSpeak())setTimeout(()=>speak(it.h,false),300);
+  renderTones();requestAnimationFrame(()=>{const cv=$("tpStrip");if(cv)anDrawStrip(cv,syls.slice(0,2),surf,sp,[...it.h])})}
+function tpNext(){if(!TPD)return;msg="";if(TPD.i<TPD.items.length-1){TPD.i++;renderTones();const it=tpCur();if(it&&!it.say)setTimeout(()=>speak(it.h,false),300)}else{TPD.done=true;renderTones()}}
+function tpHTML(){
+  const tier=tpTier(),pairs=TP_TIERS[tier-1],idx=tpIndex();
+  const prog=pairs.map(p=>{const st=tpStat(p);const hp=st.h[1]?Math.round(100*st.h[0]/st.h[1]):null,spc=st.s[1]?Math.round(100*st.s[0]/st.s[1]):null;return`<span class="chip sm${hp!=null&&hp>=90&&spc!=null&&spc>=75?" on":""}">${p[0]}-${p[1]}${hp!=null?" · "+hp+"%":""}${spc!=null?" / "+spc+"%":""}${idx[p]?"":" (no words)"}</span>`}).join("");
+  const met=(S.tp&&S.tp.met&&S.tp.met[tier])||[];
+  if(!TPD||TPD.done||TPD.none)return`<div class="card"><div class="cmph">Tone pairs · tier ${tier} of ${TP_TIERS.length}</div>${TPD&&TPD.done?`<div class="verdict">${TPD.ok} of ${TPD.items.length}</div>`:""}${TPD&&TPD.none?`<p class="hint">No two-syllable words at your levels for this tier yet.</p>`:""}<p class="msg" style="text-align:left;margin-top:4px">Tones are learned in two-syllable words, not alone. Each round mixes 20 hear-and-pick items with 5 say-and-check items from your own vocabulary. The next tier unlocks at 90% hearing and 75% saying on every pair, on two different days${met.length?" ("+met.length+" of 2 so far)":""}.</p><div class="modes" style="justify-content:flex-start">${prog}</div><div class="tools" style="justify-content:flex-start;margin-top:10px"><button class="btn main" id="tpStart" ${canSpeak()?"":"disabled"}>${SPK}Start a round</button></div><p class="hint" style="text-align:left">Tier order: 1·4 pairs → add tone 2 → tone 3 second then first → 2·3 → 3+3 sandhi and neutral tones.</p></div>`;
+  const it=tpCur(),W=WORDS[it.h];const head=`<div class="meta"><span>${it.say?"Say this word":"Which tones did you hear?"} · <b>${TPD.i+1}</b> of ${TPD.items.length}</span><span>${TPD.ok} right · tier ${tier}</span></div>`;
+  let body;
+  if(!it.say){body=`<div class="plays"><button class="play${speaking?" on":""}" id="tpPlay" aria-label="Play">${PLAY}</button><button class="btn" id="tpSlow">Slow</button></div>
+    <div class="opts" style="margin-top:12px">${it.opts.map((o,oi)=>`<button class="opt${it.got!=null?(oi===it.ans?" right":oi===it.got?" wrong":""):""}" data-tpo="${oi}" ${it.got!=null?"disabled":""} style="font-size:21px;text-align:center">${esc(o.py)}<small style="display:block;font-size:13px;color:var(--mute)">${o.pr[0]}-${o.pr[1]}</small></button>`).join("")}</div>
+    ${it.got!=null?`<div class="verdict" style="color:${it.got===it.ans?"var(--teal)":"var(--red)"}">${it.got===it.ans?"Right":"It was "+esc(it.opts[it.ans].py)}</div><div><span lang="zh-CN" style="font-size:22px">${esc(it.h)}</span> · ${esc(W.m)}</div><div class="tools"><button class="btn main" id="tpNext">${TPD.i<TPD.items.length-1?"Next":"Finish"}</button></div>`:""}`}
+  else{const r=it.res;body=`<div class="big" lang="zh-CN">${esc(it.h)}</div><div class="py" style="font-size:24px">${esc(W.p)}</div><div>${esc(W.m)} · tones ${it.pr[0]}-${it.pr[1]}${it.pr==="33"?" (said 2-3)":""}</div>
+    ${TPD.rec?`<div class="meter"><i id="tpLvl"></i></div><div class="hint">Listening…</div>`:""}${msg?`<div class="msg">${esc(msg)}</div>`:""}
+    ${r&&!TPD.rec?(r.none?`<div class="msg">Nothing heard — try again.</div>`:r.ok?`<div class="verdict" style="color:var(--teal)">Both tones clean ✓</div>`:r.unclear?`<div class="verdict" style="color:var(--amber)">Hard to tell — a little louder and longer</div>`:`<div class="verdict" style="color:var(--red)">${r.v.map((x,k)=>x.ok===false?[...it.h][k]+(x.closest?" sounds closer to tone "+x.closest:""):"").filter(Boolean).join(" · ")||"Not yet"}</div>`)+(r.syls?`<canvas id="tpStrip" class="strip"></canvas>`:""):""}
+    <div class="tools">${canSpeak()?`<button class="btn" id="tpModel">${SPK}Listen</button>`:""}<button class="btn mic main${TPD.rec?" on":""}" id="tpRec">${MIC}${TPD.rec?"Stop":r?"Again":"Say it"}</button>${r&&!TPD.rec?`${it.fix?`<button class="btn" id="tpFix">Fix it</button>`:""}<button class="btn main" id="tpNext">${TPD.i<TPD.items.length-1?"Next":"Finish"}</button>`:`<button class="btn" id="tpNext" ${TPD.rec?"disabled":""}>Skip</button>`}</div>`}
+  return head+`<div class="card wcard">${body}</div>`;
+}
+/* single-tone Say check from audio (replaces the recognizer path when audio capture is available) */
+async function tdRecordAudio(){const it=tdCur();if(!it||TD.rec)return;stopSpeech();TD.rec=true;TD.res=null;msg="";renderTones();let spoke=false,last=0,t0=Date.now();
+  const ok=await auStart(l=>{const m=$("tdLvl");if(m)m.style.width=Math.min(100,l*600)+"%";const now=Date.now();if(l>0.012){spoke=true;last=now}if(spoke&&now-last>1000&&now-t0>900)tdStopAudio();else if(now-t0>7000)tdStopAudio()});
+  if(!ok){TD.rec=false;msg="Couldn't use the microphone.";renderTones()}}
+function tdStopAudio(){const it=tdCur();if(!it||!TD.rec)return;const a=auStop();TD.rec=false;const [h,p]=it.opts[it.ti],te=pyTone(p);
+  if(!a||a.dur<0.25){TD.res={ok:false,none:true,te};renderTones();return}
+  const fr=anFrames(a.pcm,a.sr),vc=anVoice(fr);if(vc.first<0){TD.res={ok:false,none:true,te};renderTones();return}
+  const spClip=anSpeaker(vc.f0),sp=anSpeakerMerge(spClip)||spClip;if(spClip)S.sp.f0=anSpeakerMerge(spClip);
+  const syls=anSyllables(fr,vc,1),r=anTone(syls[0],String(te),sp);if(syls[0]){syls[0].ok=r.ok;syls[0].contour=r.contour}
+  const ok=r.ok===true,unclear=r.ok===null;if(ok)TD.ok++;TD.res={ok,unclear,te,th:r.closest?+r.closest:te,audio:true,syls,sp,heard:h,hp:p,sameBase:true};
+  if(!unclear)tdRecord("say",te,r.closest?+r.closest:te,ok);
+  if(!ok&&!unclear&&r.closest){const type=fxType(p,+r.closest,{});if(type)TD.res.fix={type,h,k:0,exp:p,got:"tone "+r.closest}}
+  if(canSpeak())setTimeout(()=>speak(h,false),300);
+  renderTones();requestAnimationFrame(()=>{const cv=$("tdStrip");if(cv)anDrawStrip(cv,syls.slice(0,1),[String(te)],sp,[h])})}
 /* ---------- tone drills: minimal pairs ---------- */
 const TONESETS=[
  [["妈","mā","mom"],["麻","má","numb; hemp"],["马","mǎ","horse"],["骂","mà","to scold"]],
@@ -3888,11 +4379,13 @@ function renderTones(){
   const el=$("rPractice"),weak=tdWeak();
   const weakHTML=weak.length?`<div class="weak"><span class="wl">Mix-ups</span>${weak.map(([k,n])=>{const [a,b]=k.split(">");return`<span class="chip sm">tone ${esc(a)} heard as ${esc(b)} · ${+n||0}</span>`}).join("")}</div>`:"";
   const sub=saySubHTML();
+  if(TPD&&!TPD.done&&!TPD.none){el.innerHTML=sub+tpHTML();return}
   if(!TD||TD.done){
     const pct=tdPct();
     el.innerHTML=sub+weakHTML+`<div class="card"><div class="cmph">Tone drills</div>${TD&&TD.done?`<div class="verdict">${TD.ok} of ${TD.items.length}</div>`:""}<p class="msg" style="text-align:left;margin-top:4px">Minimal pairs: the same syllable with different tones. <b>Hear</b> plays one and you pick the tone; <b>Say</b> shows one and checks the tone you produce.${pct!=null?" Overall "+pct+"% over "+S.tones.n+" items.":""}</p>
-      <div class="tools" style="justify-content:flex-start"><button class="btn main" id="tdHear" ${canSpeak()?"":"disabled"}>${SPK}Hear · 10</button><button class="btn mic main" id="tdSay" ${rec?"":"disabled"}>${MIC}Say · 10</button></div>
-      ${weak.length?`<p class="tip" style="margin-top:10px">${esc("Tone "+weak[0][0].split(">")[0]+" is "+(TONES[+weak[0][0].split(">")[0]]||"")+". Tone "+weak[0][0].split(">")[1]+" is "+(TONES[+weak[0][0].split(">")[1]]||"")+".")}</p>`:""}</div>`;
+      <div class="tools" style="justify-content:flex-start"><button class="btn main" id="tdHear" ${canSpeak()?"":"disabled"}>${SPK}Hear · 10</button><button class="btn mic main" id="tdSay" ${(rec||cadAvailable())?"":"disabled"}>${MIC}Say · 10</button></div>
+      ${cadAvailable()?`<p class="hint" style="text-align:left">Say checks the pitch shape of what you say against the tone's contour — no speech recognizer involved.</p>`:""}
+      ${weak.length?`<p class="tip" style="margin-top:10px">${esc("Tone "+weak[0][0].split(">")[0]+" is "+(TONES[+weak[0][0].split(">")[0]]||"")+". Tone "+weak[0][0].split(">")[1]+" is "+(TONES[+weak[0][0].split(">")[1]]||"")+".")}</p>`:""}</div>`+tpHTML();
     return;
   }
   const it=tdCur(),tgtO=it.opts[it.ti],lst=listening&&LC&&LC.root==="#rPractice"&&LC.card&&String(LC.card.id).startsWith("tone:");
@@ -3904,18 +4397,22 @@ function renderTones(){
       ${TD.res?`<div class="verdict" style="color:${TD.res.ok?"var(--teal)":"var(--red)"}">${TD.res.ok?"Right":"It was "+tgtO[1]+" — tone "+pyTone(tgtO[1])}</div>${TD.res.ok?"":`<p class="tip">${esc("Tone "+pyTone(tgtO[1])+": "+TONES[pyTone(tgtO[1])]+" You picked tone "+pyTone(it.opts[TD.pick][1])+": "+TONES[pyTone(it.opts[TD.pick][1])]+".")}</p>${bothHTML(tgtO[0],it.opts[TD.pick][0])}`}<div class="tools"><button class="btn main" id="tdNext">${TD.i<TD.items.length-1?"Next":"Finish"}</button></div>`:""}`;
   }else{
     const r=TD.res;
+    const au=cadAvailable(),busy=lst||TD.rec;
+    const verdict=!r||busy?"":r.audio?(r.none?`<div class="msg">Nothing heard — try again.</div>`:r.ok?`<div class="verdict" style="color:var(--teal)">Tone ${r.te} — clean ✓</div>`:r.unclear?`<div class="verdict" style="color:var(--amber)">Hard to tell — say it a little louder and longer</div>`:`<div class="verdict" style="color:var(--red)">Sounds closer to tone ${r.th}</div><p class="tip">${esc("Tone "+r.te+" is "+TONES[r.te]+". "+(CUES[fxType(tgtO[1],r.th,{})||"other"]||CUES.other).line)}</p>`)+(r.syls?`<canvas id="tdStrip" class="strip"></canvas>`:"")
+      :`<div class="verdict" style="color:${r.ok?"var(--teal)":"var(--red)"}">${r.ok?"Tone "+r.te+" — clean":!r.heard?"Nothing heard":r.sameBase?"Heard "+r.heard+" "+r.hp+" — tone "+r.th+" instead of "+r.te:"Heard "+r.heard+" "+r.hp+" — a different syllable"}</div>${r.ok||!r.heard?"":`<p class="tip">${esc("Tone "+r.te+" is "+TONES[r.te]+".")}</p>${bothHTML(tgtO[0],r.heard)}`}`;
     body=`<div class="big" lang="zh-CN">${tgtO[0]}</div><div class="py" style="font-size:26px">${tgtO[1]}</div><div>${esc(tgtO[2])} · tone ${pyTone(tgtO[1])}</div>
-      ${lst?`<div class="live" id="live" lang="zh-CN"></div>${NATIVE?`<div class="meter"><i id="lvl"></i></div>`:""}`:""}
-      ${msg&&!lst?`<div class="msg">${esc(msg)}</div>`:""}
-      ${r&&!lst?`<div class="verdict" style="color:${r.ok?"var(--teal)":"var(--red)"}">${r.ok?"Tone "+r.te+" — clean":!r.heard?"Nothing heard":r.sameBase?"Heard "+r.heard+" "+r.hp+" — tone "+r.th+" instead of "+r.te:"Heard "+r.heard+" "+r.hp+" — a different syllable"}</div>${r.ok||!r.heard?"":`<p class="tip">${esc("Tone "+r.te+" is "+TONES[r.te]+".")}</p>${bothHTML(tgtO[0],r.heard)}`}`:""}
-      <div class="tools">${canSpeak()?`<button class="btn" id="tdModel">${SPK}Listen</button>`:""}${rec?`<button class="btn mic main${lst?" on":""}" id="tdMic">${MIC}${lst?"Stop":r?"Try again":"Say it"}</button>`:""}${r&&!lst?`<button class="btn main" id="tdNext">${TD.i<TD.items.length-1?"Next":"Finish"}</button>`:`<button class="btn" id="tdSkip" ${lst?"disabled":""}>Skip</button>`}</div>`;
+      ${lst?`<div class="live" id="live" lang="zh-CN"></div>${NATIVE?`<div class="meter"><i id="lvl"></i></div>`:""}`:""}${TD.rec?`<div class="meter"><i id="tdLvl"></i></div><div class="hint">Listening…</div>`:""}
+      ${msg&&!busy?`<div class="msg">${esc(msg)}</div>`:""}
+      ${verdict}
+      <div class="tools">${canSpeak()?`<button class="btn" id="tdModel">${SPK}Listen</button>`:""}${(rec||au)?`<button class="btn mic main${busy?" on":""}" id="tdMic">${MIC}${busy?"Stop":r?"Try again":"Say it"}</button>`:""}${r&&!busy?`${r.fix?`<button class="btn" id="tdFix">Fix it</button>`:""}<button class="btn main" id="tdNext">${TD.i<TD.items.length-1?"Next":"Finish"}</button>`:`<button class="btn" id="tdSkip" ${busy?"disabled":""}>Skip</button>`}</div>`;
   }
   el.innerHTML=sub+weakHTML+head+`<div class="card wcard">${body}</div>`;
   if(lst)live();
+  if(TD.res&&TD.res.syls)requestAnimationFrame(()=>{const cv=$("tdStrip");if(cv)anDrawStrip(cv,TD.res.syls.slice(0,1),[String(TD.res.te)],TD.res.sp,[TD.res.heard])});
 }
 
 /* Say tab: drills · tones · OPI */
-const SAYSUBS=[["drill","Drills"],["tones","Tones"],["opi","OPI"]];
+const SAYSUBS=[["drill","Drills"],["tones","Tones"],["fix","Fix it"],["cad","Cadence"],["opi","OPI"]];
 function saySubHTML(){const m=S.set.saysub||"drill";return`<div class="modes" style="justify-content:flex-start;margin:0 0 10px">${SAYSUBS.map(([k,n])=>`<button class="chip${m===k?" on":""}" data-saysub="${k}" aria-pressed="${m===k}">${n}</button>`).join("")}</div>`}
 
 /* ---------- placement test ---------- */
@@ -3987,7 +4484,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#dlTr")){if(DL){DL.tr=!DL.tr;renderDlpt(DL.kind)}return}
   if(e.target.closest("#dlReplay")){if(DL)speak(storyText(DL.story),false);return}
   /* Say sub-modes */
-  const ssB=e.target.closest("[data-saysub]");if(ssB){if(OP&&OP.phase==="speak")return;abandonRec();rpAbort();S.set.saysub=ssB.dataset.saysub;save();closeSheet();enterSkill("say");renderPractice();return}
+  const ssB=e.target.closest("[data-saysub]");if(ssB){if(OP&&OP.phase==="speak")return;abandonRec();rpAbort();cadStop(true);S.set.saysub=ssB.dataset.saysub;save();closeSheet();enterSkill("say");renderPractice();return}
   /* OPI */
   const olv=e.target.closest("[data-olv]");if(olv){opiLv=olv.dataset.olv;if(OP&&OP.phase!=="speak")opiStart(opiLv,false);else renderOpi();return}
   if(e.target.closest("#opStart")){opiStart(opiLv||(ILR_ORDER.includes(tgt().speak)?tgt().speak:"1"),false);return}
@@ -3999,6 +4496,14 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#opHearMe")){if(OP&&OP.text)speak(OP.text,false);return}
   const rub=e.target.closest("[data-rub]");if(rub){if(OP){OP.rubric[rub.dataset.rub]=!OP.rubric[rub.dataset.rub];renderOpi()}return}
   const rpB=e.target.closest("[data-rp]");if(rpB){abandonRec();rpStart(rpB.dataset.rp);return}
+  const cx=e.target.closest("[data-cadex]");if(cx){cadStop(true);CD=null;S.set.cadex=cx.dataset.cadex;save();renderCadence();return}
+  if(e.target.closest("#cdStart")){cadStart(S.set.cadex||"chunk");return}
+  if(e.target.closest("#cdRec")){if(CD&&CD.ex==="shadow"&&!CD.res)cadShadowGo();else cadRecord();return}
+  if(e.target.closest("#cdStop")){cadFinish();return}
+  if(e.target.closest("#cdHear")){if(CD&&CD.ex==="shadow")cadShadowGo();else cadHear(CD&&CD.ex!=="chunk");return}
+  if(e.target.closest("#cdNext")){if(CD&&CD.ex==="end"&&CD.step<2){cadStop(true);cdEndCard(CD.step+1);renderCadence()}else cadStart(CD?CD.ex:(S.set.cadex||"chunk"));return}
+  const bp=e.target.closest("[data-bpm]");if(bp){S.cad.bpm=Math.min(180,Math.max(70,(S.cad.bpm||110)+(+bp.dataset.bpm)));save();if(cdBeat){cadBeatStop();cadBeatStart()}renderCadence();return}
+  if(e.target.closest("#cdBeatT")){if(cdBeat)cadBeatStop();else cadBeatStart();renderCadence();return}
   const rpen=e.target.closest("[data-rpen]");if(rpen){if(RPS){RPS.showEn[+rpen.dataset.rpen]=true;renderOpi()}return}
   if(e.target.closest("#rpSkipP")){rpSkipPartner();return}
   if(e.target.closest("#rpQuit")||e.target.closest("#rpBack")){abandonRec();rpAbort();renderOpi();return}
@@ -4018,7 +4523,26 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#tdNext")){if(listening)return;tdNext();return}
   if(e.target.closest("#tdSkip")){if(listening)return;tdNext();return}
   if(e.target.closest("#tdModel")){const it=tdCur();if(it)speak(it.opts[it.ti][0],true);return}
-  if(e.target.closest("#tdMic")){closeSheet();if(listening)stopRec();else{if(TD)TD.res=null;msg="";startRec(tdCtx())}return}
+  if(e.target.closest("#tdMic")){closeSheet();if(cadAvailable()){if(TD&&TD.rec)tdStopAudio();else tdRecordAudio();return}if(listening)stopRec();else{if(TD)TD.res=null;msg="";startRec(tdCtx())}return}
+  if(e.target.closest("#tdFix")){const f=TD&&TD.res&&TD.res.fix;if(f){const it=fxAdd(f.h,f.k,f.type,f.exp,f.got);S.set.saysub="fix";save();fxStart(it)}return}
+  if(e.target.closest("#tpStart")){tpNew();renderTones();const it=tpCur();if(it&&!it.say)setTimeout(()=>speak(it.h,false),300);return}
+  if(e.target.closest("#tpPlay")){const it=tpCur();if(it)speak(it.h,false);return}
+  if(e.target.closest("#tpSlow")||e.target.closest("#tpModel")){const it=tpCur();if(it)speak(it.h,!!e.target.closest("#tpSlow"));return}
+  const tpo=e.target.closest("[data-tpo]");if(tpo){tpAnswer(+tpo.dataset.tpo);return}
+  if(e.target.closest("#tpNext")){if(TPD&&TPD.rec)return;tpNext();return}
+  if(e.target.closest("#tpRec")){if(TPD&&TPD.rec)tpStopSay();else tpRecordSay();return}
+  if(e.target.closest("#tpFix")){const it=tpCur();if(it&&it.fix){const x=fxAdd(it.h,it.fix.k,it.fix.type,it.fix.exp,it.fix.got);S.set.saysub="fix";save();fxStart(x)}return}
+  const fxr=e.target.closest("[data-fx]");if(fxr){const it=S.fx.items[fxr.dataset.fx];if(it)fxStart(it);return}
+  const fxw=e.target.closest("[data-fxword]");if(fxw){const d=fxw.dataset,type=fxType(d.fxexp,d.fxgot||null);if(!type)return;closeSheet();abandonRec();const it=fxAdd(d.fxword,+d.fxk,type,d.fxexp,d.fxgot||null);S.set.ws="say";S.set.saysub="fix";save();fxStart(it);if(location.hash!=="#words")location.hash="#words";else renderWordsTab();return}
+  if(e.target.closest("#fxModel")||e.target.closest("#fxSlow")){if(FX)speak(FX.step===4&&FX.sent?FX.sent.toks.map(t=>t.h).join(""):FX.it.h,!!e.target.closest("#fxSlow"));return}
+  if(e.target.closest("#fxWhy")){if(FX){FX.why=!FX.why;renderFix()}return}
+  if(e.target.closest("#fxNext")){fxNext();return}
+  if(e.target.closest("#fxPlay")){const p=FX&&FX.picks[FX.pi];if(p)speak(p.zh,false);return}
+  const fxo=e.target.closest("[data-fxo]");if(fxo){fxPick(+fxo.dataset.fxo);return}
+  if(e.target.closest("#fxPickNext")){if(!FX)return;if(FX.pi<FX.picks.length-1){FX.pi++;renderFix();const p=FX.picks[FX.pi];setTimeout(()=>speak(p.zh,false),300)}else fxNext();return}
+  if(e.target.closest("#fxRec")){if(FX&&FX.rec)fxStopRec();else fxRecord();return}
+  if(e.target.closest("#fxMic")){closeSheet();if(listening)stopRec();else{msg="";startRec(fxCtx())}return}
+  if(e.target.closest("#fxDone")){FX=null;renderFix();return}
   /* placement */
   if(e.target.closest("#plStart")||e.target.closest("#placeBtn")){plStart();if(location.hash!=="")location.hash="";else renderToday();return}
   const plo=e.target.closest("[data-plo]");if(plo){plAnswer(+plo.dataset.plo);return}
@@ -4094,6 +4618,8 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#wwNext")){cancelAuto();rateWW(wwSug());return}
   if(e.target.closest("#wwChange")){cancelAuto();WW.manual=true;renderWW();return}
   const wrB=e.target.closest("[data-wrsub]");if(wrB){S.set.wrsub=wrB.dataset.wrsub;save();enterSkill("write");renderWordsTab();return}
+  if(e.target.closest("#packCheck")){if(NATIVE&&NATIVE.recognitionSupport){$("packInfo").textContent="Checking…";NATIVE.recognitionSupport()}return}
+  if(e.target.closest("#packGet")){if(NATIVE&&NATIVE.downloadModel){$("packInfo").textContent="Asking Android to download the Chinese pack…";NATIVE.downloadModel()}return}
   if(e.target.closest("#hwShow")){if(HWS&&!HWS.done){HWS.hints++;hwAnimate(HWS.strokes.map((x,i)=>i))}return}
   if(e.target.closest("#hwClear")){if(HWS&&!HWS.done){hwStopAnim();HWS.drawn=[];HWS.i=0;HWS.flash=null;HWS.msg="";hwDraw();hwStatus()}return}
   if(e.target.closest("#hwHear")){if(hwcur)speak(hwcur,false);return}
@@ -4186,7 +4712,7 @@ function dueSummary(){
   const lisDue=CARDS.filter(c=>inLv(c)&&S.lc[c.id]&&S.lc[c.id].due<=t&&!isLeech(S.lc[c.id])).length,lisNew=Math.min(lNewLeft(),CARDS.filter(c=>inLv(c)&&!S.lc[c.id]).length);
   const storiesDue=STORIES.filter(s=>inLv(s)&&S.lst[s.id]&&S.lst[s.id].due<=t).length;
   const storiesUnread=STORIES.filter(s=>inLv(s)&&!S.st[s.id]).length;
-  return{sent:sentDue+sentNew,sentDue,sentNew,lis:lisDue+lisNew,lisDue,lisNew,read:wDue(),hear:lwCount(),say:prQueue().length,write:wwCount(),hand:hwCount(),gram:grCount(),storiesDue,storiesUnread};
+  return{sent:sentDue+sentNew,sentDue,sentNew,lis:lisDue+lisNew,lisDue,lisNew,read:wDue(),hear:lwCount(),say:prQueue().length,write:wwCount(),hand:hwCount(),gram:grCount(),cad:cadCount(),fix:fxCount(),storiesDue,storiesUnread};
 }
 let session=null; // {steps:[{k,label}],i}
 let showTarget=false;
@@ -4200,6 +4726,8 @@ function sessionSteps(d){
   if(d.write)st.push({k:"write",label:"Words: write",n:d.write});
   if(d.hand)st.push({k:"hand",label:"Characters: write by hand",n:d.hand});
   if(d.gram)st.push({k:"gram",label:"Grammar drill",n:d.gram});
+  if(d.fix)st.push({k:"fix",label:"Fix it",n:d.fix});
+  if(d.cad)st.push({k:"cad",label:"Cadence practice",n:d.cad});
   return st;
 }
 function startSession(){const st=sessionSteps(dueSummary());if(!st.length)return;session={steps:st,i:-1};sessionAdvance()}
@@ -4208,6 +4736,7 @@ function sessionGo(step){
   if(k==="sent"){S.set.rm="sent";build();location.hash==="#read"?renderRead():location.hash="#read"}
   else if(k==="lis"){S.set.lmode="sent";buildL();location.hash==="#listen"?renderL():location.hash="#listen"}
   else if(k==="hand"){S.set.ws="write";S.set.wrsub="hand";enterSkill("write");location.hash==="#words"?renderWordsTab():location.hash="#words"}
+  else if(k==="cad"||k==="fix"){S.set.ws="say";S.set.saysub=k;location.hash==="#words"?renderWordsTab():location.hash="#words"}
   else{S.set.ws=k;if(k==="write")S.set.wrsub="py";if(k==="gram")S.set.grsub="drill";enterSkill(k);location.hash==="#words"?renderWordsTab():location.hash="#words"}
   save();renderSessBar();
 }
@@ -4233,11 +4762,11 @@ function renderToday(){
     <ol class="tips" style="font-size:15px"><li><b>Your level.</b> Take the five-minute placement test, or pick HSK levels with the chips in Read and Listen.</li><li><b>Your goal.</b> HSK levels, a DLPT listening/reading target, or an OPI speaking target (ILR scale). Set it under Today › Change.</li><li><b>Daily routine.</b> Tap <i>Start today's session</i>: it runs the sentence decks, word decks and a story in order and rates you as you go. Read and listen to stories any time; what you look up feeds your reviews.</li></ol>
     <div class="tools" style="justify-content:flex-start"><button class="btn main" id="tourPlace">Take the placement test</button><button class="btn" id="tourTarget">Set my target</button><button class="btn" id="tourSkip">Skip</button></div></div></div>`;return}
   const pct=Math.min(100,Math.round(100*done/goal));
-  const rows=[["sent","Sentences to read",d.sent,d.sentDue+" due · "+d.sentNew+" new","#read","sent"],["lis","Sentences to hear",d.lis,d.lisDue+" due · "+d.lisNew+" new","#listen","sent"],["read","Words: read",d.read,"see it, recall it","#words","read"],["hear","Words: hear",d.hear,"hear it, pick the meaning","#words","hear"],["say","Words: say",d.say,"pronunciation drills","#words","say"],["write","Words: write",d.write,"meaning → pinyin","#words","write","py"],["hand","Characters: write",d.hand,"by hand, stroke by stroke","#words","write","hand"],["gram","Grammar drill",d.gram,"fill the blank · 2025 syllabus points","#words","gram"]];
+  const rows=[["sent","Sentences to read",d.sent,d.sentDue+" due · "+d.sentNew+" new","#read","sent"],["lis","Sentences to hear",d.lis,d.lisDue+" due · "+d.lisNew+" new","#listen","sent"],["read","Words: read",d.read,"see it, recall it","#words","read"],["hear","Words: hear",d.hear,"hear it, pick the meaning","#words","hear"],["say","Words: say",d.say,"pronunciation drills","#words","say"],["write","Words: write",d.write,"meaning → pinyin","#words","write","py"],["hand","Characters: write",d.hand,"by hand, stroke by stroke","#words","write","hand"],["gram","Grammar drill",d.gram,"fill the blank · 2025 syllabus points","#words","gram"],["fix","Fix it",d.fix,"one error, six steps","#words","say",null,"fix"],["cad","Cadence practice",d.cad,"read in natural groups, at pace","#words","say",null,"cad"]];
   el.innerHTML=`<div class="today">
     <div class="tophero"><div><div class="big2">${total}</div><div class="lbl">to do today</div></div><div class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" class="r0"/><circle cx="18" cy="18" r="15.5" class="r1" style="stroke-dasharray:${pct} 100"/></svg><div class="rt"><b>${done}</b><span>of ${goal}</span></div></div><div><div class="big2">${sk}</div><div class="lbl">day streak</div></div></div>
     ${total?`<button class="btn main start" id="startSess">${session?"Continue session":"Start today's session"}</button><p class="hint" style="margin-top:4px">Runs every deck below in order and moves on by itself.</p>`:`<div class="card done" style="padding:18px"><div class="zh">今天完成了</div><p>Nothing due right now. Read or listen to a story, or come back tomorrow for the next reviews.</p></div>`}
-    <div class="dlist">${rows.map(([k,n,c,sub,h,m,ws])=>`<button class="drow${c?"":" dim"}" data-go="${h}" data-gm="${m}"${ws?` data-wsub="${ws}"`:""}><span class="dn">${n}<small>${sub}</small></span><span class="dc">${c}</span></button>`).join("")}</div>
+    <div class="dlist">${rows.map(([k,n,c,sub,h,m,ws,ss])=>`<button class="drow${c?"":" dim"}" data-go="${h}" data-gm="${m}"${ws?` data-wsub="${ws}"`:""}${ss?` data-sub="${ss}"`:""}><span class="dn">${n}<small>${sub}</small></span><span class="dc">${c}</span></button>`).join("")}</div>
     <div class="dlist" style="margin-top:8px"><button class="drow${d.storiesDue||d.storiesUnread?"":" dim"}" data-go="#listen" data-gm="story"><span class="dn">Listen to a story<small>${d.storiesDue?d.storiesDue+" due for a re-listen":d.storiesUnread?d.storiesUnread+" not yet heard":"all heard"}</small></span><span class="dc">${d.storiesDue||d.storiesUnread||""}</span></button><button class="drow" data-go="#read" data-gm="story"><span class="dn">Read a story<small>silent, or aloud with grading</small></span><span class="dc">›</span></button></div>
     ${(()=>{const t=tgt(),extra=[];if(t.fw==="dlpt"){extra.push(`<button class="drow" data-go="#listen" data-gm="dlpt"><span class="dn">DLPT listening passage<small>one hearing, timed questions · ILR ${t.listen}</small></span><span class="dc">›</span></button>`);extra.push(`<button class="drow" data-go="#read" data-gm="dlpt"><span class="dn">DLPT reading passage<small>timed, no lookups · ILR ${t.read}</small></span><span class="dc">›</span></button>`)}if(t.fw==="opi")extra.push(`<button class="drow" data-go="#words" data-gm="say" data-sub="opi"><span class="dn">OPI speaking prompt<small>talk for ${OPI_LIMIT[t.speak]||60}s · ILR ${t.speak}</small></span><span class="dc">›</span></button>`);const lc=leechList().length;if(lc)extra.push(`<button class="drow dim" data-go="#progress"><span class="dn">Parked after repeated misses<small>relearn them from Progress</small></span><span class="dc">${lc}</span></button>`);return extra.length?`<div class="dlist" style="margin-top:8px">${extra.join("")}</div>`:""})()}
     <div class="tline"><span>${esc(targetText())}</span><span><button class="back" id="plStart">Placement test</button> <button class="back" id="tgtEdit">${showTarget?"Done":"Change"}</button></span></div>
@@ -4249,7 +4778,7 @@ function route(){
   const h=location.hash,v=h==="#progress"?"prog":h==="#listen"?"listen":h==="#words"?"words":h==="#read"?"read":"today";
   abandonRec();
   if(OP&&OP.phase==="speak"){OP.stopping=true;opiFinish()}
-  rpAbort();
+  rpAbort();if(typeof cadStop==="function")cadStop(true);
   stopSpeech();cancelAuto();
   $("todayS").hidden=v!=="today";$("read").hidden=v!=="read";$("listen").hidden=v!=="listen";$("words").hidden=v!=="words";$("prog").hidden=v!=="prog";$("lvChips").hidden=v==="prog"||v==="words"||v==="today";
   $("tToday").classList.toggle("on",v==="today");$("tRead").classList.toggle("on",v==="read");$("tListen").classList.toggle("on",v==="listen");$("tWords").classList.toggle("on",v==="words");$("tProg").classList.toggle("on",v==="prog");
