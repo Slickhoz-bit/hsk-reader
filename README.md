@@ -8,7 +8,7 @@ A spaced-repetition Chinese learning app built around the HSK levels. Each word 
 - **Words:** one deck per skill plus a mastery view; under Say, pronunciation drills, tone minimal-pair drills and OPI-style speaking prompts with a transcript and band estimate.
 - **Progress:** stats, parked leeches, speech check, voice and speed, theme, auto-rating, backup and restore, updates.
 
-Content: about 650 sentences and 30 stories, written for the app. Every sentence, story and word carries two grades: the HSK 2.0 level it was written for, and its HSK 3.0 level computed against the 2025 《HSK 考试大纲》 vocabulary syllabus (the nine-level test in force from July 2026); a Level-scale switch chooses which one the app uses, and both map to ILR levels; stories are written as ILR-style tasks (notices and schedules at 0+, announcements at 1+, reports at 2, analysis at 2+) with DLPT-style questions.
+Content: about 735 sentences and 52 stories, written for the app (the HSK 3.0 level-2 and band 7–9 stories follow the task and topic lists of the 2025 syllabus). Every sentence, story and word carries two grades: the HSK 2.0 level it was written for, and its HSK 3.0 level computed against the 2025 《HSK 考试大纲》 vocabulary syllabus (the nine-level test in force from July 2026); a Level-scale switch chooses which one the app uses, and both map to ILR levels; stories are written as ILR-style tasks (notices and schedules at 0+, announcements at 1+, reports at 2, analysis at 2+) with DLPT-style questions.
 
 Everything runs on the phone. Progress stays on the phone (use Back up before switching phones).
 
