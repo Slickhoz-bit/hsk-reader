@@ -1,0 +1,98 @@
+name: Build HSK Reader and publish update
+
+# Every push to main builds the APK, publishes it as the "latest" release, and
+# promotes the page + version info to the "release" branch, which phones check for updates.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  HSK_KEY_ALIAS: hsk
+  HSK_KEYSTORE_PASSWORD: hskreader-release
+  HSK_KEY_PASSWORD: hskreader-release
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check signing secret
+        env:
+          KS_B64: ${{ secrets.HSK_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KS_B64" ]; then
+            echo "::error::The HSK_KEYSTORE_B64 secret is missing. Add it under Settings > Secrets and variables > Actions, then re-run."
+            exit 1
+          fi
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "HSK_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Read versions
+        id: v
+        run: |
+          CODE=$(grep -oP 'versionCode \K[0-9]+' app/build.gradle)
+          NAME=$(grep -oP "versionName '\K[^']+" app/build.gradle)
+          PAGE=$(grep -oP 'name="hsk-page-version" content="\K[0-9]+' app/src/main/assets/index.html)
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"; echo "name=$NAME" >> "$GITHUB_OUTPUT"; echo "page=$PAGE" >> "$GITHUB_OUTPUT"
+          echo "App $NAME (code $CODE), page $PAGE"
+
+      - name: Build APK
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - name: Collect APK
+        run: cp app/build/outputs/apk/release/app-release.apk HSK-Reader.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HSK-Reader-apk
+          path: HSK-Reader.apk
+
+      - name: Publish APK to the "latest" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --cleanup-tag -y || true
+          gh release create latest HSK-Reader.apk \
+            --title "HSK Reader ${{ steps.v.outputs.name }}" \
+            --notes "Version ${{ steps.v.outputs.name }} (build ${{ steps.v.outputs.code }}), page ${{ steps.v.outputs.page }}. Download HSK-Reader.apk on your Android phone and open it to install."
+
+      - name: Promote page and version info to the release branch
+        run: |
+          mkdir -p /tmp/rel
+          cp app/src/main/assets/index.html /tmp/rel/index.html
+          cat > /tmp/rel/version.json <<EOF
+          {"pageVersion": ${{ steps.v.outputs.page }},
+           "apkVersionCode": ${{ steps.v.outputs.code }},
+           "apkVersionName": "${{ steps.v.outputs.name }}",
+           "apkUrl": "https://github.com/${{ github.repository }}/releases/download/latest/HSK-Reader.apk",
+           "pageUrl": "https://raw.githubusercontent.com/${{ github.repository }}/release/index.html",
+           "notes": "Built from ${GITHUB_SHA::7}"}
+          EOF
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git fetch origin release || true
+          if git show-ref --verify --quiet refs/remotes/origin/release; then
+            git checkout release
+          else
+            git checkout --orphan release
+            git rm -rf . >/dev/null 2>&1 || true
+          fi
+          cp /tmp/rel/index.html /tmp/rel/version.json .
+          git add index.html version.json
+          git commit -m "Release page ${{ steps.v.outputs.page }}, app ${{ steps.v.outputs.name }}" || echo "nothing to release"
+          git push origin release
