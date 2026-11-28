@@ -1,0 +1,48 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.hskreader.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.hskreader.app'
+        minSdk 26
+        targetSdk 34
+        versionCode 7
+        versionName '1.6'
+    }
+
+    // A fixed release key, so new builds install over old ones.
+    // The GitHub workflow sets these from the HSK_KEYSTORE_B64 secret; the local build script sets them too.
+    def ks = System.getenv('HSK_KEYSTORE_FILE')
+    signingConfigs {
+        release {
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('HSK_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('HSK_KEY_ALIAS')
+                keyPassword System.getenv('HSK_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig ks ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        // Lint warnings shouldn't stop the APK from being built.
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}
