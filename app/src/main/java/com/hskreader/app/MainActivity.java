@@ -27,6 +27,8 @@ import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.speech.tts.Voice;
 import android.webkit.JavascriptInterface;
+import android.webkit.PermissionRequest;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -101,6 +103,7 @@ public class MainActivity extends Activity {
     private boolean listening = false;
     private boolean dialogOpen = false;
     private boolean pendingListen = false;
+    private PermissionRequest pendingWebPermission = null;   // the page asked for the microphone (getUserMedia)
     private boolean pendingDiag = false;
 
     // Speech check
@@ -159,6 +162,20 @@ public class MainActivity extends Activity {
                 Log.i("HSK", "page loaded " + url);
                 if (autoDiag) web.postDelayed(() -> { web.evaluateJavascript("location.hash='#progress'", null); beginDiag(); }, 1500);
             }
+        });
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override public void onPermissionRequest(PermissionRequest request) {
+                boolean audioOnly = true;
+                for (String r : request.getResources()) if (!PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r)) audioOnly = false;
+                if (!audioOnly) { request.deny(); return; }
+                if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                    request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+                } else {
+                    pendingWebPermission = request;
+                    requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_MIC);
+                }
+            }
+            @Override public void onPermissionRequestCanceled(PermissionRequest request) { if (pendingWebPermission == request) pendingWebPermission = null; }
         });
         prefs = getSharedPreferences("hsk", MODE_PRIVATE);
         builtinPage = pageVersionOf(readAsset("index.html", 4096));
@@ -368,8 +385,11 @@ public class MainActivity extends Activity {
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, lang);
         i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
         i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
-        i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+        i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5);
         i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2000L);
+        if (Build.VERSION.SDK_INT >= 33) {
+            i.putExtra(RecognizerIntent.EXTRA_ENABLE_FORMATTING, RecognizerIntent.FORMATTING_OPTIMIZE_QUALITY);
+        }
         return i;
     }
 
@@ -406,6 +426,10 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void discardPage() { runOnUiThread(() -> discardDownloadedPage("Using the content built into this version.")); }
 
         @JavascriptInterface public void speechCheck() { runOnUiThread(MainActivity.this::beginDiag); }
+        /** Android 13+: report the on-device recognizer's language packs (event "support"). */
+        @JavascriptInterface public void recognitionSupport() { runOnUiThread(MainActivity.this::recognitionSupport); }
+        /** Android 13+: ask the system to download the Chinese on-device pack. */
+        @JavascriptInterface public void downloadModel() { runOnUiThread(MainActivity.this::downloadModel); }
 
         /** A silent copy of the learner's progress, kept in the app's files (part of Android's app backup). */
         @JavascriptInterface public void persist(String json) {
@@ -623,6 +647,10 @@ public class MainActivity extends Activity {
         if (ok && pendingDiag) beginDiag();
         if (!ok && pendingListen) { emit("error", "not_granted"); emit("end", ""); }
         if (!ok && pendingDiag) emit("diag", "{\"error\":\"Microphone permission was refused.\"}");
+        if (pendingWebPermission != null) {
+            try { if (ok) pendingWebPermission.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE}); else pendingWebPermission.deny(); } catch (Exception ignored) { }
+            pendingWebPermission = null;
+        }
         pendingListen = false;
         pendingDiag = false;
     }
@@ -631,6 +659,55 @@ public class MainActivity extends Activity {
         if (b == null) return "";
         ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
         return (r == null || r.isEmpty() || r.get(0) == null) ? "" : r.get(0);
+    }
+
+    /** All N-best strings with the recognizer's confidence for each (only the first is usually meaningful), as JSON. */
+    private static String alternatives(Bundle b) {
+        JSONArray out = new JSONArray();
+        if (b == null) return out.toString();
+        ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+        float[] c = b.getFloatArray(SpeechRecognizer.CONFIDENCE_SCORES);
+        if (r != null) for (int k = 0; k < r.size(); k++) {
+            if (r.get(k) == null) continue;
+            JSONObject o = new JSONObject();
+            try { o.put("t", r.get(k)); o.put("c", c != null && k < c.length ? Math.round(c[k] * 100) / 100.0 : JSONObject.NULL); } catch (Exception ignored) { }
+            out.put(o);
+        }
+        return out.toString();
+    }
+
+    /** Android 13+: which languages the on-device recognizer has installed, and start a download of the Chinese pack. */
+    private void recognitionSupport() {
+        if (Build.VERSION.SDK_INT < 33) { emit("support", "{\"api\":false}"); return; }
+        try {
+            SpeechRecognizer r = SpeechRecognizer.isOnDeviceRecognitionAvailable(this) ? SpeechRecognizer.createOnDeviceSpeechRecognizer(this) : SpeechRecognizer.createSpeechRecognizer(this);
+            Intent i = requestFor(0);
+            r.checkRecognitionSupport(i, getMainExecutor(), new android.speech.RecognitionSupportCallback() {
+                @Override public void onSupportResult(android.speech.RecognitionSupport s) {
+                    JSONObject o = new JSONObject();
+                    try {
+                        o.put("api", true);
+                        o.put("installed", new JSONArray(s.getInstalledOnDeviceLanguages()));
+                        o.put("pending", new JSONArray(s.getPendingOnDeviceLanguages()));
+                        o.put("supported", new JSONArray(s.getSupportedOnDeviceLanguages()));
+                        o.put("online", new JSONArray(s.getOnlineLanguages()));
+                    } catch (Exception ignored) { }
+                    emit("support", o.toString());
+                    try { r.destroy(); } catch (Exception ignored) { }
+                }
+                @Override public void onError(int err) { emit("support", "{\"api\":true,\"error\":" + err + "}"); try { r.destroy(); } catch (Exception ignored) { } }
+            });
+        } catch (Exception e) { emit("support", "{\"api\":true,\"error\":\"" + e.getClass().getSimpleName() + "\"}"); }
+    }
+
+    private void downloadModel() {
+        if (Build.VERSION.SDK_INT < 33) return;
+        try {
+            SpeechRecognizer r = SpeechRecognizer.isOnDeviceRecognitionAvailable(this) ? SpeechRecognizer.createOnDeviceSpeechRecognizer(this) : SpeechRecognizer.createSpeechRecognizer(this);
+            r.triggerModelDownload(requestFor(0));
+            emit("support", "{\"api\":true,\"download\":\"started\"}");
+            web.postDelayed(() -> { try { r.destroy(); } catch (Exception ignored) { } }, 30000);
+        } catch (Exception e) { emit("support", "{\"api\":true,\"error\":\"" + e.getClass().getSimpleName() + "\"}"); }
     }
 
     private class Listener implements RecognitionListener {
@@ -662,6 +739,7 @@ public class MainActivity extends Activity {
             listening = false;
             preferredMode = mode;
             emit("recognizer", modeName(mode));
+            emit("alts", alternatives(b));
             emit("final", first(b));
             emit("end", "");
         }
@@ -746,7 +824,7 @@ public class MainActivity extends Activity {
         try {
             JSONObject o = new JSONObject();
             o.put("device", Build.MANUFACTURER + " " + Build.MODEL + ", Android " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")");
-            o.put("app", "2.1");
+            o.put("app", "2.2");
             o.put("services", new JSONArray(serviceNames));
             o.put("google", googleService != null ? googleService.getPackageName() : "none");
             o.put("dialog", dialogAvailable);

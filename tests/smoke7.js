@@ -13,7 +13,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));const zh=el=>el.textContent.repl
   click('[data-rm="story"]');click('[data-story="t0"]');
   click('[data-sm="aloud"]');console.log('aloud: cur sentence:',zh(d.querySelector('.sen.cur')),'| controls:',txt('.sctl .meta'),'| mic:',txt('#smic'));
   click('#smic');console.log('listening, live:',txt('#rStory #live'));
-  ev('final','我叫王小名');ev('end','');
+  ev('final','我叫王小命');ev('end','');
   console.log('after s1:',txt('.sctl .sumline'),'| auto:',!!d.querySelector('.sctl .auto'),'| marks:',[...d.querySelectorAll('.sen.cur .w')].map(b=>b.textContent+':'+(b.className.match(/ok|part|miss/)||[''])[0]).join(' '));
   click('.sen.cur .w[data-i="2"]');console.log('sheet cmp rows:',d.querySelectorAll('.sheet .cmpr').length,'| auto cancelled:',!d.querySelector('.sctl .auto'));
   click('#sNext');console.log('moved to:',txt('.sctl .meta').slice(0,20),zh(d.querySelector('.sen.cur')));

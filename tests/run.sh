@@ -11,4 +11,7 @@ for t in smoke*.js; do
     echo "FAIL $t (exit $code)"; echo "$out" | grep -v "^\[hsk\]" | tail -15; rc=1
   else echo "ok   $t"; fi
 done
+# tone verifier harness (synthetic speakers; thresholds inside the script)
+out=$(timeout 600 node tone_harness.js 2>&1); code=$?
+if [ $code -ne 0 ]; then echo "FAIL tone_harness.js (exit $code)"; echo "$out" | tail -5; rc=1; else echo "ok   tone_harness.js  $(echo "$out" | tail -1)"; fi
 exit $rc
