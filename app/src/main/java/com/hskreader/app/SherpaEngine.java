@@ -64,6 +64,7 @@ class SherpaEngine {
     private float[] lastPcm = new float[0];
     private volatile boolean installing = false;
     private static Boolean libOk = null;
+    private static String libErr = "";
 
     SherpaEngine(File filesDir, Listener out) { this.root = new File(filesDir, "models"); this.out = out; }
 
@@ -71,9 +72,10 @@ class SherpaEngine {
     static synchronized boolean libAvailable() {
         if (libOk != null) return libOk;
         try { System.loadLibrary("sherpa-onnx-jni"); libOk = true; }
-        catch (Throwable t) { Log.w("HSK", "sherpa-onnx library unavailable: " + t); libOk = false; }
+        catch (Throwable t) { Log.w("HSK", "sherpa-onnx library unavailable: " + t); libOk = false; libErr = String.valueOf(t.getMessage() == null ? t : t.getMessage()); }
         return libOk;
     }
+    static String libError() { libAvailable(); return libErr; }
 
     File dir(String id) { return new File(root, id); }
     boolean installed(String id) {
@@ -91,7 +93,7 @@ class SherpaEngine {
     String status() {
         JSONObject o = new JSONObject();
         try {
-            o.put("lib", libAvailable()); o.put("ready", ready()); o.put("fa", faReady()); o.put("tone", toneReady()); o.put("loading", loading); o.put("installing", installing);
+            o.put("lib", libAvailable()); o.put("libError", libError()); o.put("abi", android.os.Build.SUPPORTED_ABIS.length > 0 ? android.os.Build.SUPPORTED_ABIS[0] : ""); o.put("ready", ready()); o.put("fa", faReady()); o.put("tone", toneReady()); o.put("loading", loading); o.put("installing", installing);
             JSONObject m = new JSONObject();
             m.put(ASR_ID, installed(ASR_ID)); m.put(FA_ID, installed(FA_ID)); m.put(TONE_ID, installed(TONE_ID));
             o.put("models", m);

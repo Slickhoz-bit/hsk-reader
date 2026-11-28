@@ -11,8 +11,8 @@ android {
         applicationId 'com.hskreader.app'
         minSdk 26
         targetSdk 34
-        versionCode 15
-        versionName '2.4'
+        versionCode 16
+        versionName '2.5'
         // sherpa-onnx native libraries (fetched by CI into app/src/main/jniLibs) exist for these ABIs
         ndk { abiFilters 'arm64-v8a', 'x86_64' }
     }
@@ -54,6 +54,8 @@ android {
 }
 
 dependencies {
-    // onnxruntime Java API for the tone/phone classifier; its libonnxruntime.so also serves sherpa-onnx-jni (built against 1.27.1; same API version)
-    implementation 'com.microsoft.onnxruntime:onnxruntime-android:1.27.0'
+    // onnxruntime Java API + native library for the tone/phone classifier. It must be the exact build sherpa-onnx-jni was linked
+    // against (1.27.1: the JNI library imports the versioned symbol OrtGetApiBase@VERS_1.27.1, which Maven's 1.27.0 lacks),
+    // so CI fetches csukuangfj's onnxruntime-android-1.27.1 package and repacks it as this AAR.
+    implementation files('libs/onnxruntime-android-1.27.1.aar')
 }

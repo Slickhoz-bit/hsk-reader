@@ -71,10 +71,15 @@ jobs:
           mkdir -p /tmp/sherpa && tar xjf /tmp/sherpa-android.tar.bz2 -C /tmp/sherpa
           for abi in arm64-v8a x86_64; do
             mkdir -p app/src/main/jniLibs/$abi
-            # libonnxruntime.so comes from the onnxruntime-android AAR (1.27.0; the JNI library was built against 1.27.1, same API version)
+            # libonnxruntime.so comes with the onnxruntime AAR below (the same 1.27.1 build this JNI library was linked against)
             cp /tmp/sherpa/jniLibs/$abi/libsherpa-onnx-jni.so app/src/main/jniLibs/$abi/
           done
           ls -la app/src/main/jniLibs/*/
+          # onnxruntime 1.27.1 Java API + native libraries (an unpacked AAR), repacked as app/libs/onnxruntime-android-1.27.1.aar
+          ORT_VER=1.27.1
+          curl -sSL -o /tmp/ort.zip "https://github.com/csukuangfj/onnxruntime-libs/releases/download/v$ORT_VER/onnxruntime-android-$ORT_VER.zip"
+          rm -rf /tmp/ort && mkdir -p /tmp/ort app/libs && (cd /tmp/ort && unzip -q /tmp/ort.zip && rm -rf headers jni/x86 jni/armeabi-v7a && zip -q -r "$GITHUB_WORKSPACE/app/libs/onnxruntime-android-$ORT_VER.aar" .)
+          ls -la app/libs/
 
       - name: Build APK
         run: gradle assembleRelease --no-daemon --stacktrace

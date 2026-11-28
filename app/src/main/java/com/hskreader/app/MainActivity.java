@@ -528,7 +528,7 @@ public class MainActivity extends Activity {
                 JSONObject o = new JSONObject();
                 o.put("app", myVersionName()); o.put("code", myVersionCode()); o.put("page", effectivePage());
                 o.put("builtin", builtinPage); o.put("downloaded", prefs.getInt("pageVersion", 0)); o.put("usingDownloaded", usingDownloaded);
-                o.put("engine", useSherpa() ? "sherpa" : "google"); o.put("sherpaLib", SherpaEngine.libAvailable());
+                o.put("engine", useSherpa() ? "sherpa" : "google"); o.put("sherpaLib", SherpaEngine.libAvailable()); o.put("sherpaLibError", SherpaEngine.libError());
                 return o.toString();
             } catch (Exception e) { return "{}"; }
         }
@@ -901,7 +901,7 @@ public class MainActivity extends Activity {
         try {
             JSONObject o = new JSONObject();
             o.put("device", Build.MANUFACTURER + " " + Build.MODEL + ", Android " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")");
-            o.put("app", "2.4");
+            o.put("app", "2.5");
             o.put("services", new JSONArray(serviceNames));
             o.put("google", googleService != null ? googleService.getPackageName() : "none");
             o.put("dialog", dialogAvailable);
