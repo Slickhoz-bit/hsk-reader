@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="hsk-page-version" content="16">
+<meta name="hsk-page-version" content="17">
 <title>HSK Reading SRS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Manrope:wght@400;600;700&display=swap">
@@ -4407,7 +4407,7 @@ function coachDraw(root){const el=root&&root.querySelector?root.querySelector(".
 function renderAsrRow(){
   const row=$("asrRow");if(!row)return;const st=asrStatus();if(!st){row.hidden=true;return}row.hidden=false;
   const info=$("asrInfo"),tools=$("asrTools");const inst=st.models&&st.models["asr-zh-14M"],fa=st.models&&st.models["fa-zh"],tone=st.models&&st.models["tone-zh"];
-  let txt=!st.lib?"This phone can't run the on-device engine (unsupported processor).":st.installing?"Installing…":inst?(st.ready?"On-device recognizer ready"+(st.fa?" with syllable alignment":" (aligner not loaded)")+(st.tone?" and the sound check":tone?" (sound model not loaded)":""):"Installed; loading…"):"Not installed. Recognition without Google, with per-character timing and confidence; the aligner places each syllable so tones and pace are checked after you read aloud, and a sound model judges each syllable's tone, initial and final by ear. About 85 MB, once.";
+  let txt=!st.lib?(st.libError?"The on-device engine's library didn't load on this phone ("+(st.abi?st.abi+"; ":"")+st.libError.slice(0,160)+"). An app update usually fixes this — check Updates above, and send this message to the developer if it persists.":"This phone can't run the on-device engine (unsupported processor).")+(st.models&&st.models["asr-zh-14M"]?" The downloaded models are still here.":""):st.installing?"Installing…":inst?(st.ready?"On-device recognizer ready"+(st.fa?" with syllable alignment":" (aligner not loaded)")+(st.tone?" and the sound check":tone?" (sound model not loaded)":""):"Installed; loading…"):"Not installed. Recognition without Google, with per-character timing and confidence; the aligner places each syllable so tones and pace are checked after you read aloud, and a sound model judges each syllable's tone, initial and final by ear. About 85 MB, once.";
   if(inst&&!tone&&!st.installing&&st.lib)txt+=" Add the sound model (≈25 MB) to have tones and initials/finals judged by ear as well as by pitch.";
   if(st.bytes)txt+=" · "+Math.round(st.bytes/1048576)+" MB on this phone";
   if(asrProgress)txt=asrProgress;
