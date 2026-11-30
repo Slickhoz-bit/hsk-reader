@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="hsk-page-version" content="20">
+<meta name="hsk-page-version" content="21">
 <title>HSK Reading SRS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Manrope:wght@400;600;700&display=swap">
@@ -298,7 +298,7 @@ select#voiceSel{max-width:200px;font:inherit;padding:8px 10px;border-radius:10px
     <div id="updBox" hidden><p class="msg" id="updMsg" style="text-align:left"></p><div class="tools" id="updTools" style="justify-content:flex-start"></div></div>
     <h2>Speech</h2>
     <div class="set" id="voiceRow" hidden><span>Chinese voice<br><small class="hint" style="display:block;text-align:left">Used for sentences, stories and drills. Add more voices in Android Settings › Text-to-speech.</small></span><div class="seg"><select id="voiceSel" aria-label="Chinese voice"></select><button class="btn" id="voiceTest">Test</button></div></div>
-    <div class="set" id="hvptRow"><span>Voice variety in tone drills<br><small class="hint" style="display:block;text-align:left" id="hvptInfo">Hear-and-pick items use different voices, pitches and speeds on purpose: tones are relative to each speaker's range, and training on several talkers is what makes tone perception carry over to real people.</small></span><button class="chip" id="hvptT"></button></div>
+    <div class="set" id="hvptRow"><span>Voice variety<br><small class="hint" style="display:block;text-align:left" id="hvptInfo">Hear-and-pick items and the listening deck use different voices, pitches and speeds on purpose: tones are relative to each speaker's range, and training on several talkers is what makes tone perception carry over to real people.</small></span><button class="chip" id="hvptT"></button></div>
     <div class="set"><span>Speech speed</span><div class="seg" id="rateSeg"></div></div>
     <div class="set" id="asrRow" hidden><span>On-device recognition &amp; tone check<br><small class="hint" style="text-align:left;display:block" id="asrInfo"></small></span><div class="seg" id="asrTools"></div></div>
     <div class="set" id="diagRow" hidden><span>Speech check<br><small class="hint" style="text-align:left;display:block">Tries every speech recognizer on this phone with Chinese and reports what each one said. Takes up to a minute; stay quiet or talk, either is fine.</small></span><button class="btn" id="diagBtn">Run speech check</button></div>
@@ -2201,7 +2201,7 @@ function render(){
   if(result&&result.coach)raf(()=>coachDraw($("stage")));
 }
 function renderProg(){
-  renderLabRow();
+  renderLabRow();if(NATIVE&&NATIVE.asrStatus)renderAsrRow();
   const t=today(),seen=Object.values(S.cards);
   const due=CARDS.filter(c=>S.cards[c.id]&&S.cards[c.id].due<=t).length;
   const totalW=Object.keys(WORDS).length,known=Object.keys(WORDS).filter(h=>S.words[h]&&S.words[h].last===1).length;
@@ -3356,7 +3356,7 @@ function makeOpts(c){
   const same=shuffle(CARDS.filter(x=>diff(x)&&cardLv(x)===cardLv(c))),rest=shuffle(CARDS.filter(x=>diff(x)&&cardLv(x)!==cardLv(c)&&Math.abs(cardLv(x)-cardLv(c))<=1));
   return shuffle([c,...[...same,...rest].slice(0,3)]).map(x=>x.id);
 }
-function newL(){cancelAuto();L={plays:0,done:false,pick:-1,opts:lcur?makeOpts(lcur):[],res:null,typed:"",score:0,manual:false}}
+function newL(){cancelAuto();if(lcur)lcur.tk=null;L={plays:0,done:false,pick:-1,opts:lcur?makeOpts(lcur):[],res:null,typed:"",score:0,manual:false}}
 function lNewLeft(){return Math.max(0,S.set.per-(S.lnd.day===today()?S.lnd.n:0))}
 function buildL(){
   const t=today();
@@ -3365,7 +3365,7 @@ function buildL(){
   lq=[];due.forEach((c,i)=>{lq.push(c);if(i%3===2&&n.length)lq.push(n.shift())});lq.push(...n);
   lcur=lq.shift()||null;newL();
 }
-function play(slow){if(!lcur)return;if(autoTimer&&autoWhat==="listen"){cancelAuto();renderL()}L.plays++;speak(zhText(lcur),slow);const pc=$("pc");if(pc)pc.textContent="Played "+L.plays+"×"}
+function play(slow){if(!lcur)return;if(autoTimer&&autoWhat==="listen"){cancelAuto();renderL()}L.plays++;if(varOn()&&varAvailable())speakVar(zhText(lcur),slow,lcur);else speak(zhText(lcur),slow);const pc=$("pc");if(pc)pc.textContent="Played "+L.plays+"×"}
 function answerMC(i){if(L.done)return;L.pick=i;L.done=true;const ok=L.opts[i]===lcur.id;L.score=ok?(L.plays<=2?100:85):0;afterAnswer()}
 function answerType(text){if(L.done)return;L.typed=text;L.res=gradePy(lcur,text);L.score=L.res.score;L.done=true;afterAnswer()}
 function afterAnswer(){L.manual=false;if(S.set.auto)startAuto("listen",3500,()=>rateL(suggestL()));renderL()}
@@ -4236,14 +4236,21 @@ let FX=null,fxAudio=null;
 function fxStart(it){cadStop(true);FX={it,step:1,word:WORDS[it.h],picks:[],pi:0,play:null,tries:0,res:null,phraseRes:null,done:false,why:false};const type=it.type;const seen=S.fx.seen[type];FX.full=!seen;if(!seen)S.fx.seen[type]=today();fxBuildPicks();renderFix();window.scrollTo({top:0})}
 function fxBuildPicks(){const c=CUES[FX.it.type]||CUES.other;const pairs=c.pairs.length?c.pairs:[];FX.picks=[];for(let i=0;i<6&&pairs.length;i++){const p=pairs[Math.floor(Math.random()*pairs.length)];const which=Math.random()<0.5?0:2;FX.picks.push({zh:p[which],py:p[which+1],opts:[[p[0],p[1]],[p[2],p[3]]],ans:which?1:0,got:null})}if(!FX.picks.length)FX.step=3}
 function fxCtx(){const W=FX.word,h=FX.it.h;return{card:FX.step===4&&FX.sent?FX.sent:{id:"fx:"+h,toks:[{h,p:W.p,m:W.m}],en:W.m},root:"#rPractice",render:renderFix,done:g=>{if(!FX)return;if(!g){renderFix();return}
-  if(FX.step===3){FX.tries++;const d=g.detail&&g.detail[0]||[];const x=d[FX.it.k];const clean=g.speech>=100||(x&&x.kind==="match");FX.res={clean,g,x};if(canSpeak())setTimeout(()=>speak(h,false),400)}
+  FX.ab=null;
+  if(FX.step===3){FX.tries++;const d=g.detail&&g.detail[0]||[];const x=d[FX.it.k];const clean=g.speech>=100||(x&&x.kind==="match");FX.res={clean,g,x};if(canSpeak()&&!fxPcm())setTimeout(()=>speak(h,false),400)}
   else{FX.tries++;const ti=FX.sent.toks.findIndex(t=>t.h===h);const mark=g.marks&&ti>=0?g.marks[ti]:null;FX.phraseRes={clean:mark!=null&&mark>=.99,g}}
   renderFix()}}}
 const fxToneType=t=>/^t|^half3|^sandhi|^neutral/.test(t);
 async function fxRecord(){if(!FX||FX.rec)return;stopSpeech();FX.rec=true;FX.err="";renderFix();let spoke=false,last=0,t0=Date.now();
   const ok=await auStart(l=>{const m=$("fxLvl");if(m)m.style.width=Math.min(100,l*600)+"%";const now=Date.now();if(l>0.012){spoke=true;last=now}if(spoke&&now-last>1200&&now-t0>1200)fxStopRec();else if(now-t0>12000)fxStopRec()});
   if(!ok){FX.rec=false;FX.err="Couldn't use the microphone here.";renderFix()}}
-function fxStopRec(){if(!FX||!FX.rec)return;const a=auStop();FX.rec=false;FX.tries++;
+/* the learner's last take as audio, from the in-page recorder or the on-device engine */
+function fxPcm(){if(auResult&&auResult.pcm&&auResult.pcm.length>1600)return{pcm:auResult.pcm,sr:auResult.sr||AN.SR};if(heardPcm&&heardPcm.length>1600)return{pcm:heardPcm,sr:AN.SR};return null}
+function playPcm(pcm,sr,cb){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw 0;const ac=new AC();const buf=ac.createBuffer(1,pcm.length,sr);buf.getChannelData(0).set(pcm);const src=ac.createBufferSource();src.buffer=buf;src.connect(ac.destination);let done=false;const fin=()=>{if(done)return;done=true;try{ac.close()}catch(e){}if(cb)cb()};src.onended=fin;setTimeout(fin,pcm.length/sr*1000+400);src.start()}catch(e){if(cb)cb()}}
+/* model → you → model: the self-comparison before the verdict (the active ingredient in the studies that improved production) */
+function fxPlayAB(){if(!FX)return;const a=fxPcm();const text=FX.step===4&&FX.sent?FX.sent.toks.map(t=>t.h).join(""):FX.it.h;stopSpeech();FX.abPlaying=true;renderFix();
+  speakThen(text,()=>{if(!a){FX.abPlaying=false;renderFix();return}setTimeout(()=>playPcm(a.pcm,a.sr,()=>setTimeout(()=>{speak(text,false);setTimeout(()=>{FX.abPlaying=false;renderFix()},600+[...text].length*260)},150)),200)})}
+function fxStopRec(){if(!FX||!FX.rec)return;const a=auStop();FX.rec=false;FX.tries++;FX.ab=null;
   const h=FX.it.h,W=FX.word,inPhrase=FX.step===4&&FX.sent;const text=inPhrase?FX.sent.toks.map(t=>t.h).join(""):h;
   const toks=inPhrase?FX.sent.toks:[{h,p:W.p,m:W.m}];const ck=chunkSentence(toks);
   if(!a||a.dur<0.3){FX.res={clean:false,none:true};renderFix();return}
@@ -4286,7 +4293,9 @@ function renderFix(){
   else if(FX.step===3||FX.step===4){const inPhrase=FX.step===4;const r=inPhrase?FX.phraseRes:FX.res;const lst=listening&&LC&&LC.root==="#rPractice";
     const text=inPhrase?`<div class="zh" lang="zh-CN">${FX.sent.toks.map(t=>t.p?(t.h===it.h?`<mark>${esc(t.h)}</mark>`:esc(t.h)):`<span class="p">${esc(t.h)}</span>`).join("")}</div><div class="en">${esc(FX.sent.en)}</div>`:`<div class="big" lang="zh-CN">${[...it.h].map((ch,i)=>i===it.k?`<mark>${ch}</mark>`:ch).join("")}</div><div class="py" style="font-size:24px">${esc(W.p)}</div>`;
     const verdict=!r?"":r.none?`<div class="msg">Nothing heard — try again.</div>`:r.clean?`<div class="verdict" style="color:var(--teal)">${inPhrase?"Clean in the sentence":"Clean"} ✓</div>`:r.unclear?`<div class="verdict" style="color:var(--amber)">Hard to tell — say it a little louder and longer</div>`:`<div class="verdict" style="color:var(--red)">${r.closest?"Sounds closer to tone "+esc(r.closest):"Not yet"}</div><p class="tip">${esc(fxFeedback(it.type,it.h,syl,it.exp,r.closest?"tone "+r.closest:(r.x&&r.x.sub)||null))}</p>`;
-    body=text+cueHTML+`${FX.rec?`<div class="meter"><i id="fxLvl"></i></div><div class="hint">Listening…</div>`:lst?`<div class="live" id="live" lang="zh-CN"></div>${NATIVE?`<div class="meter"><i id="lvl"></i></div>`:""}`:""}${verdict}${r&&r.syls?`<canvas id="fxStrip" class="strip"></canvas>`+labChipHTML("fx"):""}
+    const ab=r&&!r.none&&!FX.rec&&!lst&&fxPcm()&&!FX.ab;
+    const abNote=r&&!r.none&&FX.ab&&FX.ab.self!=="skip"?`<p class="hint" style="text-align:left">${FX.ab.self===!!r.clean?"Your ear and the app agree.":"You thought it was "+(FX.ab.self?"close":"off")+"; the app "+(r.clean?"heard it clean":"heard a slip")+" — listen back once more and compare the marked syllable."}</p>`:"";
+    body=text+cueHTML+`${FX.rec?`<div class="meter"><i id="fxLvl"></i></div><div class="hint">Listening…</div>`:lst?`<div class="live" id="live" lang="zh-CN"></div>${NATIVE?`<div class="meter"><i id="lvl"></i></div>`:""}`:""}${ab?`<div class="verdict" style="color:var(--mute)">Listen back, then judge your take</div><div class="tools"><button class="btn main" id="fxAB" ${FX.abPlaying?"disabled":""}>${FX.abPlaying?"Playing…":"Model · you · model"}</button></div><div class="gchips"><button class="chip" data-fxself="1">Mine was close</button><button class="chip" data-fxself="0">Mine was off</button><button class="chip ghost" data-fxself="skip">Just show the verdict</button></div>`:verdict+abNote}${r&&r.syls&&!ab?`<canvas id="fxStrip" class="strip"></canvas>`+labChipHTML("fx"):""}
     <div class="hint">Attempt ${Math.min(3,FX.tries+(FX.rec||lst?1:0))} of 3${FX.tries>=3&&!(r&&r.clean)?" — good enough for today; it's scheduled to come back":""}</div>
     <div class="tools">${canSpeak()?`<button class="btn" id="fxModel">${SPK}Model</button>`:""}${audio?`<button class="btn mic main${FX.rec?" on":""}" id="fxRec">${MIC}${FX.rec?"Stop":r?"Again":"Say it"}</button>`:rec?`<button class="btn mic main${lst?" on":""}" id="fxMic">${MIC}${lst?"Stop":r?"Again":"Say it"}</button>`:""}${(r&&r.clean)||FX.tries>=3?`<button class="btn main" id="fxNext">${inPhrase?"Finish":"In a sentence"}</button>`:`<button class="btn" id="fxNext">Skip</button>`}</div>`;}
   else body=`<div class="big" lang="zh-CN">${esc(it.h)}</div><div class="verdict" style="color:var(--teal)">Scheduled</div><p class="msg">${esc(it.h)} comes back in ${FX_LADDER[it.step]} day${FX_LADDER[it.step]>1?"s":""}. Mastery needs clean passes on two different days.</p><div class="tools"><button class="btn main" id="fxDone">Done</button></div>`;
@@ -4439,6 +4448,7 @@ function renderAsrRow(){
   let txt=!st.lib?(st.libError?"The on-device engine's library didn't load on this phone ("+(st.abi?st.abi+"; ":"")+st.libError.slice(0,160)+"). An app update usually fixes this — check Updates above, and send this message to the developer if it persists.":"This phone can't run the on-device engine (unsupported processor).")+(st.models&&st.models["asr-zh-14M"]?" The downloaded models are still here.":""):st.installing?"Installing…":inst?(st.ready?"On-device recognizer ready"+(st.fa?" with syllable alignment":fa?" (aligner failed: "+(st.faError||"unknown").slice(0,140)+")":" (aligner not installed)")+(st.tone?" and the sound check":tone?" (sound model failed: "+(st.toneError||"unknown").slice(0,140)+")":""):st.asrError?"Installed, but the recognizer failed to load ("+st.asrError.slice(0,140)+")":"Installed; loading…"):"Not installed. Recognition without Google, with per-character timing and confidence; the aligner places each syllable so tones and pace are checked after you read aloud, and a sound model judges each syllable's tone, initial and final by ear. About 85 MB, once.";
   if(inst&&!tone&&!st.installing&&st.lib)txt+=" Add the sound model (≈25 MB) to have tones and initials/finals judged by ear as well as by pitch.";
   if(st.bytes)txt+=" · "+Math.round(st.bytes/1048576)+" MB on this phone";
+  if(st.ready&&(st.alignMs>=0||st.toneMs>=0))txt+=" · last reading: "+(st.alignMs>=0?"aligner "+st.alignMs+" ms":"")+(st.alignMs>=0&&st.toneMs>=0?", ":"")+(st.toneMs>=0?"ear "+st.toneMs+" ms":"")+(st.toneMs>2500?" (slow on this phone — a lighter setting is coming)":"");
   if(asrProgress)txt=asrProgress;
   info.textContent=txt;
   const pref=S.set.engine||"auto";
@@ -4843,6 +4853,8 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#fxRec")){if(FX&&FX.rec)fxStopRec();else fxRecord();return}
   if(e.target.closest("#fxMic")){closeSheet();if(listening)stopRec();else{msg="";startRec(fxCtx())}return}
   if(e.target.closest("#fxDone")){FX=null;renderFix();return}
+  if(e.target.closest("#fxAB")){fxPlayAB();return}
+  const selfB=e.target.closest("[data-fxself]");if(selfB&&FX){const v=selfB.dataset.fxself;FX.ab={self:v==="skip"?"skip":v==="1"};const r=FX.step===4?FX.phraseRes:FX.res;if(v!=="skip"&&r){wkLog("ab:n");if((v==="1")===!!r.clean)wkLog("ab:agree");save()}stopSpeech();renderFix();return}
   /* placement */
   if(e.target.closest("#plStart")||e.target.closest("#placeBtn")){plStart();if(location.hash!=="")location.hash="";else renderToday();return}
   const plo=e.target.closest("[data-plo]");if(plo){plAnswer(+plo.dataset.plo);return}

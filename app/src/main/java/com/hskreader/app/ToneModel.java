@@ -51,7 +51,8 @@ class ToneModel {
             try { JSONObject m = new JSONObject(new String(Files.readAllBytes(new File(dir, "meta.json").toPath()), StandardCharsets.UTF_8)); samplesPerFrame = m.optInt("samples_per_frame", 160); } catch (Exception ignored) { }
             env = OrtEnvironment.getEnvironment();
             OrtSession.SessionOptions so = new OrtSession.SessionOptions();
-            so.setIntraOpNumThreads(2);
+            int cores = Runtime.getRuntime().availableProcessors();
+            so.setIntraOpNumThreads(Math.max(2, Math.min(4, cores - 2)));   // the classifier is the slow part: 2.6-3.0 s per 2 s of audio at 2 threads on the CI emulator
             sess = env.createSession(new File(dir, "model.onnx").getAbsolutePath(), so);
             inputName = sess.getInputNames().iterator().next();
             ready = true;
