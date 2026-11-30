@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="hsk-page-version" content="18">
+<meta name="hsk-page-version" content="20">
 <title>HSK Reading SRS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Manrope:wght@400;600;700&display=swap">
@@ -292,19 +292,21 @@ select#voiceSel{max-width:200px;font:inherit;padding:8px 10px;border-radius:10px
     <h2>Settings</h2>
     <div class="set"><span>New sentences per day</span><div class="seg" id="perSeg"></div></div>
     <div class="set"><span>Show pinyin above words</span><button class="chip" id="pyT"></button></div>
+    <div class="set"><span>Theme</span><div class="seg" id="themeSeg"></div></div>
+    <div class="set"><span>Rate automatically and move on<br><small class="hint" style="display:block;text-align:left">After a listening, handwriting or grammar answer, the app applies the suggested rating itself and moves on. You can still tap Change. Readings aloud always wait for you, so the corrections stay on screen until you tap Next.</small></span><button class="chip" id="autoT"></button></div>
     <div class="set" id="updRow" hidden><span>Updates<br><small class="hint" style="display:block;text-align:left" id="updInfo"></small></span><div class="seg"><button class="btn" id="updBtn">Check now</button><button class="btn" id="updDiscard" hidden title="Go back to the content built into this version of the app">Use built-in content</button></div></div>
     <div id="updBox" hidden><p class="msg" id="updMsg" style="text-align:left"></p><div class="tools" id="updTools" style="justify-content:flex-start"></div></div>
+    <h2>Speech</h2>
     <div class="set" id="voiceRow" hidden><span>Chinese voice<br><small class="hint" style="display:block;text-align:left">Used for sentences, stories and drills. Add more voices in Android Settings › Text-to-speech.</small></span><div class="seg"><select id="voiceSel" aria-label="Chinese voice"></select><button class="btn" id="voiceTest">Test</button></div></div>
     <div class="set" id="hvptRow"><span>Voice variety in tone drills<br><small class="hint" style="display:block;text-align:left" id="hvptInfo">Hear-and-pick items use different voices, pitches and speeds on purpose: tones are relative to each speaker's range, and training on several talkers is what makes tone perception carry over to real people.</small></span><button class="chip" id="hvptT"></button></div>
     <div class="set"><span>Speech speed</span><div class="seg" id="rateSeg"></div></div>
-    <div class="set"><span>Theme</span><div class="seg" id="themeSeg"></div></div>
-    <div class="set"><span>Rate automatically and move on<br><small class="hint" style="display:block;text-align:left">After a listening, handwriting or grammar answer, the app applies the suggested rating itself and moves on. You can still tap Change. Readings aloud always wait for you, so the corrections stay on screen until you tap Next.</small></span><button class="chip" id="autoT"></button></div>
-    <div class="set" id="diagRow" hidden><span>Speech check<br><small class="hint" style="text-align:left;display:block">Tries every speech recognizer on this phone with Chinese and reports what each one said. Takes up to a minute; stay quiet or talk, either is fine.</small></span><button class="btn" id="diagBtn">Run speech check</button></div>
-    <div id="diagBox" hidden><pre id="diagOut" class="diag"></pre><div class="tools"><button class="btn main" id="diagCopy">Copy report</button></div></div>
     <div class="set" id="asrRow" hidden><span>On-device recognition &amp; tone check<br><small class="hint" style="text-align:left;display:block" id="asrInfo"></small></span><div class="seg" id="asrTools"></div></div>
+    <div class="set" id="diagRow" hidden><span>Speech check<br><small class="hint" style="text-align:left;display:block">Tries every speech recognizer on this phone with Chinese and reports what each one said. Takes up to a minute; stay quiet or talk, either is fine.</small></span><button class="btn" id="diagBtn">Run speech check</button></div>
+    <div id="diagBox" hidden><p class="msg" id="diagSum" style="text-align:left;margin:0 0 6px"></p><pre id="diagOut" class="diag" hidden></pre><div class="tools"><button class="btn" id="diagShow">Show report</button><button class="btn main" id="diagCopy">Copy report</button></div></div>
+    <div class="set" id="packRow" hidden><span>On-device Chinese speech pack<br><small class="hint" style="text-align:left;display:block" id="packInfo">Android 13+: recognition that works offline with steadier timing. Check whether the Chinese pack is installed and ask the phone to download it.</small></span><div class="seg"><button class="btn" id="packCheck">Check</button><button class="btn" id="packGet">Download</button></div></div>
     <div class="set" id="labRow"><span>Speech lab<br><small class="hint" style="text-align:left;display:block" id="labInfo"></small></span><div class="seg" id="labTools"></div></div>
     <p class="msg" id="labMsg" hidden style="text-align:left"></p>
-    <div class="set" id="packRow" hidden><span>On-device Chinese speech pack<br><small class="hint" style="text-align:left;display:block" id="packInfo">Android 13+: recognition that works offline with steadier timing. Check whether the Chinese pack is installed and ask the phone to download it.</small></span><div class="seg"><button class="btn" id="packCheck">Check</button><button class="btn" id="packGet">Download</button></div></div>
+    <h2>Backups</h2>
     <div class="set" id="fileBkRow" hidden><span>Backup file<br><small class="hint" style="display:block;text-align:left">Saves everything to a file you choose (Google Drive, Downloads…). A silent copy is also kept inside the app and included in Android's own backup.</small></span><div class="seg"><button class="btn" id="bkFile">Save file</button><button class="btn" id="rsFile">Open file</button></div></div>
     <p class="msg" id="fileBkMsg" hidden style="text-align:left"></p>
     <div class="set"><span>Back up as text</span><div class="seg"><button class="btn" id="bk">Copy</button><button class="btn" id="rsT">Paste</button></div></div>
@@ -1856,7 +1858,7 @@ function abandonRec(){
   if(was){recBlockUntil=Date.now()+700;try{if(rec&&rec.kind==="native")NATIVE.stopListen();else if(rec&&rec.kind==="dict")rec.d.stop().catch(()=>{});else if(webR)webR.stop()}catch(e){}}
 }
 /* a graded reading never moves on by itself: the corrections stay on screen until Next (the auto setting only pre-selects the rating) */
-const sentCtx=()=>({card:cur,root:"#stage",render,done:g=>{if(g){result=g;revealed=true;manualRate=false;cancelAuto()}render()}});
+const sentCtx=()=>({card:cur,root:"#stage",render,done:g=>{if(g){result=g;revealed=true;manualRate=false;cancelAuto();wkLog("read:n");if(g.speech>=90)wkLog("read:ok");renderSessBar()}render()}});
 function startRec(ctx){
   if(!rec||listening)return;
   if(Date.now()<recBlockUntil){msg="One moment…";if(ctx&&ctx.render)ctx.render();return}
@@ -1893,7 +1895,7 @@ function finish(){
   listening=false;clearTimeout(recWatch);recWatch=null;
   const ctx=LC;if(!ctx)return;
   const heard=(heardFinal+heardPartial).trim();
-  if(ctx.free){ctx.done(heard);return}
+  if(ctx.free){if(ctx.onCoach&&rec&&rec.kind==="native"&&heard&&heardX&&heardPcm){const toks=tokHeard(heard);if(toks.some(t=>t.p))coachRequest({card:{toks},render:null,onCoach:ctx.onCoach,heard},{})}ctx.done(heard);return}
   if(!heard){msg=nativeErr||"I didn't catch anything. Tap the microphone and try again.";ctx.done(null);return}
   if(!(heard.match(CJK)||[]).length){msg="The recognizer heard non-Chinese text (“"+heard.slice(0,60)+"”). It may not support Chinese on this device.";ctx.done(null);return}
   const r=grade(ctx.card,heard);
@@ -2251,6 +2253,8 @@ function showDiag(json){
   lines.push("",works?"Readings will use the first route marked WORKS.":"No recognizer route worked; readings will use the Google voice dialog"+(d.dialog?".":", which is also missing on this phone."));
   diagText=lines.join("\n");
   out.innerHTML=lines.slice(0,5).map(esc).join("\n")+html.join("\n")+"\n"+esc(lines[lines.length-1]);
+  const nOk=(d.results||[]).filter(r=>r.ok).length,first=(d.results||[]).find(r=>r.ok);
+  $("diagSum").textContent=`${nOk} of ${(d.results||[]).length} routes work${first?" · readings use the "+first.route:""}.`;out.hidden=true;$("diagShow").textContent="Show report";
 }
 
 /* ---------- word sheet ---------- */
@@ -3800,6 +3804,27 @@ const RP=[
 ]},
 ];
 let RPS=null,rpTimer=null,ttsDoneCb=null,ttsPend=null,ttsDoneT=null;
+/* heard free speech → tokens the coach can align: longest dictionary match, single characters otherwise */
+function tokHeard(text){const out=[];const chars=[...String(text||"")];let i=0;while(i<chars.length){const ch=chars[i];if(!/[一-鿿]/.test(ch)){out.push({h:ch});i++;continue}let hit=null;for(let L=Math.min(4,chars.length-i);L>=2;L--){const w=chars.slice(i,i+L).join("");if(WORDS[w]){hit=w;break}}
+  if(hit){out.push({h:hit,p:WORDS[hit].p,m:WORDS[hit].m});i+=[...hit].length}else{const py=WORDS[ch]?WORDS[ch].p:pyOf(ch);out.push(py?{h:ch,p:py,m:WORDS[ch]?WORDS[ch].m:""}:{h:ch});i++}}return out}
+/* OPI debrief: errors logged during free speaking, grouped by type, top three with a Fix chip; never shown mid-task */
+function rpDebrief(log){
+  if(!log||!log.length)return null;const groups={};let n=0,ok=0,paceSum=0,paceN=0,wrong=0;
+  log.forEach(e=>{n+=e.n;ok+=e.ok;if(e.pace){paceSum+=e.pace;paceN++}wrong+=e.wrong||0;
+    e.bad.forEach(t=>{const lex=String(t.exp).replace("h","").replace(/^0.$/,"0");const key="tone:"+lex+">"+t.closest;const g=groups[key]||(groups[key]={key,n:0,ex:null,type:null});g.n++;
+      if(!g.ex&&t.word&&WORDS[t.word]){const exp=(sylSplit(WORDS[t.word].p,[...t.word].length,t.word)||[])[t.ki]||"";if(exp){const type=fxType(exp,+t.closest,{half:t.exp==="3h"});if(type){g.ex={word:t.word,ki:t.ki,ch:t.ch,exp,got:pyWithTone(exp,+t.closest),half:t.exp==="3h"};g.type=type}}}
+      if(!g.type){const type=fxType(pyWithTone("ma",+lex||5),+t.closest,{});g.type=type||"other"}});
+    (e.seg||[]).forEach(sg=>{const key="seg:"+sg.kind+":"+sg.exp+">"+sg.got;const g=groups[key]||(groups[key]={key,n:0,ex:null,type:null});g.n++;
+      if(!g.ex&&sg.word&&WORDS[sg.word]){const exp=(sylSplit(WORDS[sg.word].p,[...sg.word].length,sg.word)||[])[sg.ki]||"";if(exp){const type=fxType(exp,sg.py);if(type&&type!=="other"){g.ex={word:sg.word,ki:sg.ki,ch:sg.ch,exp,got:sg.py};g.type=type}}}
+      if(!g.type)g.type="other"})});
+  const top=Object.values(groups).sort((a,b)=>b.n-a.n).slice(0,3);
+  return{n,ok,pace:paceN?paceSum/paceN:0,wrong,top,turns:log.length};
+}
+function rpDebriefHTML(d){
+  if(!d)return"";const cards=d.top.map(g=>{const c=CUES[g.type]||CUES.other;const what=g.key.startsWith("tone:")?`Tone ${g.key.slice(5).replace(">"," said as tone ")}`:(g.key.startsWith("seg:ini")?"Initial ":"Final ")+g.key.split(":")[2].replace(">"," came out as ");
+    return`<li><b>${esc(what)}</b> · ${g.n}× — ${esc(c.line)}${g.ex?` <button class="chip sm fxchip" data-fxword="${esc(g.ex.word)}" data-fxk="${g.ex.ki}" data-fxexp="${esc(g.ex.exp)}" data-fxgot="${esc(g.ex.got)}"${g.ex.half?' data-fxhalf="1"':""}>Fix ${esc(g.ex.ch)}</button>`:""}</li>`}).join("");
+  return`<div class="cmph" style="margin-top:8px">Pronunciation debrief</div><p class="hint" style="text-align:left;margin:0 0 4px">Logged while you spoke, not interrupted: ${d.turns} turn${d.turns>1?"s":""}, tones matched on ${d.ok} of ${d.n} syllables${d.pace?`, pace ${Math.round(100*d.pace)}% of the model`:""}${d.wrong?`, ${d.wrong} pause${d.wrong>1?"s":""} inside a group`:""}.</p>${cards?`<ul class="tips">${cards}</ul>`:`<p class="msg">No tone or sound slips the ear could pin down.</p>`}`;
+}
 function speakThen(text,cb){clearTimeout(ttsDoneT);ttsDoneCb=null;const ms=600+[...text].length*260;if(!canSpeak()){setTimeout(cb,Math.min(ms,2500));return}
   if(NATIVE){ttsPend=cb;ttsDoneT=setTimeout(()=>{if(ttsPend===cb||ttsDoneCb===cb){ttsPend=null;ttsDoneCb=null;cb()}},ms+1500);speak(text,false);return}
   if("speechSynthesis" in window&&!tts){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="zh-CN";u.rate=baseRate();const vs=speechSynthesis.getVoices(),v=(S.set.voice&&vs.find(v=>v.voiceURI===S.set.voice))||vs.find(v=>/zh[-_]CN/i.test(v.lang))||vs.find(v=>/^zh/i.test(v.lang));if(v)u.voice=v;let done=false;const fin=()=>{if(done)return;done=true;clearTimeout(ttsDoneT);cb()};u.onend=fin;u.onerror=fin;ttsDoneT=setTimeout(fin,ms+1500);speechSynthesis.speak(u);return}catch(e){}}
@@ -3815,7 +3840,7 @@ function rpPartner(){
   const go=()=>{if(!RPS)return;speakThen(t.say,()=>{if(!RPS||RPS.phase!=="partner")return;if(t.end){rpFinish();return}RPS.phase="you";RPS.t0=Date.now();renderOpi();if(rec)rpListen()})};
   if(line)speakThen(line,()=>setTimeout(go,250));else go();
 }
-function rpCtx(){return{free:true,card:{id:"rp",toks:[],en:""},root:"#rPractice",render:renderOpi,done:heard=>{if(!RPS||RPS.phase!=="you")return;const h=(heard||"").trim();if(h){RPS.cur+=(RPS.cur&&!/[，。？！,.?!]$/.test(RPS.cur)?"，":"")+h;RPS.heard++}
+function rpCtx(){return{free:true,card:{id:"rp",toks:[],en:""},root:"#rPractice",render:renderOpi,onCoach:(c,heard)=>{if(!RPS||!c||!c.tones)return;const j=c.tones.filter(t=>t.ok!==null);const seg=(c.seg||[]).map(sg=>{const ti=c.ck.syl[sg.k].ti;return Object.assign({},sg,{word:ti!=null&&c.toks?c.toks[ti].h:"",ki:c.ck.syl[sg.k].k})});(RPS.log||(RPS.log=[])).push({turn:RPS.i,heard,n:j.length,ok:j.filter(t=>t.ok).length,bad:c.tones.filter(t=>t.ok===false&&t.closest),seg,pace:c.pace||0,wrong:c.wrong||0})},done:heard=>{if(!RPS||RPS.phase!=="you")return;const h=(heard||"").trim();if(h){RPS.cur+=(RPS.cur&&!/[，。？！,.?!]$/.test(RPS.cur)?"，":"")+h;RPS.heard++}
   if(!h&&nativeErr){RPS.err=nativeErr}renderOpi();
   if(RPS.cur&&S.set.auto){clearTimeout(rpTimer);rpTimer=setTimeout(()=>{if(RPS&&RPS.phase==="you"&&!listening)rpSubmit()},2500)}}}}
 function rpListen(){if(!RPS||RPS.phase!=="you"||listening)return;clearTimeout(rpTimer);if(Date.now()<recBlockUntil){setTimeout(rpListen,recBlockUntil-Date.now()+60);return}startRec(rpCtx());renderOpi()}
@@ -3835,7 +3860,7 @@ function rpFinish(){
   let band=a.band;const cov=need?ok/need:0;
   if(cov<0.5)band=ILR_ORDER[Math.max(0,bandRank(band)-1)];
   if(comp&&!comp.ok&&bandRank(band)>bandRank("1"))band=ILR_ORDER[bandRank(band)-1];
-  RPS.a=Object.assign(a,{band,cov,ok,need,compOk:!!(comp&&comp.ok)});
+  RPS.a=Object.assign(a,{band,cov,ok,need,compOk:!!(comp&&comp.ok),debrief:rpDebrief(RPS.log)});
   S.opi.push({day:today(),ilr:RPS.rp.ilr,pid:RPS.rp.id,chars:a.chars,cpm:a.cpm,band,rp:true,cov:Math.round(100*cov)});if(S.opi.length>60)S.opi=S.opi.slice(-60);
   logReview();save();renderOpi();window.scrollTo({top:0});
 }
@@ -3864,6 +3889,7 @@ function rpHTML(){
     <div class="score"><div><b>${a.ok}/${a.need}</b><span>turns handled</span></div><div><b>${a.compOk?"yes":"no"}</b><span>complication handled</span></div><div><b>${a.chars}</b><span>characters</span></div><div><b>${a.cpm}</b><span>per minute</span></div></div>
     ${missed.length?`<div class="cmph" style="margin-top:8px">Turns to work on</div><ul class="tips">${missed.map(m=>`<li>${esc(m.fn)} — try: <span lang="zh-CN">${m.hint.map(esc).join("　")}</span></li>`).join("")}</ul>`:`<p class="msg">Every turn handled, including the complication. Try a higher level.</p>`}
     ${a.tips.length?`<ul class="tips">${a.tips.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
+    ${rpDebriefHTML(a.debrief)}
     <div class="tools" style="margin-top:10px"><button class="btn main" id="rpAgain">Same role-play again</button><button class="btn" id="rpBack">Other role-plays</button></div></div>`;
 }
 /* ---------- Audio capture and analysis: pitch (YIN), voicing, pauses, syllables, speaker-normalised tone levels ---------- */
@@ -4082,6 +4108,8 @@ const ENDINGS=[["他来了","He's coming / he came"],["你吃饭了","You've eat
 let CD=null,cdAuto=null,cdBeat=null;
 function cadDoneToday(){return S.cad&&S.cad.day===today()?S.cad.n:0}
 function cadCount(){if(!cadAvailable())return 0;return Math.max(0,3-cadDoneToday())}
+/* one hear-and-pick round (10 items) a day while a speaking target is set and the phone can speak */
+function tonesCount(){if(!canSpeak()||!(S.set.target&&S.set.target.speak))return 0;const w=wkSum(1);return (w["hear:n"]||0)>=10?0:10}
 function cadAvailable(){if(NATIVE){const v=versionInfo();const a=parseFloat(v.app||"0");if(a&&a<2.2)return false}return auSupported()}
 function cadPool(ex){
   const pool=CARDS.filter(c=>inLv(c)&&c.toks.filter(t=>t.p).reduce((n,t)=>n+[...t.h].length,0)>=(ex==="squeeze"?4:6));
@@ -4352,6 +4380,7 @@ function onAlign(json){
   const p=pendingAlign;pendingAlign=null;if(!p)return;const r=p.r;let al=null;try{al=json?JSON.parse(json):null}catch(e){}
   r.coach=(al&&al.words&&al.words.length)?coachFromAlign(p,al):coachFromPcm(p,al);
   if(r.coach&&r.coach.tones){const judged=r.coach.tones.filter(t=>t.ok!==null);if(judged.length){wkLog("coach:n",judged.length);wkLog("coach:ok",judged.filter(t=>t.ok).length);judged.filter(t=>!t.ok&&t.closest).forEach(t=>wkLog("tone:say:"+t.exp.replace("h","").replace(/^0.$/,"0")+">"+t.closest));save()}}
+  if(p.ctx.onCoach)try{p.ctx.onCoach(r.coach,p.ctx.heard||"")}catch(e){}
   if(p.ctx.render)p.ctx.render();
 }
 /* syllables from the aligner's character intervals; pauses from its silences; tones and cadence as in the Cadence module */
@@ -4638,13 +4667,13 @@ function tdNew(mode){
 }
 const tdCur=()=>TD&&TD.items[TD.i];
 function tdPlay(slow){const it=tdCur();if(!it)return;if(TD.mode==="hear")speakVar(it.opts[it.ti][0],!!slow,it);else speak(it.opts[it.ti][0],!!slow)}
-function tdRecord(mode,te,th,ok){const T=S.tones||(S.tones={hear:{},say:{},n:0,ok:0});T.n++;if(ok)T.ok++;else{const k=te+">"+th;T[mode][k]=(T[mode][k]||0)+1;wkLog("tone:"+mode+":"+k);if(mode==="say")S.pr.sounds["tone:"+te]=(S.pr.sounds["tone:"+te]||0)+1}logReview();save()}
+function tdRecord(mode,te,th,ok){const T=S.tones||(S.tones={hear:{},say:{},n:0,ok:0});T.n++;if(ok)T.ok++;wkLog(mode+":n");if(ok)wkLog(mode+":ok");if(!ok){const k=te+">"+th;T[mode][k]=(T[mode][k]||0)+1;wkLog("tone:"+mode+":"+k);if(mode==="say")S.pr.sounds["tone:"+te]=(S.pr.sounds["tone:"+te]||0)+1}logReview();save()}
 function tdAnswer(oi){const it=tdCur();if(!it||TD.res)return;TD.pick=oi;const ok=oi===it.ti;if(ok)TD.ok++;TD.res={ok};tdRecord("hear",pyTone(it.opts[it.ti][1]),pyTone(it.opts[oi][1]),ok);renderTones()}
 function tdCtx(){const it=tdCur(),[h,p,m]=it.opts[it.ti];return{card:{id:"tone:"+h,toks:[{h,p,m}],en:m},root:"#rPractice",render:renderTones,done:g=>{
   if(!TD||TD.res)return;if(!g){renderTones();return}
   const heard=((g.heard||"").match(CJK)||[])[0]||"",hp=heard?pyOf(heard):"",te=pyTone(p),th=hp?pyTone(hp):0,sameBase=!!hp&&pyBase(hp)===pyBase(p),ok=heard===h||(sameBase&&te===th);
   if(ok)TD.ok++;TD.res={ok,heard,hp,sameBase,th,te};tdRecord("say",te,th||te,ok);renderTones()}}}
-function tdNext(){if(!TD)return;TD.pick=-1;TD.res=null;msg="";if(TD.i<TD.items.length-1){TD.i++;renderTones();if(TD.mode==="hear")setTimeout(()=>tdPlay(false),300)}else{TD.done=true;renderTones()}}
+function tdNext(){if(!TD)return;TD.pick=-1;TD.res=null;msg="";if(TD.i<TD.items.length-1){TD.i++;renderTones();if(TD.mode==="hear")setTimeout(()=>tdPlay(false),300)}else{TD.done=true;renderTones();if(TD.mode==="hear")deckEmpty("tones")}}
 function tdPct(){const T=S.tones||{n:0,ok:0};return T.n?Math.round(100*T.ok/T.n):null}
 function renderTones(){
   const el=$("rPractice"),weak=tdWeak();
@@ -4841,7 +4870,8 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#sSay")){if(sheetWord)speak(sheetWord,true);return}
   const pb=e.target.closest("[data-say]");if(pb){speak(pb.dataset.say,true);return}
   if(e.target.closest("#hearSlips")){const t=slipText(result);if(t)speak(t,true);return}
-  if(e.target.closest("#diagBtn")){const b=$("diagBtn");b.disabled=true;b.textContent="Checking…";$("diagBox").hidden=false;$("diagOut").textContent="Trying each speech recognizer with Chinese. This can take up to a minute…";try{NATIVE.speechCheck()}catch(err){showDiag(JSON.stringify({error:"Couldn't start the check: "+err}))}return}
+  if(e.target.closest("#diagShow")){const o=$("diagOut");o.hidden=!o.hidden;$("diagShow").textContent=o.hidden?"Show report":"Hide report";return}
+  if(e.target.closest("#diagBtn")){const b=$("diagBtn");b.disabled=true;b.textContent="Checking…";$("diagBox").hidden=false;$("diagOut").hidden=false;$("diagSum").textContent="";$("diagOut").textContent="Trying each speech recognizer with Chinese. This can take up to a minute…";try{NATIVE.speechCheck()}catch(err){showDiag(JSON.stringify({error:"Couldn't start the check: "+err}))}return}
   if(e.target.closest("#diagCopy")){try{NATIVE.copy(diagText)}catch(err){}return}
   if(e.target.closest("#bkFile")){try{NATIVE.exportBackup(JSON.stringify(S))}catch(err){}return}
   if(e.target.closest("#rsFile")){try{NATIVE.importBackup()}catch(err){}return}
@@ -4992,22 +5022,25 @@ function dueSummary(){
   const lisDue=CARDS.filter(c=>inLv(c)&&S.lc[c.id]&&S.lc[c.id].due<=t&&!isLeech(S.lc[c.id])).length,lisNew=Math.min(lNewLeft(),CARDS.filter(c=>inLv(c)&&!S.lc[c.id]).length);
   const storiesDue=STORIES.filter(s=>inLv(s)&&S.lst[s.id]&&S.lst[s.id].due<=t).length;
   const storiesUnread=STORIES.filter(s=>inLv(s)&&!S.st[s.id]).length;
-  return{sent:sentDue+sentNew,sentDue,sentNew,lis:lisDue+lisNew,lisDue,lisNew,read:wDue(),hear:lwCount(),say:prQueue().length,write:wwCount(),hand:hwCount(),gram:grCount(),cad:cadCount(),fix:fxCount(),storiesDue,storiesUnread};
+  return{sent:sentDue+sentNew,sentDue,sentNew,lis:lisDue+lisNew,lisDue,lisNew,read:wDue(),hear:lwCount(),say:prQueue().length,write:wwCount(),hand:hwCount(),gram:grCount(),cad:cadCount(),fix:fxCount(),tones:tonesCount(),storiesDue,storiesUnread};
 }
 let session=null; // {steps:[{k,label}],i}
 let showTarget=false;
+/* order: the reading deck, then the speaking block as one micro-session (hear-and-pick → say → fix → cadence:
+   perception and production of the same contrasts in one sitting), then the receptive and writing decks */
 function sessionSteps(d){
   const st=[];
   if(d.sent)st.push({k:"sent",label:"Sentences to read",n:d.sent});
+  if(d.tones)st.push({k:"tones",label:"Tones: hear & pick",n:d.tones});
+  if(d.say)st.push({k:"say",label:"Words: say",n:d.say});
+  if(d.fix)st.push({k:"fix",label:"Fix it",n:d.fix});
+  if(d.cad)st.push({k:"cad",label:"Cadence practice",n:d.cad});
   if(d.lis)st.push({k:"lis",label:"Sentences to hear",n:d.lis});
   if(d.read)st.push({k:"read",label:"Words: read",n:d.read});
   if(d.hear)st.push({k:"hear",label:"Words: hear",n:d.hear});
-  if(d.say)st.push({k:"say",label:"Words: say",n:d.say});
   if(d.write)st.push({k:"write",label:"Words: write",n:d.write});
   if(d.hand)st.push({k:"hand",label:"Characters: write by hand",n:d.hand});
   if(d.gram)st.push({k:"gram",label:"Grammar drill",n:d.gram});
-  if(d.fix)st.push({k:"fix",label:"Fix it",n:d.fix});
-  if(d.cad)st.push({k:"cad",label:"Cadence practice",n:d.cad});
   return st;
 }
 function startSession(){const st=sessionSteps(dueSummary());if(!st.length)return;session={steps:st,i:-1};sessionAdvance()}
@@ -5017,20 +5050,33 @@ function sessionGo(step){
   else if(k==="lis"){S.set.lmode="sent";buildL();location.hash==="#listen"?renderL():location.hash="#listen"}
   else if(k==="hand"){S.set.ws="write";S.set.wrsub="hand";enterSkill("write");location.hash==="#words"?renderWordsTab():location.hash="#words"}
   else if(k==="cad"||k==="fix"){S.set.ws="say";S.set.saysub=k;location.hash==="#words"?renderWordsTab():location.hash="#words"}
+  else if(k==="tones"){S.set.ws="say";S.set.saysub="tones";location.hash==="#words"?renderWordsTab():location.hash="#words";setTimeout(()=>{if(session&&session.steps[session.i]&&session.steps[session.i].k==="tones"&&(!TD||TD.done)){tdNew("hear");renderTones();setTimeout(()=>tdPlay(false),300)}},80)}
   else{S.set.ws=k;if(k==="write")S.set.wrsub="py";if(k==="gram")S.set.grsub="drill";enterSkill(k);location.hash==="#words"?renderWordsTab():location.hash="#words"}
   save();renderSessBar();
 }
 function sessionAdvance(){
   if(!session)return;
   session.i++;
-  if(session.i>=session.steps.length){const done=session.steps.length;session=null;renderSessBar();location.hash="";setTimeout(()=>{const el=$("todayS");if(el)el.insertAdjacentHTML("afterbegin",`<div class="card sum" style="margin-bottom:12px"><div class="verdict">Session complete</div><p class="msg">${done} deck${done>1?"s":""} cleared. ${todayCount()} reviews today · streak ${streak()} day${streak()===1?"":"s"}.</p></div>`)},50);return}
+  if(session.i>=session.steps.length){const done=session.steps.length;session=null;renderSessBar();wkLog("ses:done");save();location.hash="";setTimeout(()=>{const el=$("todayS");if(el)el.insertAdjacentHTML("afterbegin",`<div class="card sum" style="margin-bottom:12px"><div class="verdict">Session complete</div><p class="msg">${done} deck${done>1?"s":""} cleared. ${todayCount()} reviews today · streak ${streak()} day${streak()===1?"":"s"}.</p>${sessionSpeechHTML()}</div>`)},50);return}
   sessionGo(session.steps[session.i]);
 }
 function stopSession(){session=null;renderSessBar()}
+/* what the speaking block produced today, one line each; nothing when nothing was spoken */
+function sessionSpeechHTML(){
+  const w=wkSum(1),L=[];
+  if(w["read:n"])L.push(`Read aloud ${w["read:n"]} sentence${w["read:n"]>1?"s":""}${w["coach:n"]?`, tones matched on ${Math.round(100*(w["coach:ok"]||0)/w["coach:n"])}% of ${w["coach:n"]} syllables`:""}`);
+  if(w["hear:n"])L.push(`Hear & pick ${w["hear:ok"]||0} of ${w["hear:n"]}`);
+  if(w["say:n"])L.push(`Say-and-check ${w["say:ok"]||0} of ${w["say:n"]}`);
+  const fxp=Object.values(S.fx.items||{}).filter(it=>it.pass&&it.pass.includes(today())).length;if(fxp)L.push(`Fix it: ${fxp} item${fxp>1?"s":""} passed, back in ${[...new Set(Object.values(S.fx.items).filter(it=>it.pass&&it.pass.includes(today())).map(it=>it.due-today()))].sort((a,b)=>a-b).join("/")} days`);
+  if(w["cad:paceN"])L.push(`Cadence: pace ${Math.round(100*(w["cad:paceSum"]||0)/w["cad:paceN"])}% of the model over ${w["cad:paceN"]} reading${w["cad:paceN"]>1?"s":""}`);
+  const say=Object.entries(w).filter(([k])=>k.startsWith("tone:say:")).sort((a,b)=>b[1]-a[1])[0];if(say)L.push(`Tone to watch: ${say[0].slice(9).replace(">"," said as ")} (${say[1]}×)`);
+  return L.length?`<ul class="tips" style="text-align:left;margin:6px 0 0;padding-left:18px">${L.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"";
+}
 function renderSessBar(){
   const el=$("sessbar");if(!session){el.hidden=true;el.innerHTML="";return}
   const st=session.steps[session.i];el.hidden=false;
-  el.innerHTML=`<span>Session · step ${session.i+1} of ${session.steps.length}: <b>${st.label}</b></span><span class="sp"></span><span class="goal">${todayCount()}/${S.set.goal||30} today</span><button class="back" id="sessSkip">Skip</button><button class="back" id="sessStop">Stop</button>`;
+  const w=st.k==="sent"?wkSum(1):null,aloud=w?(w["read:n"]||0):0;
+  el.innerHTML=`<span>Session · step ${session.i+1} of ${session.steps.length}: <b>${st.label}</b>${st.k==="sent"&&canSpeak()?` · aloud ${aloud}/3`:st.k==="tones"&&TD&&!TD.done?` · ${TD.i+1}/${TD.items.length}`:""}</span><span class="sp"></span><span class="goal">${todayCount()}/${S.set.goal||30} today</span><button class="back" id="sessSkip">Skip</button><button class="back" id="sessStop">Stop</button>`;
 }
 /* a deck emptied while a session runs: move on */
 function deckEmpty(k){if(session&&session.steps[session.i]&&session.steps[session.i].k===k){setTimeout(()=>{if(session&&session.steps[session.i]&&session.steps[session.i].k===k)sessionAdvance()},900)}}
@@ -5045,7 +5091,7 @@ function renderToday(){
   const rows=[["sent","Sentences to read",d.sent,d.sentDue+" due · "+d.sentNew+" new","#read","sent"],["lis","Sentences to hear",d.lis,d.lisDue+" due · "+d.lisNew+" new","#listen","sent"],["read","Words: read",d.read,"see it, recall it","#words","read"],["hear","Words: hear",d.hear,"hear it, pick the meaning","#words","hear"],["say","Words: say",d.say,"pronunciation drills","#words","say"],["write","Words: write",d.write,"meaning → pinyin","#words","write","py"],["hand","Characters: write",d.hand,"by hand, stroke by stroke","#words","write","hand"],["gram","Grammar drill",d.gram,"fill the blank · 2025 syllabus points","#words","gram"],["fix","Fix it",d.fix,"one error, six steps","#words","say",null,"fix"],["cad","Cadence practice",d.cad,"read in natural groups, at pace","#words","say",null,"cad"]];
   el.innerHTML=`<div class="today">
     <div class="tophero"><div><div class="big2">${total}</div><div class="lbl">to do today</div></div><div class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" class="r0"/><circle cx="18" cy="18" r="15.5" class="r1" style="stroke-dasharray:${pct} 100"/></svg><div class="rt"><b>${done}</b><span>of ${goal}</span></div></div><div><div class="big2">${sk}</div><div class="lbl">day streak</div></div></div>
-    ${total?`<button class="btn main start" id="startSess">${session?"Continue session":"Start today's session"}</button><p class="hint" style="margin-top:4px">Runs every deck below in order and moves on by itself.</p>`:`<div class="card done" style="padding:18px"><div class="zh">今天完成了</div><p>Nothing due right now. Read or listen to a story, or come back tomorrow for the next reviews.</p></div>`}
+    ${total?`<button class="btn main start" id="startSess">${session?"Continue session":"Start today's session"}</button><p class="hint" style="margin-top:4px">Reading first, then the speaking block (hear &amp; pick, say, fix, cadence), then the rest; it moves on by itself.</p>`:`<div class="card done" style="padding:18px"><div class="zh">今天完成了</div><p>Nothing due right now. Read or listen to a story, or come back tomorrow for the next reviews.</p></div>`}
     ${weeklyHTML()}
     <div class="dlist">${rows.map(([k,n,c,sub,h,m,ws,ss])=>`<button class="drow${c?"":" dim"}" data-go="${h}" data-gm="${m}"${ws?` data-wsub="${ws}"`:""}${ss?` data-sub="${ss}"`:""}><span class="dn">${n}<small>${sub}</small></span><span class="dc">${c}</span></button>`).join("")}</div>
     <div class="dlist" style="margin-top:8px"><button class="drow${d.storiesDue||d.storiesUnread?"":" dim"}" data-go="#listen" data-gm="story"><span class="dn">Listen to a story<small>${d.storiesDue?d.storiesDue+" due for a re-listen":d.storiesUnread?d.storiesUnread+" not yet heard":"all heard"}</small></span><span class="dc">${d.storiesDue||d.storiesUnread||""}</span></button><button class="drow" data-go="#read" data-gm="story"><span class="dn">Read a story<small>silent, or aloud with grading</small></span><span class="dc">›</span></button></div>
