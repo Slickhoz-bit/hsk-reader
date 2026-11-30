@@ -33,10 +33,21 @@ for(const [med,range] of SPK){const hz=speaker(med,range);
     const r0=anTone(syls[0],surf[0],prior),r1=anTone(syls[1],surf[1],prior);
     add('W'+surf[0],prodFirst,r0.ok,r0.closest);add('W'+surf[1],surf[1],r1.ok,r1.closest);}
 }
+// the bias seen on a real phone (page 21): long, level tone-1 syllables sitting mid-range late in a sentence were called "neutral";
+// three-syllable runs with the middle syllable level at 3.3–3.6 of the range, as long as its neighbours, expected tone 1 → must pass
+let lvOk=0,lvN=0;
+for(const [med,range] of SPK){const hz=speaker(med,range);const prior={med:12*Math.log2(med/100),lo:12*Math.log2(med/100)-range,hi:12*Math.log2(med/100)+range,n:200};
+  for(let rep=0;rep<10;rep++){const L=3.3+rnd()*0.3;const lvl=[L,L,L,L,L,L,L,L,L,L];
+    const pcm=noise(cat([sil(200),syl(hz,TONE_T["4"],220,0.3,false),sil(40),syl(hz,lvl,220+rnd()*60,0.3,false),sil(40),syl(hz,TONE_T["4"],220,0.3,false),sil(300)]),0.004);
+    const fr=anFrames(pcm,SR),vc=anVoice(fr);const syls=anSyllables(fr,vc,3);if(syls.length<3)continue;
+    // as the app does: short = under 70% of the median length
+    const ms=syls.map(x=>x.ms).sort((a,b)=>a-b),medMs=ms[1];syls.forEach(x=>x.short=x.ms<0.7*medMs);
+    const r=anTone(syls[1],"1",prior);lvN++;if(r.ok===true)lvOk++;else add("W1mid","1",r.ok,r.closest)}}
+console.log('level tone 1 at mid-range, long syllable: ok',lvOk,'of',lvN);
 // report
 let ta=0,taN=0,fa=0,faN=0,abst=0,cr=0,crN=0;
 Object.entries(conf).sort().forEach(([k,c])=>{const [e,p]=k.split('>');const same=e.replace(/^W/,'')===p||(e==='W3h'&&p==='3h');
   if(same){ta+=c.ok;taN+=c.n}else if(e!=='seg'){fa+=c.ok;faN+=c.n;cr+=c.closestRight;crN+=c.no}abst+=c.unclear;
   console.log(k.padEnd(8),'n',String(c.n).padStart(3),'ok',String(c.ok).padStart(3),'no',String(c.no).padStart(3),'unclear',String(c.unclear).padStart(3),c.no?'closest right '+Math.round(100*c.closestRight/c.no)+'%':'')});
 console.log('\nTRUE ACCEPT (same tone judged ok):',(100*ta/taN).toFixed(1)+'%  FALSE ACCEPT (wrong tone judged ok):',(100*fa/faN).toFixed(1)+'%  abstained overall:',(100*abst/(taN+faN)).toFixed(1)+'%  diagnosis correct when rejected:',(100*cr/Math.max(1,crN)).toFixed(1)+'%');
-if(ta/taN<0.85||fa/faN>0.12)process.exitCode=1;
+if(ta/taN<0.85||fa/faN>0.12||lvOk/Math.max(1,lvN)<0.9)process.exitCode=1;
