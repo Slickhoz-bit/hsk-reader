@@ -134,6 +134,7 @@ public class MainActivity extends Activity {
         findRecognizers();
         sherpa = new SherpaEngine(getFilesDir(), this::emit);
         if (useSherpaPref() && sherpa.installed(SherpaEngine.ASR_ID)) new Thread(() -> { if (sherpa.load()) emit("asr", "ready"); }, "hsk-asr-load").start();
+        if (getIntent() != null && getIntent().getBooleanExtra("selftest", false)) runSelfTest(getIntent().getBooleanExtra("models", false));
 
         tts = new TextToSpeech(this, status -> {
             if (status == TextToSpeech.SUCCESS) {
@@ -339,6 +340,39 @@ public class MainActivity extends Activity {
 
     private boolean hasAnyRecognizer() {
         return (sherpa != null && sherpa.ready()) || SpeechRecognizer.isRecognitionAvailable(this) || googleService != null || dialogAvailable;
+    }
+    /** CI self-test (adb shell am start ... --ez selftest true --ez models true): loads the native libraries, optionally
+     *  downloads the model pack, loads the engines and aligns a synthetic two seconds of audio; one JSON line on logcat tag HSK-SELFTEST. */
+    private void runSelfTest(boolean withModels) {
+        new Thread(() -> {
+            JSONObject o = new JSONObject();
+            try {
+                Log.i("HSK-SELFTEST", "begin");
+                o.put("sherpaLib", SherpaEngine.libAvailable()); o.put("sherpaLibError", SherpaEngine.libError());
+                try { ai.onnxruntime.OrtEnvironment.getEnvironment(); o.put("ort", true); } catch (Throwable t) { o.put("ort", false); o.put("ortError", String.valueOf(t)); }
+                if (withModels) {
+                    if (!sherpa.installed(SherpaEngine.ASR_ID) || !sherpa.installed(SherpaEngine.FA_ID) || !sherpa.installed(SherpaEngine.TONE_ID)) {
+                        sherpa.install(new String[]{SherpaEngine.ASR_ID, SherpaEngine.FA_ID, SherpaEngine.TONE_ID});
+                        Thread.sleep(500);
+                        for (int i = 0; i < 1200 && sherpa.installing(); i++) Thread.sleep(500);   // up to 10 minutes
+                    }
+                    o.put("installed", sherpa.installed(SherpaEngine.ASR_ID) && sherpa.installed(SherpaEngine.FA_ID) && sherpa.installed(SherpaEngine.TONE_ID));
+                    boolean loaded = sherpa.ready() || sherpa.load(); o.put("loaded", loaded);
+                    o.put("status", new JSONObject(sherpa.status()));
+                    if (loaded) {
+                        int sr = 16000; float[] pcm = new float[sr * 2];
+                        for (int i = 0; i < pcm.length; i++) { double t = i / (double) sr; boolean voiced = t < 0.9 || t > 1.1; double f = t < 0.9 ? 140 + 60 * t : 200 - 70 * (t - 1.1); pcm[i] = voiced ? (float) (0.3 * Math.sin(2 * Math.PI * f * t)) : 0f; }
+                        sherpa.setLastPcm(pcm);
+                        String al = sherpa.align("你好");
+                        o.put("alignChars", al.length()); o.put("alignHasWords", al.contains("\"words\"")); o.put("alignHasTone", al.contains("\"tone\""));
+                        o.put("status2", new JSONObject(sherpa.status()));
+                    }
+                }
+                o.put("ok", o.optBoolean("sherpaLib") && o.optBoolean("ort") && (!withModels || (o.optBoolean("loaded") && o.optBoolean("alignHasWords") && o.optBoolean("alignHasTone"))));
+            } catch (Throwable t) { try { o.put("ok", false); o.put("error", String.valueOf(t)); } catch (Exception ignored) { } }
+            Log.i("HSK-SELFTEST", "result " + o);
+            Log.i("HSK-SELFTEST", "end");
+        }, "hsk-selftest").start();
     }
     private boolean useSherpaPref() { return !getSharedPreferences("hsk", MODE_PRIVATE).getBoolean("engineGoogle", false); }
     private boolean useSherpa() { return sherpa != null && sherpa.ready() && useSherpaPref(); }
@@ -901,7 +935,7 @@ public class MainActivity extends Activity {
         try {
             JSONObject o = new JSONObject();
             o.put("device", Build.MANUFACTURER + " " + Build.MODEL + ", Android " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")");
-            o.put("app", "2.6");
+            o.put("app", "2.7");
             o.put("services", new JSONArray(serviceNames));
             o.put("google", googleService != null ? googleService.getPackageName() : "none");
             o.put("dialog", dialogAvailable);

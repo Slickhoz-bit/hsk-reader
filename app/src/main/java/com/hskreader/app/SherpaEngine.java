@@ -60,6 +60,10 @@ class SherpaEngine {
     private ForcedAligner fa;
     private final ToneModel tone = new ToneModel();
     private volatile String faErr = "", asrErr = "";
+    private volatile long lastToneMs = -1, lastAlignMs = -1;
+    boolean installing() { return installing; }
+    /** test hook: feed audio as if it had been recorded (16 kHz mono) */
+    void setLastPcm(float[] pcm) { lastPcm = pcm == null ? new float[0] : pcm; }
     private volatile boolean loading = false, running = false, stopping = false;
     private Thread worker;
     private float[] lastPcm = new float[0];
@@ -94,7 +98,7 @@ class SherpaEngine {
     String status() {
         JSONObject o = new JSONObject();
         try {
-            o.put("lib", libAvailable()); o.put("libError", libError()); o.put("faError", faErr); o.put("toneError", tone.error()); o.put("asrError", asrErr); o.put("abi", android.os.Build.SUPPORTED_ABIS.length > 0 ? android.os.Build.SUPPORTED_ABIS[0] : ""); o.put("ready", ready()); o.put("fa", faReady()); o.put("tone", toneReady()); o.put("loading", loading); o.put("installing", installing);
+            o.put("lib", libAvailable()); o.put("libError", libError()); o.put("faError", faErr); o.put("toneError", tone.error()); o.put("asrError", asrErr); o.put("toneMs", lastToneMs); o.put("alignMs", lastAlignMs); o.put("abi", android.os.Build.SUPPORTED_ABIS.length > 0 ? android.os.Build.SUPPORTED_ABIS[0] : ""); o.put("ready", ready()); o.put("fa", faReady()); o.put("tone", toneReady()); o.put("loading", loading); o.put("installing", installing);
             JSONObject m = new JSONObject();
             m.put(ASR_ID, installed(ASR_ID)); m.put(FA_ID, installed(FA_ID)); m.put(TONE_ID, installed(TONE_ID));
             o.put("models", m);
@@ -307,15 +311,17 @@ class SherpaEngine {
         if (lastPcm.length < SR / 4 || text == null || text.isEmpty()) return "";
         if (fa == null) {
             if (!tone.ready()) return "";
-            try { String tj = tone.run(lastPcm); if (tj.isEmpty()) return ""; JSONObject o = new JSONObject(); o.put("tone", new JSONObject(tj)); return o.toString(); } catch (Throwable e) { return ""; }
+            try { long t0 = System.currentTimeMillis(); String tj = tone.run(lastPcm); lastToneMs = System.currentTimeMillis() - t0; if (tj.isEmpty()) return ""; JSONObject o = new JSONObject(); o.put("tone", new JSONObject(tj)); return o.toString(); } catch (Throwable e) { return ""; }
         }
+        long tA = System.currentTimeMillis();
         try {
             OfflineStream st = fa.createStream();
             st.acceptWaveform(lastPcm, SR);
             ForcedAlignmentResult res = fa.compute(st, text);
             st.release();
-            JSONObject o = new JSONObject(); o.put("duration", res.getDuration());
-            if (tone.ready()) { String tj = tone.run(lastPcm); if (!tj.isEmpty()) o.put("tone", new JSONObject(tj)); }
+            lastAlignMs = System.currentTimeMillis() - tA;
+            JSONObject o = new JSONObject(); o.put("duration", res.getDuration()); o.put("alignMs", lastAlignMs);
+            if (tone.ready()) { long t1 = System.currentTimeMillis(); String tj = tone.run(lastPcm); lastToneMs = System.currentTimeMillis() - t1; if (!tj.isEmpty()) o.put("tone", new JSONObject(tj)); }
             for (AlignmentTier tier : res.getTiers()) {
                 JSONArray arr = new JSONArray();
                 for (AlignmentInterval iv : tier.getIntervals()) { JSONObject j = new JSONObject(); j.put("t", iv.getText()); j.put("a", Math.round(iv.getStart() * 1000) / 1000.0); j.put("b", Math.round(iv.getEnd() * 1000) / 1000.0); arr.put(j); }
