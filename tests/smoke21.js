@@ -3,7 +3,7 @@ const {JSDOM}=require('jsdom');const fs=require('fs');
 const html=fs.readFileSync(process.env.HSK_PAGE||'/home/claude/hsk-reader.html','utf8');const spoken=[];
 function boot(nativeExtra,seed){
   const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://x.test/',beforeParse(w){w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=function(){};w.requestAnimationFrame=f=>setTimeout(f,0);if(seed)w.localStorage.setItem('hsk-reader-v1',JSON.stringify(seed));
-    w.HTMLCanvasElement.prototype.getContext=()=>({setTransform(){},clearRect(){},beginPath(){},moveTo(){},lineTo(){},stroke(){},fillText(){}});
+    w.HTMLCanvasElement.prototype.getContext=()=>({setTransform(){},clearRect(){},beginPath(){},moveTo(){},lineTo(){},stroke(){},fillText(){},fillRect(){},arc(){},fill(){},measureText:()=>({width:10})});
     w.Android=Object.assign({hasRecognizer:()=>true,ttsReady:()=>true,startListen(){},stopListen(){},speak(t,r){spoken.push({t,r})},stopSpeak(){},installVoice(){},copy(){},speechCheck(){},systemDark:()=>false,setDark(){},
       voices:()=>JSON.stringify([{name:"cmn-cn-x-ccc-local",locale:"zh_CN",quality:400,network:false,current:true},{name:"cmn-cn-x-ccd-local",locale:"zh_CN",quality:400,network:false,current:false},{name:"cmn-cn-x-cce-network",locale:"zh_CN",quality:500,network:true,current:false}]),setVoice:()=>true},nativeExtra||{})}});
   const w=dom.window,d=w.document,errs=[];w.addEventListener('error',e=>errs.push(e.message));
