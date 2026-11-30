@@ -17,14 +17,14 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   let {w,d,errs,click,txt}=boot({});
   await wait(100);if(d.getElementById('tourSkip'))click('#tourSkip');
   w.location.hash='#progress';await wait(30);console.log('2.3 chip:',txt('#hvptT'),'| disabled:',d.getElementById('hvptT').disabled);
-  w.location.hash='#words';await wait(30);click('[data-ws="say"]');click('[data-saysub="tones"]');await wait(20);click('#tdHear');await wait(400);
+  w.location.hash='#speak';await wait(60);click('[data-saysub="tones"]');await wait(20);click('#tdHear');await wait(400);
   console.log('2.3 hear item spoke via speak():',spoken.length>0,'| tag:',!!d.querySelector('#rPractice .vtag'));
   console.log('errors:',errs);
   // ---- app 2.4 (speakAs): talkers vary per item, stay fixed on replay
   const as=[];({w,d,errs,click,txt}=boot({speakAs(t,r,p,v){as.push({t,r,p,v})}}));
   await wait(100);if(d.getElementById('tourSkip'))click('#tourSkip');
   w.location.hash='#progress';await wait(30);console.log('2.4 chip:',txt('#hvptT'));
-  w.location.hash='#words';await wait(30);click('[data-ws="say"]');click('[data-saysub="tones"]');await wait(20);click('#tdHear');await wait(400);
+  w.location.hash='#speak';await wait(60);click('[data-saysub="tones"]');await wait(20);click('#tdHear');await wait(400);
   const first=as[as.length-1];console.log('item 1 talker:',first&&[first.v,first.p,first.r].join('/'),'| tag:',txt('#rPractice .vtag'));
   click('#tdPlay');const again=as[as.length-1];console.log('replay same talker:',again.v===first.v&&again.p===first.p&&again.r===first.r);
   click('#tdSlow');console.log('slow replay keeps voice/pitch, slower:',as[as.length-1].v===first.v&&as[as.length-1].p===first.p&&as[as.length-1].r<first.r);
@@ -33,7 +33,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   console.log('distinct talkers over 6 items:',talkers.size,'| no network voice used:',[...talkers].every(k=>!k.includes('network')));
   // turn variety off → plain speak
   w.location.hash='#progress';await wait(30);click('#hvptT');console.log('toggled:',txt('#hvptT'));
-  const n0=as.length,s0=spoken.length;w.location.hash='#words';await wait(30);click('[data-ws="say"]');await wait(10);click(d.querySelector('#tdPlay')?'#tdPlay':'#tdHear');await wait(400);console.log('off → speakAs calls unchanged:',as.length===n0,'| speak used:',spoken.length>s0);
+  const n0=as.length,s0=spoken.length;w.location.hash='#speak';await wait(60);click(d.querySelector('#tdPlay')?'#tdPlay':'#tdHear');await wait(400);console.log('off → speakAs calls unchanged:',as.length===n0,'| speak used:',spoken.length>s0);
   // ---- weekly focus: log entries from this session show on Today
   w.location.hash='#today';await wait(30);console.log('focus card:',txt('#todayS .card.sum .cmph'),'|',txt('#todayS .card.sum').slice(0,160));
   const chips=[...d.querySelectorAll('#todayS .card.sum [data-go]')].map(c=>c.textContent+'→'+c.dataset.go+'/'+c.dataset.gm+'/'+c.dataset.sub);console.log('chips:',chips.join(' ; '));

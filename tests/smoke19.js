@@ -67,7 +67,7 @@ function readAloud(card,opts){const ck=w.chunkSentence(card.toks),surf=w.anSurfa
     ev('asrx',JSON.stringify({text:'我是学声',tokens:['我','是','学','声'],timestamps:[0.3,0.6,0.9,1.2],probs:[-0.1,-0.1,-0.3,-0.9],conf:0.7}));ev('pcm',u.b64);ev('final','我是学声');ev('end','');ev('align',u.align);await wait(20);
     console.log('slip reading:',txt('#stage .sumline').slice(0,60),'| coach:',txt('#stage .coach').slice(0,60));click('.rate button[data-g="2"]');await wait(20)}
   // ---- drill word
-  w.location.hash='#words';await wait(30);click('[data-ws="say"]');await wait(20);if(d.querySelector('[data-saysub="drill"]'))click('[data-saysub="drill"]');await wait(20);
+  w.location.hash='#speak';await wait(60);if(d.querySelector('[data-saysub="drill"]'))click('[data-saysub="drill"]');await wait(20);
   console.log('drill:',txt('#rPractice .big'));
   if(d.querySelector('#dmic')){click('#dmic');const card=bigCard();const r4=readAloud(card,{});ev('align',r4.u.align);await wait(20);
     console.log('drill coach:',txt('#rPractice .coach'),'| strip:',!!d.querySelector('#rPractice .coachStrip'),'| verdict:',txt('#rPractice .verdict'));

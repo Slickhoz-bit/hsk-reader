@@ -14,8 +14,8 @@ const txt=sel=>(d.querySelector(sel)||{textContent:'(none)'}).textContent.replac
   console.log('today:',txt('.tophero').slice(0,40),'| tour shown:',!!d.getElementById('tourSkip'));
   console.log('rows:',[...d.querySelectorAll('#todayS .drow .dc')].map(x=>x.textContent).join(','));
   click('#startSess');await wait(50);console.log('session:',txt('#sessbar').slice(0,60));
-  for(const h of ['#read','#listen','#words','#progress']){w.location.hash=h;await wait(60);console.log(h,'ok, errors so far',errs.length)}
-  click('[data-ws="say"]');click('[data-saysub="tones"]');click('[data-saysub="opi"]');click('[data-saysub="drill"]');
+  for(const h of ['#read','#listen','#words','#speak','#progress']){w.location.hash=h;await wait(60);console.log(h,'ok, errors so far',errs.length)}
+  w.location.hash='#speak';await wait(60);click('[data-saysub="tones"]');click('[data-saysub="opi"]');click('[data-saysub="drill"]');
   w.location.hash='#read';await wait(50);click('[data-rm="dlpt"]');click('#rDlpt #dlStart');click('#dlQuit');
   w.location.hash='';await wait(50);click('#tgtEdit');click('[data-fw="dlpt"]');click('[data-hskv="3"]');click('[data-hskv="2"]');
   console.log('errors:',JSON.stringify(errs));process.exit(errs.length?1:0);

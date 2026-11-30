@@ -26,7 +26,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));const zh=el=>el.textContent.repl
   click('#lwPlay');const opts=[...d.querySelectorAll('#lWords .opt')];click(opts[0]);console.log('lw answered:',txt('#lWords .verdict'),'|',txt('#lWords .auto'),'| reveal:',txt('#lWords .reveal'));
   click('#lwNext');console.log('lw after next:',txt('#lWords .meta')||txt('#lWords p'));
   // ---- practice SRS: words slipped in story should be due
-  click('[data-ws="say"]');console.log('practice:',txt('#rPractice .big'),txt('#rPractice .meta'));
+  w.location.hash='#speak';await wait(60);console.log('practice:',txt('#rPractice .big'),txt('#rPractice .meta'));
   click('#dFix');console.log('after fix:',txt('#rPractice .card p')||txt('#rPractice .big'));
   // ---- theme buttons
   w.location.hash='#progress';await wait(50);click('[data-theme-pick="light"]');console.log('theme light:',d.documentElement.dataset.theme,darkSet);click('[data-theme-pick="dark"]');console.log('theme dark:',d.documentElement.dataset.theme,darkSet);

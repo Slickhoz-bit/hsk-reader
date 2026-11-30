@@ -25,7 +25,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   click('#show');console.log('skip: auto box:',txt('.auto'),'| autobar:',!!d.querySelector('.autobar'));click('#nextNow');
   // 5. practice mode
   console.log('modes:',txt('#rModes'));
-  w.location.hash='#words';await wait(50);click('[data-ws="say"]');
+  w.location.hash='#speak';await wait(60);
   console.log('practice card:',txt('#rPractice .big'),txt('#rPractice .py'),'| weak:',txt('.weak'),'| last time rows:',d.querySelectorAll('#rPractice .cmpr').length,'| tip:',txt('#rPractice .tip').slice(0,60));
   click('#dmic');console.log('drill listening:',txt('#rPractice #live'),'| calls:',calls.filter(c=>c==='listen').length);
   ev('final','是');ev('end','');console.log('drill result:',txt('#rPractice .verdict'),'|',txt('#rPractice .msg'));

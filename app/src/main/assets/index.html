@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="hsk-page-version" content="22">
+<meta name="hsk-page-version" content="23">
 <title>HSK Reading SRS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Manrope:wght@400;600;700&display=swap">
@@ -31,7 +31,7 @@ h1{font-size:17px;line-height:1.1;margin:0;flex:1}
 @media (max-width:420px){.sync{display:none}}
 nav{max-width:640px;margin:8px auto 0;display:flex;gap:2px}
 nav a{color:#fff;text-decoration:none;padding:9px 10px;border-radius:10px 10px 0 0;font-weight:600;opacity:.75;flex:1;text-align:center;font-size:15px}
-nav a.on{background:var(--bg);color:var(--ink);opacity:1}
+nav a.on{background:var(--bg);color:var(--ink);opacity:1}@media(max-width:440px){nav{gap:1px}nav a{flex:1 1 auto;padding:9px 5px;font-size:14px}}
 main{max-width:640px;margin:0 auto;padding:10px max(3vw,10px) 40px}
 .chips{display:flex;gap:5px;flex-wrap:nowrap;align-items:center;margin-bottom:8px}
 .chips .wl{font-size:12px;font-weight:700;color:var(--mute);margin-right:2px}
@@ -207,7 +207,7 @@ select#voiceSel{max-width:200px;font:inherit;padding:8px 10px;border-radius:10px
 .fxsteps{display:flex;gap:6px;margin:0 0 8px;flex-wrap:wrap}.fxsteps span{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--mute)}.fxsteps span.now{background:var(--red);color:#fff}.fxsteps span.done{background:var(--teal);color:#fff}.cue{background:var(--soft);border-radius:12px;padding:10px 12px;margin:10px 0;text-align:start}.cue p{margin:4px 0 0;font-size:15px;line-height:1.5}.cue.one{display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:15px}.fxchip{margin-left:6px}.big mark{background:none;color:var(--red)}
 .zh.cad{font-size:clamp(22px,6vw,30px);line-height:1.7}.cad .cs.nt{color:var(--mute)}.cad .cs.bad{text-decoration:underline wavy var(--red);text-underline-offset:4px}.cad .fb{color:var(--mute);font-size:.7em;margin:0 .15em;vertical-align:middle}.cad .fb.soft{opacity:.6}.cad .fb.ft{margin:0 .18em}.cad .pm{font-size:.75em;margin:0 .15em;vertical-align:middle;font-weight:700}.cad .pm.ok{color:var(--teal)}.cad .pm.wrong{color:var(--red)}.cad .pm.tol{color:var(--mute)}canvas.strip{width:100%;height:90px;display:block;margin:8px 0 4px}.tips.cadl{text-align:left}.beatbar{display:flex;gap:8px;align-items:center;justify-content:center;margin:8px 0}.beatbar .dot{width:14px;height:14px;border-radius:50%;background:var(--line);transition:background .05s}.beatbar .dot.on{background:var(--teal)}.beatbar .btn{min-width:0;padding:6px 12px}
 .rpchat{display:flex;flex-direction:column;gap:6px;margin:10px 0}.rpl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:8px 12px;border-radius:14px;background:var(--soft);max-width:92%;text-align:start}.rpl.y{background:var(--paper);border:1px solid var(--line);margin-left:auto}.rpl.now{box-shadow:inset 0 0 0 2px var(--red)}.rpl .who{grid-row:1/3;font-size:12px;color:var(--mute);align-self:start;padding-top:3px}.rpl .zh{font-size:18px;line-height:1.5;text-align:start}.rpl .en{font-size:13px;color:var(--mute);grid-column:2}.rpl.miss .en{color:var(--red)}.rpl .back{grid-column:2;justify-self:start;font-size:12px}
-.gex{font-size:18px;line-height:1.75;text-align:start;margin:6px 0}.gex.big2x{font-size:22px;text-align:center;margin:10px 0 14px}.gex.small{font-size:15px;margin:4px 0}.gex .w{border-bottom:1px dotted var(--mute);cursor:pointer}.gblank{display:inline-block;min-width:2.2em;border-bottom:2px solid var(--red);color:transparent}.gfill{color:var(--teal)}.gopts{grid-template-columns:1fr 1fr}.gopts .opt{text-align:center;font-size:20px;min-height:48px}.gans{text-align:start;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.gans b{font-size:19px}.gen{color:var(--mute);font-size:14px;display:block;margin-top:2px}.gcat{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin:14px 0 4px}.gp{border-bottom:1px solid var(--line)}.gph{display:block;width:100%;text-align:start;padding:10px 4px;background:none;border:0;color:var(--ink);font:inherit;cursor:pointer}.gph b{font-size:17px}.gp.open .gph{background:var(--soft)}.gpb{padding:4px 6px 12px}.gchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;justify-content:center}.vtag{display:inline-block;margin-left:8px;font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:1px 8px;vertical-align:middle}.labq{margin-top:6px}.labq .gchips{justify-content:flex-start;margin-top:4px}.chip.ghost{background:none;border-style:dashed;color:var(--mute)}.coach{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);text-align:left}.coach .cmph{margin-bottom:2px}.coach .tips{margin:0;padding-left:18px}.coach canvas.strip{height:80px;margin:6px 0 2px}
+.gex{font-size:18px;line-height:1.75;text-align:start;margin:6px 0}.gex.big2x{font-size:22px;text-align:center;margin:10px 0 14px}.gex.small{font-size:15px;margin:4px 0}.gex .w{border-bottom:1px dotted var(--mute);cursor:pointer}.gblank{display:inline-block;min-width:2.2em;border-bottom:2px solid var(--red);color:transparent}.gfill{color:var(--teal)}.gopts{grid-template-columns:1fr 1fr}.gopts .opt{text-align:center;font-size:20px;min-height:48px}.gans{text-align:start;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.gans b{font-size:19px}.gen{color:var(--mute);font-size:14px;display:block;margin-top:2px}.gcat{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin:14px 0 4px}.gp{border-bottom:1px solid var(--line)}.gph{display:block;width:100%;text-align:start;padding:10px 4px;background:none;border:0;color:var(--ink);font:inherit;cursor:pointer}.gph b{font-size:17px}.gp.open .gph{background:var(--soft)}.gpb{padding:4px 6px 12px}.gchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;justify-content:center}.vtag{display:inline-block;margin-left:8px;font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:1px 8px;vertical-align:middle}.hub{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:13.5px;color:var(--mute);margin:0 0 10px;text-align:left}.hub b{color:var(--ink)}.labq{margin-top:6px}.labq .gchips{justify-content:flex-start;margin-top:4px}.chip.ghost{background:none;border-style:dashed;color:var(--mute)}.coach{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);text-align:left}.coach .cmph{margin-bottom:2px}.coach .tips{margin:0;padding-left:18px}.coach canvas.strip{height:80px;margin:6px 0 2px}
 .hwbox{position:relative;width:min(100%,320px);aspect-ratio:1;margin:10px auto 6px;border:1px solid var(--line);border-radius:12px;background:var(--paper);overflow:hidden}.hwbox canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}.hwbig{position:absolute;top:6px;right:10px;font:700 40px/1 "Noto Serif SC","Noto Serif CJK SC",serif;color:var(--teal);pointer-events:none}.hwprompt{margin-top:10px}.hwcard .hint{min-height:20px}
 .wcard .big{font:700 clamp(48px,15vw,72px)/1.1 "Noto Serif SC","Noto Serif CJK SC",serif;margin:14px 0 6px}
 .wcard .py{color:var(--red);font-weight:700;font-size:22px}
@@ -242,7 +242,7 @@ select#voiceSel{max-width:200px;font:inherit;padding:8px 10px;border-radius:10px
 <body>
 <header>
   <div class="top"><div class="seal">读</div><h1>HSK Reading</h1><span class="sync" id="sync">Saved on this device</span></div>
-  <nav><a href="#" id="tToday" class="on">Today</a><a href="#read" id="tRead">Read</a><a href="#listen" id="tListen">Listen</a><a href="#words" id="tWords">Words</a><a href="#progress" id="tProg">Progress</a></nav>
+  <nav><a href="#" id="tToday" class="on">Today</a><a href="#read" id="tRead">Read</a><a href="#listen" id="tListen">Listen</a><a href="#speak" id="tSpeak">Speak</a><a href="#words" id="tWords">Words</a><a href="#progress" id="tProg">Progress</a></nav>
 </header>
 
 <main>
@@ -2499,7 +2499,8 @@ const SKILLS=[["read","Read"],["hear","Hear"],["say","Say"],["write","Write"],["
 function skillDue(k){return k==="read"?wDue():k==="hear"?lwCount():k==="say"?prQueue().length:k==="write"?wwCount()+hwCount():k==="gram"?grCount():0}
 function renderWModes(){
   const m=S.set.ws||"read";
-  $("wModes").innerHTML=SKILLS.map(([k,n])=>{const d=skillDue(k);return`<button class="chip${m===k?" on":""}" data-ws="${k}" aria-pressed="${m===k}">${n}${d?" · "+d:""}</button>`}).join("");
+  $("wModes").hidden=location.hash==="#speak";
+  $("wModes").innerHTML=SKILLS.map(([k,n])=>{const d=skillDue(k);return`<button class="chip${m===k?" on":""}" data-ws="${k}" aria-pressed="${m===k}">${k==="say"?"Speak ›":n}${d?" · "+d:""}</button>`}).join("");
 }
 function enterSkill(k){S.set.ws=k;if(k==="read")buildW();else if(k==="hear")buildLW();else if(k==="say"){dNote="";if((S.set.saysub||"drill")==="drill")pickDrill(false)}else if(k==="write"){if((S.set.wrsub||"py")==="hand")buildHW();else buildWW()}else if(k==="gram")buildGR()}
 function renderWordsTab(){
@@ -4733,7 +4734,19 @@ function renderTones(){
 
 /* Say tab: drills · tones · OPI */
 const SAYSUBS=[["drill","Drills"],["tones","Tones"],["fix","Fix it"],["cad","Cadence"],["opi","OPI"]];
-function saySubHTML(){const m=S.set.saysub||"drill";return`<div class="modes" style="justify-content:flex-start;margin:0 0 10px">${SAYSUBS.map(([k,n])=>`<button class="chip${m===k?" on":""}" data-saysub="${k}" aria-pressed="${m===k}">${n}</button>`).join("")}</div>`}
+/* the Speak tab's one-line hub: this week's tone score, what is due, and where the next minute goes */
+function speakHubHTML(){
+  const w=wkSum(7),parts=[];
+  if(w["coach:n"])parts.push(`tones matched ${Math.round(100*(w["coach:ok"]||0)/w["coach:n"])}% of ${w["coach:n"]} syllables read aloud`);
+  if(w["hear:n"])parts.push(`hear &amp; pick ${w["hear:ok"]||0}/${w["hear:n"]}`);
+  const fxn=fxDue().length;if(fxn)parts.push(`<b>${fxn}</b> Fix-it item${fxn>1?"s":""} due`);
+  if(cadAvailable()){const c=cadCount();parts.push(c?`cadence ${3-c}/3 today`:"cadence done today")}
+  const sayN=prQueue().length;if(sayN)parts.push(`<b>${sayN}</b> word${sayN>1?"s":""} to say`);
+  const lead=parts.length?`This week: ${parts.join(" · ")}.`:"Read a sentence aloud or start a drill; your tone score and what's due show here.";
+  const next=fxn?{sub:"fix",label:"Fix it"}:(w["hear:n"]||0)<10?{sub:"tones",label:"Hear &amp; pick"}:sayN?{sub:"drill",label:"Say drill"}:cadAvailable()&&cadCount()?{sub:"cad",label:"Cadence"}:{sub:"opi",label:"Role-play"};
+  return`<div class="hub"><span>${lead}</span>${(S.set.saysub||"drill")===next.sub?"":`<button class="chip sm" data-saysub="${next.sub}">Next: ${next.label}</button>`}</div>`;
+}
+function saySubHTML(){const m=S.set.saysub||"drill";return(location.hash==="#speak"?speakHubHTML():"")+`<div class="modes" style="justify-content:flex-start;margin:0 0 10px">${SAYSUBS.map(([k,n])=>`<button class="chip${m===k?" on":""}" data-saysub="${k}" aria-pressed="${m===k}">${n}</button>`).join("")}</div>`}
 
 /* ---------- placement test ---------- */
 let PL=null;
@@ -4853,7 +4866,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#tpRec")){if(TPD&&TPD.rec)tpStopSay();else tpRecordSay();return}
   if(e.target.closest("#tpFix")){const it=tpCur();if(it&&it.fix){const x=fxAdd(it.h,it.fix.k,it.fix.type,it.fix.exp,it.fix.got);S.set.saysub="fix";save();fxStart(x)}return}
   const fxr=e.target.closest("[data-fx]");if(fxr){const it=S.fx.items[fxr.dataset.fx];if(it)fxStart(it);return}
-  const fxw=e.target.closest("[data-fxword]");if(fxw){const d=fxw.dataset,type=fxType(d.fxexp,d.fxgot||null,{half:!!d.fxhalf});if(!type)return;closeSheet();abandonRec();const it=fxAdd(d.fxword,+d.fxk,type,d.fxexp,d.fxgot||null);S.set.ws="say";S.set.saysub="fix";save();fxStart(it);if(location.hash!=="#words")location.hash="#words";else renderWordsTab();return}
+  const fxw=e.target.closest("[data-fxword]");if(fxw){const d=fxw.dataset,type=fxType(d.fxexp,d.fxgot||null,{half:!!d.fxhalf});if(!type)return;closeSheet();abandonRec();const it=fxAdd(d.fxword,+d.fxk,type,d.fxexp,d.fxgot||null);S.set.ws="say";S.set.saysub="fix";save();fxStart(it);if(location.hash!=="#speak")location.hash="#speak";else renderWordsTab();return}
   if(e.target.closest("#fxModel")||e.target.closest("#fxSlow")){if(FX)speak(FX.step===4&&FX.sent?FX.sent.toks.map(t=>t.h).join(""):FX.it.h,!!e.target.closest("#fxSlow"));return}
   if(e.target.closest("#fxWhy")){if(FX){FX.why=!FX.why;renderFix()}return}
   if(e.target.closest("#fxNext")){fxNext();return}
@@ -4875,7 +4888,7 @@ document.addEventListener("click",e=>{
   /* leeches */
   const rl=e.target.closest("[data-relearn]");if(rl){relearn(rl.dataset.relearn,rl.dataset.rid);save();build();buildL();buildW();renderLeeches();renderProg();return}
   if(e.target.closest("#relearnAll")){leechList().forEach(x=>relearn(x.k,x.id));save();build();buildL();buildW();renderLeeches();renderProg();return}
-  const goB=e.target.closest("[data-go]");if(goB){const h=goB.dataset.go,m=goB.dataset.gm;if(goB.dataset.sndsel)soundSel=goB.dataset.sndsel;if(h==="#read")S.set.rm=m;else if(h==="#listen")S.set.lmode=m;else if(m)S.set.ws=m;if(goB.dataset.sub)S.set.saysub=goB.dataset.sub;if(goB.dataset.wsub)S.set.wrsub=goB.dataset.wsub;save();if(location.hash===h)route();else location.hash=h;return}
+  const goB=e.target.closest("[data-go]");if(goB){const h=goB.dataset.go,m=goB.dataset.gm;if(goB.dataset.sndsel)soundSel=goB.dataset.sndsel;if(h==="#read")S.set.rm=m;else if(h==="#listen")S.set.lmode=m;else if(m)S.set.ws=m;if(goB.dataset.sub)S.set.saysub=goB.dataset.sub;if(goB.dataset.wsub)S.set.wrsub=goB.dataset.wsub;save();const dest=h==="#words"&&m==="say"?"#speak":h;if(location.hash===dest)route();else location.hash=dest;return}
   const gl=e.target.closest("[data-goal]");if(gl){S.set.goal=+gl.dataset.goal;save();renderToday();return}
   if(e.target.closest("#tgtEdit")){showTarget=!showTarget;renderToday();return}
   if(e.target.closest("#tourSkip")){S.set.tour=1;save();renderToday();return}
@@ -4933,7 +4946,7 @@ document.addEventListener("click",e=>{
   const lg=e.target.closest("[data-lg]");if(lg){rateL(+lg.dataset.lg);return}
   if(e.target.closest("#lmore")){S.lnd.n=Math.max(-50,(S.lnd.day===today()?S.lnd.n:0)-5);S.lnd.day=today();save();buildL();renderL();return}
   const rmB=e.target.closest("[data-rm]");if(rmB){abandonRec();S.set.rm=rmB.dataset.rm;save();closeSheet();renderRead();return}
-  const wsB=e.target.closest("[data-ws]");if(wsB){abandonRec();enterSkill(wsB.dataset.ws);save();closeSheet();renderWordsTab();return}
+  const wsB=e.target.closest("[data-ws]");if(wsB){abandonRec();closeSheet();if(wsB.dataset.ws==="say"){S.set.ws="say";save();if(location.hash!=="#speak")location.hash="#speak";else{enterSkill("say");renderWordsTab()}return}enterSkill(wsB.dataset.ws);save();renderWordsTab();return}
   if(e.target.closest("#mAll")){masterAll=!masterAll;renderMaster();return}
   if(e.target.closest("#wwHear")){WW.hint=true;speak(wwcur,true);return}
   if(e.target.closest("#wwIdk")){answerWW("");return}
@@ -4980,7 +4993,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#sSlow")){speak(story.sens[sIdx].toks.map(t=>t.h).join(""),true);return}
   if(e.target.closest("#sShow")){sShown[sIdx]=true;renderStory();return}
   if(e.target.closest("#sNext")){if(listening)return;storyNext();return}
-  if(e.target.closest("#goPractice")){story=null;S.set.ws="say";save();location.hash="#words";return}
+  if(e.target.closest("#goPractice")){story=null;S.set.ws="say";save();location.hash="#speak";return}
   const qB=e.target.closest("[data-q]");if(qB){sAns[+qB.dataset.q]=+qB.dataset.qo;renderStory();return}
   if(e.target.closest("#sFin")){finishStory();return}
   if(e.target.closest("#goWords")){story=null;S.set.ws="read";save();location.hash="#words";return}
@@ -5071,8 +5084,8 @@ function sessionGo(step){
   if(k==="sent"){S.set.rm="sent";build();location.hash==="#read"?renderRead():location.hash="#read"}
   else if(k==="lis"){S.set.lmode="sent";buildL();location.hash==="#listen"?renderL():location.hash="#listen"}
   else if(k==="hand"){S.set.ws="write";S.set.wrsub="hand";enterSkill("write");location.hash==="#words"?renderWordsTab():location.hash="#words"}
-  else if(k==="cad"||k==="fix"){S.set.ws="say";S.set.saysub=k;location.hash==="#words"?renderWordsTab():location.hash="#words"}
-  else if(k==="tones"){S.set.ws="say";S.set.saysub="tones";location.hash==="#words"?renderWordsTab():location.hash="#words";setTimeout(()=>{if(session&&session.steps[session.i]&&session.steps[session.i].k==="tones"&&(!TD||TD.done)){tdNew("hear");renderTones();setTimeout(()=>tdPlay(false),300)}},80)}
+  else if(k==="cad"||k==="fix"||k==="say"){S.set.ws="say";if(k!=="say")S.set.saysub=k;else S.set.saysub="drill";enterSkill("say");location.hash==="#speak"?renderWordsTab():location.hash="#speak"}
+  else if(k==="tones"){S.set.ws="say";S.set.saysub="tones";location.hash==="#speak"?renderWordsTab():location.hash="#speak";setTimeout(()=>{if(session&&session.steps[session.i]&&session.steps[session.i].k==="tones"&&(!TD||TD.done)){tdNew("hear");renderTones();setTimeout(()=>tdPlay(false),300)}},80)}
   else{S.set.ws=k;if(k==="write")S.set.wrsub="py";if(k==="gram")S.set.grsub="drill";enterSkill(k);location.hash==="#words"?renderWordsTab():location.hash="#words"}
   save();renderSessBar();
 }
@@ -5124,13 +5137,14 @@ function renderToday(){
   </div>`;
 }
 function route(){
-  const h=location.hash,v=h==="#progress"?"prog":h==="#listen"?"listen":h==="#words"?"words":h==="#read"?"read":"today";
+  const h=location.hash,v=h==="#progress"?"prog":h==="#listen"?"listen":h==="#words"||h==="#speak"?"words":h==="#read"?"read":"today";
+  if(h==="#speak")S.set.ws="say";else if(h==="#words"&&S.set.ws==="say")S.set.ws="read";
   abandonRec();
   if(OP&&OP.phase==="speak"){OP.stopping=true;opiFinish()}
   rpAbort();if(typeof cadStop==="function")cadStop(true);
   stopSpeech();cancelAuto();
   $("todayS").hidden=v!=="today";$("read").hidden=v!=="read";$("listen").hidden=v!=="listen";$("words").hidden=v!=="words";$("prog").hidden=v!=="prog";$("lvChips").hidden=v==="prog"||v==="words"||v==="today";
-  $("tToday").classList.toggle("on",v==="today");$("tRead").classList.toggle("on",v==="read");$("tListen").classList.toggle("on",v==="listen");$("tWords").classList.toggle("on",v==="words");$("tProg").classList.toggle("on",v==="prog");
+  $("tToday").classList.toggle("on",v==="today");$("tRead").classList.toggle("on",v==="read");$("tListen").classList.toggle("on",v==="listen");$("tWords").classList.toggle("on",v==="words"&&h!=="#speak");$("tSpeak").classList.toggle("on",h==="#speak");$("tProg").classList.toggle("on",v==="prog");
   closeSheet();renderSessBar();if(v==="today")renderToday();if(v==="prog")renderProg();if(v==="listen")renderL();if(v==="read")renderRead();if(v==="words"){enterSkill(S.set.ws||"read");renderWordsTab()}
 }
 window.addEventListener("hashchange",route);

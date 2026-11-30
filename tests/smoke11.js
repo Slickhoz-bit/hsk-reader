@@ -35,7 +35,7 @@ const fail=m=>{console.log('FAIL',m);process.exitCode=1};
   click('#dlSubmit');await wait(30);console.log('listen result:',txt('#lDlpt .verdict'));
   click('#dlOpen');await wait(150);console.log('open in stories -> hash',w.location.hash,'| story open:',txt('#rStory h3'));
   // ---- OPI
-  w.location.hash='#words';await wait(50);click('[data-ws="say"]');click('[data-saysub="opi"]');
+  w.location.hash='#speak';await wait(60);click('[data-saysub="opi"]');
   console.log('opi panel:',txt('#rPractice .cmph'));
   click('[data-olv="2"]');click('#opStart');console.log('prompt:',txt('#rPractice .lv'),'|',txt('#rPractice .zh').slice(0,20));
   click('#opSpeak');await wait(30);console.log('speaking: listening calls',listenCalls,'| timer:',txt('#opTime'));

@@ -13,7 +13,7 @@ const lastSpeak=()=>calls.filter(c=>c.startsWith('speak:')).slice(-1)[0];
 async function partnerDone(){const sp=lastSpeak();calls.length=0;calls.push(sp);ev('tts','speaking');await wait(20);ev('tts','idle');await wait(30);if(!calls.includes('listen'))await wait(800)}
 async function reply(text){if(!calls.includes('listen'))fail('recognizer not started for the reply');ev('final',text);ev('end','');await wait(40);click('#rpNext');await wait(40)}
 (async()=>{
-  await wait(100);w.location.hash='#words';await wait(100);
+  await wait(100);w.location.hash='#speak';await wait(100);
   console.log('role-play list:',[...d.querySelectorAll('[data-rp]')].map(b=>b.dataset.rp).join(','));if(!d.querySelector('[data-rp="r3"]'))fail('r3 not listed at ILR 1');
   click('[data-rp="r3"]');await wait(50);console.log('partner says:',lastSpeak(),'| phase text:',txt('#rPractice .card:last-child .hint').slice(0,30));if(lastSpeak()!=='speak:欢迎光临！几位？')fail('first line not spoken');
   await partnerDone();console.log('after tts idle: mic?',!!d.querySelector('#rpStop'),'| meta:',txt('#rPractice .meta'));if(!calls.includes('listen'))fail('mic not started after partner line');
@@ -32,9 +32,9 @@ async function reply(text){if(!calls.includes('listen'))fail('recognizer not sta
   const miss=txt('#rPractice .tips');console.log('to work on:',miss.slice(0,80));if(!/comment on the food/.test(miss))fail('skipped turn not listed');
   w.location.hash='#progress';await wait(50);click('#bk');const st=JSON.parse(d.getElementById('bkTxt').value);const last=st.opi[st.opi.length-1];console.log('history:',JSON.stringify(last));if(!last||!last.rp||last.pid!=='r3')fail('history entry');
   // quit mid-way and skip-partner
-  w.location.hash='#words';await wait(80);click('[data-rp="r4"]');await wait(30);click('#rpSkipP');await wait(30);console.log('skip partner → mic?',calls.includes('listen'));if(!calls.includes('listen'))fail('skip partner');
+  w.location.hash='#speak';await wait(80);click('[data-rp="r4"]');await wait(30);click('#rpSkipP');await wait(30);console.log('skip partner → mic?',calls.includes('listen'));if(!calls.includes('listen'))fail('skip partner');
   click('#rpQuit');await wait(30);console.log('after quit: list back?',!!d.querySelector('[data-rp]'));if(!d.querySelector('[data-rp]'))fail('quit');
   // leaving the tab aborts a role-play
-  click('[data-rp="r4"]');await wait(30);w.location.hash='#read';await wait(50);w.location.hash='#words';await wait(50);console.log('after nav: list back?',!!d.querySelector('[data-rp]'));if(!d.querySelector('[data-rp]'))fail('route abort');
+  click('[data-rp="r4"]');await wait(30);w.location.hash='#read';await wait(50);w.location.hash='#speak';await wait(50);console.log('after nav: list back?',!!d.querySelector('[data-rp]'));if(!d.querySelector('[data-rp]'))fail('route abort');
   console.log('errors:',JSON.stringify(errs));if(errs.length)process.exitCode=1;
 })();

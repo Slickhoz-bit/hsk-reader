@@ -59,7 +59,7 @@ async function partnerDone(){const sp=lastSpeak();calls.length=0;if(sp)calls.pus
   // a session with only the tones step left completes and shows the speech lines
   w.location.hash='#today';await wait(50);console.log('tones step still due?',/Tones/.test(txt('#todayS'))?'(listed)':'(not listed)');
   // ---- OPI role-play debrief with the on-device engine
-  w.location.hash='#words';await wait(60);click('[data-saysub="opi"]');await wait(40);
+  w.location.hash='#speak';await wait(60);click('[data-saysub="opi"]');await wait(40);
   if(!d.querySelector('[data-rp="r3"]')){fail('r3 not listed');console.log('errors:',errs);return}
   click('[data-rp="r3"]');await wait(50);ev('recognizer','on-device recognizer');await partnerDone();
   console.log('mic for the reply:',calls.includes('listen'));

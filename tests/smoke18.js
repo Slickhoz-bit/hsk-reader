@@ -27,7 +27,7 @@ const ev=(n,v)=>w.__nativeEvent(n,v);const fail=m=>{console.log('FAIL',m);proces
   // 3. Say tab: Today rows and sub-modes
   w.location.hash='#today';await wait(80);const rows=[...d.querySelectorAll('.drow')].map(r=>r.textContent.replace(/\s+/g,' ').trim());console.log('rows:',rows.filter(r=>/Fix it|Cadence/.test(r)).join(' | '));
   if(!rows.some(r=>r.startsWith('Cadence')))fail('no cadence row');
-  w.location.hash='#words';await wait(80);console.log('say subs:',[...d.querySelectorAll('[data-saysub]')].map(b=>b.textContent.trim()).join(' | '));
+  w.location.hash='#speak';await wait(80);console.log('say subs:',[...d.querySelectorAll('[data-saysub]')].map(b=>b.textContent.trim()).join(' | '));
   // 4. Tones: pairs round (hear items)
   click('[data-saysub="tones"]');await wait(60);console.log('tones idle has pairs card:',/Tone pairs · tier 1/.test(txt('#rPractice')));
   click('#tpStart');await wait(80);console.log('pair item:',txt('#rPractice .meta'),'| options:',[...d.querySelectorAll('[data-tpo]')].map(b=>b.textContent.trim().split(' ')[0]).join(' / '));
@@ -39,7 +39,7 @@ const ev=(n,v)=>w.__nativeEvent(n,v);const fail=m=>{console.log('FAIL',m);proces
   w.location.hash='#progress';await wait(50);click('#bk');const st=JSON.parse(d.getElementById('bkTxt').value);
   st.fx={items:{"是:0":{h:"是",k:0,type:"retro",exp:"shì",got:"sì",step:0,due:0,n:1,pass:[]}},seen:{}};st.set.saysub="fix";
   click('#rsT');d.getElementById('bkTxt').value=JSON.stringify(st);click('#bkGo');await wait(80);
-  w.location.hash='#words';await wait(80);console.log('fix list:',txt('#rPractice .dlist'));if(!d.querySelector('[data-fx="是:0"]'))fail('fix item not listed');
+  w.location.hash='#speak';await wait(80);console.log('fix list:',txt('#rPractice .dlist'));if(!d.querySelector('[data-fx="是:0"]'))fail('fix item not listed');
   click('[data-fx="是:0"]');await wait(60);console.log('step1:',txt('#rPractice .fxsteps'),'|',txt('#rPractice .cue b'));if(!/Hear/.test(txt('#rPractice .fxsteps span.now')))fail('step 1');
   click('#fxNext');await wait(40);console.log('step2 options:',[...d.querySelectorAll('[data-fxo]')].map(b=>b.textContent.trim()).join(' / '));if(d.querySelectorAll('[data-fxo]').length!==2)fail('pick options');
   for(let i=0;i<6;i++){click(d.querySelector('[data-fxo="0"]'));await wait(20);click('#fxPickNext');await wait(20)}

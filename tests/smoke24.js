@@ -49,7 +49,7 @@ const fail=m=>{console.log('FAIL',m);process.exitCode=1};
   w.location.hash='#listen';await wait(60);const n0=calls.length;click('#playB');await wait(30);const a1=calls.slice(n0).find(c=>c.startsWith('as:'));click('#playB');await wait(30);const a2=calls.slice(n0).filter(c=>c.startsWith('as:'));
   console.log('listen talker:',a1,'| replay same:',a2.length===2&&a2[0]===a2[1]);if(!a1)fail('listen deck did not use speakAs');
   // ---- Fix-it A/B on the on-device engine (pcm available)
-  w.location.hash='#words';await wait(80);click('[data-fx="是:0"]');await wait(60);click('#fxNext');await wait(40);
+  w.location.hash='#speak';await wait(80);click('[data-fx="是:0"]');await wait(60);click('#fxNext');await wait(40);
   for(let i=0;i<6;i++){click(d.querySelector('[data-fxo="0"]'));await wait(20);click('#fxPickNext');await wait(20)}
   console.log('step3:',txt('#rPractice .fxsteps span.now'));
   click('#fxMic');await wait(30);const u=utter(["4"],{chars:["是"]});ev('asrx',JSON.stringify({text:'是',tokens:['是'],timestamps:[],probs:[],conf:0.9}));ev('pcm',u.b64);ev('final','是');ev('end','');await wait(60);
