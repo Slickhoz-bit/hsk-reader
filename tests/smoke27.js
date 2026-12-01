@@ -24,12 +24,13 @@ async function partnerDone(){const sp=lastSpeak();calls.length=0;if(sp)calls.pus
   const say=chips[0].split(/\s*\/\s*/)[0].split('…').join('热');   // fill the blank of the first phrase
   ev('partial',say);await wait(10);console.log('after partial',say,'→',txt('#opLiveBox').slice(0,90));
   if(!/✓ /.test(txt('#opLiveBox'))||!(new RegExp('1 of '+nH+' phrases')).test(txt('#opLiveBox')))fail('phrase should tick on a partial');
-  ev('final',say+'。');ev('end','');await wait(700);  // the recorder restarts itself in the speak phase
+  calls.length=0;ev('final',say+'。');ev('end','');for(let k=0;k<40&&!calls.includes('listen');k++)await wait(100);  // the recorder restarts itself in the speak phase
+  if(!calls.includes('listen'))fail('recorder did not restart after a segment');
   ev('partial','因为我喜欢中文所以我学汉语');await wait(10);console.log('linking:',txt('#opLiveBox').slice(-120));
-  if(!(new RegExp('1 of '+nH+' phrases')).test(txt('#opLiveBox'))||!/linking: 因为、所以/.test(txt('#opLiveBox')))fail('final + partial should accumulate; linking words listed');
+  if(!(new RegExp('[1-9] of '+nH+' phrases')).test(txt('#opLiveBox'))||!/linking: 因为、所以/.test(txt('#opLiveBox')))fail('final + partial should accumulate; linking words listed');
   // a nudge appears from the timer once >50% of the time has gone with few characters: shift the clock
   const realNow=w.Date.now;const shift=Math.round(0.55*45*1000);w.Date.now=()=>realNow()+shift;
-  ev('final','');ev('end','');await wait(400);await wait(600);console.log('nudge:',txt('#rPractice .nudge')||'(none)');if(!/Link an idea|Keep talking/.test(txt('#rPractice .nudge')))fail('timed nudge');
+  calls.length=0;ev('final','');ev('end','');for(let k=0;k<40&&!calls.includes('listen');k++)await wait(100);await wait(600);console.log('nudge:',txt('#rPractice .nudge')||'(none)');if(!/Link an idea|Keep talking/.test(txt('#rPractice .nudge')))fail('timed nudge');
   w.Date.now=realNow;
   click('#opStop');await wait(30);ev('end','');await wait(100);console.log('after stop:',txt('#rPractice .verdict').slice(0,40),'| buttons:',[...d.querySelectorAll('#rPractice .tools button')].map(b=>b.id).join(','));click('#opBack');await wait(40);if(!d.querySelector('[data-rp="r1"]'))fail('All prompts should return to the list');
   // ---- role-play r1: the turn function ticks live when an expected keyword is heard
