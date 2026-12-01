@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="hsk-page-version" content="30">
+<meta name="hsk-page-version" content="31">
 <title>HSK Reading SRS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Manrope:wght@400;600;700&display=swap">
@@ -4121,7 +4121,7 @@ function anSurface(tones){const out=tones.map(t=>({t,s:String(t)}));for(let i=0;
 /* the tone judge's thresholds in one place — tools/calibrate retunes them from the owner's Speech lab exports.
    okMargin… apply to isolated syllables (citation templates TONE_T); relOk/relFalse/relStrong to connected speech
    (TONE_R, detrended); earOk/earTie/earNo/earLow to the acoustic ear's posterior over the syllable's own tones. */
-const TONE_P={okMargin:0.35,falseMargin:0.8,minCov:0.35,minMs:50,shortRatio:0.7,t1Span:0.8,t1Mean:3.2,t1Margin:0.3,relOk:0.6,relFalse:1.5,relStrong:2,relDur:0.25,relSpan:3.5,earOk:0.35,earTie:0.35,earNo:0.7,earLow:0.2};
+const TONE_P={okMargin:0.35,falseMargin:0.8,minCov:0.35,minMs:50,shortRatio:0.7,t1Span:0.8,t1Mean:3.2,t1Margin:0.3,relOk:0.6,relFalse:1.5,relStrong:2,relDur:0.25,relSpan:3.5,earOk:0.35,earTie:0.35,earNo:0.7,earLow:0.2,earSure:0.95};
 /* connected speech: what each tone looks like inside a sentence once the sentence's own pitch slope (declination) is removed —
    10 points in semitones relative to the utterance trend, plus log duration relative to the utterance's median syllable; class
    means and spreads fitted on 300 native-voice TTS sentences (tools/calibrate, docs/research). Contrasts are small (≈1–2 st) because
@@ -4619,7 +4619,7 @@ function coachHTML(r,src){
   const lv=tgt().speak,T=CAD_T[lv]||CAD_T["1+"];
   const lines=[];
   if(bad.length)lines.push(bad.slice(0,3).map(t=>`${t.ch}${t.closest?" sounds closer to tone "+t.closest:" tone unclear"}`).join(" · ")+(bad.length>3?" · +"+(bad.length-3):""));
-  else lines.push(`Tones match on ${c.tones.length-soft.length} of ${c.tones.length} syllables${soft.length?" ("+soft.length+" unclear)":""} ✓`);
+  else{const hints=soft.filter(t=>t.hint).slice(0,2).map(t=>`${t.ch} may be tone ${t.hint}`);lines.push(`Tones match on ${c.tones.length-soft.length} of ${c.tones.length} syllables${soft.length?" ("+soft.length+" unclear"+(hints.length?": "+hints.join(", ").replace(/tone 0/g,"neutral"):"")+")":""} ✓`)}
   segLines(c).forEach(l=>lines.push(l));
   if(c.half3.length)lines.push(`${c.half3[0]} dipped and rose — inside a word keep tone 3 low (half-third)`);
   if(c.ar)lines.push(`Pace ${c.ar.toFixed(1)} syllables/s — ${Math.round(100*c.pace)}% of the model${c.ar>=T.ar?" ✓":""}${c.wrong?` · ${c.wrong} pause${c.wrong>1?"s":""} inside a group`:c.pauses.length?` · ${c.pauses.length} pause${c.pauses.length>1?"s":""}`:""}`);
@@ -4960,9 +4960,9 @@ function acousticSyllables(tn,ivs){
 }
 /* fuse with the pitch verdicts; tones[k].ok / closest may change, seg lists initial/final substitutions */
 /* the ear's verdict from its posterior over the syllable's own five tones [t1,t2,t3,t4,neutral] */
-function earVerdict(q,exp,nextExp){
+function earVerdict(q,exp,nextExp,lex){
   if(!q||q.length<5)return{ok:null};const n=exp.replace("h","").replace(/^0.$/,"0"),ei=n==="0"?4:(+n)-1;let pe=q[ei];
-  if(n==="2"&&String(nextExp||"").startsWith("3"))pe=Math.max(pe,q[2]);   // 3-3 sandhi may still sound like a third tone
+  if(n==="2"&&(lex===3||String(nextExp||"").startsWith("3")))pe=Math.max(pe,q[2]);   // a sandhi third tone (3→2) is often still read as a third tone
   let best=0;for(let i=1;i<5;i++)if(q[i]>q[best])best=i;const pb=q[best];
   const t=best===4?"0":String(best+1);
   if(pe>=TONE_P.earOk||best===ei||pb-pe<=TONE_P.earTie)return{ok:true,pe,pb,t};
@@ -4971,11 +4971,30 @@ function earVerdict(q,exp,nextExp){
 }
 function acousticFuse(ac,ck,tones,ear){
   const seg=[];
-  if(ear&&ear.length){ /* own-final posteriors (app 2.10+): the ear decides, the pitch judge only breaks ties and never flags alone unless clear-cut */
-    tones.forEach((t,k)=>{const q=ear[k];if(!q)return;const e=earVerdict(q,t.exp,tones[k+1]?tones[k+1].exp:"");t.ac={t:e.t,conf:e.pb,q,pe:e.pe};const neutral=t.exp.startsWith("0");const pitch=t.ok,pm=t.margin;
-      if(e.ok===true){t.ok=true;t.note=pitch===false?"pitch disagreed, ear accepted":null}
-      else if(e.ok===false){if(pitch===true){t.ok=null;t.note="pitch and ear disagree"}else if(neutral&&pitch!==false){t.ok=null;t.note="ear doubts the neutral tone"}else{t.ok=false;t.closest=e.t;t.note="ear heard "+(e.t==="0"?"neutral":"tone "+e.t)}}
-      else{if(pitch===false&&!(pm>TONE_P.relStrong)){t.ok=null;t.note="pitch unsure, ear unsure"}}});
+  if(ear&&ear.length){ /* own-final posteriors (app 2.10+). Rules from the phone's judge checks and the offline bench (lab, 2026-12): when the ear accepts it is right
+       197:5 on the phone whatever the pitch judge says; when the two dispute a syllable (ear rejects, pitch accepts) the ear is usually right on the phone's voices and
+       usually wrong on the bench's, so that stays "unclear" with the ear's tone as a hint; on a neutral tone the ear's label is unreliable, so the pitch judge decides */
+    tones.forEach((t,k)=>{const q=ear[k];if(!q)return;const lex=ck&&ck.syl&&ck.syl[k]?(ck.syl[k].tone||0):0;const e=earVerdict(q,t.exp,tones[k+1]?tones[k+1].exp:"",lex);t.ac={t:e.t,conf:e.pb,q,pe:e.pe};
+      const neutral=t.exp.startsWith("0"),expT=neutral?"0":t.exp.replace("h",""),pitch=t.ok,pm=t.margin||0,pcl=t.closest;
+      const agree=pitch!==true&&pcl===e.t&&e.t!==expT;   // the pitch judge's own diagnosis names the tone the ear heard
+      const heard=e.t==="0"?"neutral":"tone "+e.t,sure=e.pb>=TONE_P.earSure;
+      const unclear=note=>{t.ok=null;t.note=note;if(e.t!==expT)t.hint=e.t};
+      if(neutral){
+        if(e.ok===true||pitch!==false){t.ok=true;t.note=null}
+        else if(agree)unclear("pitch and ear both doubt the neutral tone");
+        else if(pm>TONE_P.relStrong)unclear("pitch doubts the neutral tone");
+        else{t.ok=true;t.note=null}}
+      else if(e.ok===true){
+        if(pitch===false&&pm>TONE_P.relStrong&&agree)unclear("pitch heard "+heard+", the ear accepted");
+        else{t.ok=true;t.note=pitch===false?"pitch disagreed, ear accepted":null}}
+      else if(e.ok===false){
+        if(pitch===true)unclear("pitch looked fine, but the ear heard "+heard);
+        else if(pitch===null&&!agree&&!sure)unclear("ear heard "+heard+", pitch unsure");
+        else{t.ok=false;t.closest=e.t;t.note="ear heard "+heard}}
+      else{ /* ear unsure */
+        if(pitch===false&&pm>TONE_P.relStrong){t.ok=false;t.note="ear unsure, pitch heard tone "+t.closest}
+        else if(pitch===false)unclear("pitch unsure, ear unsure");
+        else if(pitch===null)unclear("pitch unsure, ear unsure")}});
   }
   tones.forEach((t,k)=>{const a=ac&&ac[k];if(!a)return;const lex=ck.syl[k].tone||0;const expT=lex===0?5:lex;if(!ear||!ear[k])t.ac={t:a.t,conf:a.conf};
     if(ear&&ear[k]){const cs=csSyl(ck.syl[k].py);if(!cs)return;
