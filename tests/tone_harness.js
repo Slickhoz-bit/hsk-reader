@@ -3,7 +3,9 @@ const fs=require('fs'),vm=require('vm');const html=fs.readFileSync(process.env.H
 const cut=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b));
 const src=cut('const AN={','/* ---------- Cadence:').replace(/^const AU=/m,'var AU=').replace(/^let auResult/m,'var auResult');
 const ctx={S:{sp:{}},navigator:{},window:{},document:{documentElement:{dataset:{}}},console,Math,Float32Array,Uint8Array,Array,Object,String,Number};
-vm.createContext(ctx);vm.runInContext(src+'\nthis.anFrames=anFrames;this.anVoice=anVoice;this.anSyllables=anSyllables;this.anSpeaker=anSpeaker;this.anTone=anTone;this.anSurface=anSurface;this.TONE_T=TONE_T;',ctx);
+vm.createContext(ctx);vm.runInContext(src+'\nthis.anFrames=anFrames;this.anVoice=anVoice;this.anSyllables=anSyllables;this.anSpeaker=anSpeaker;this.anTone=anTone;this.anSurface=anSurface;this.TONE_T=TONE_T;this.TONE_P=TONE_P;',ctx);
+// a calibration candidate can be tried against the synthetic gates: TONE_P='{"okMargin":0.4}' node tone_harness.js
+if(process.env.TONE_P){Object.assign(ctx.TONE_P,JSON.parse(process.env.TONE_P));console.log('TONE_P override:',JSON.stringify(ctx.TONE_P))}
 const {anFrames,anVoice,anSyllables,anSpeaker,anTone,anSurface,TONE_T}=ctx;const SR=16000;
 let seed=11;const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff};
 function speaker(med,range){const lo=med*Math.pow(2,-range/12),hi=med*Math.pow(2,range/12);return L=>lo*Math.pow(hi/lo,(L-1)/4)}

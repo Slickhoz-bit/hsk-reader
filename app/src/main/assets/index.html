@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="hsk-page-version" content="26">
+<meta name="hsk-page-version" content="27">
 <title>HSK Reading SRS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Manrope:wght@400;600;700&display=swap">
@@ -270,6 +270,7 @@ select#voiceSel,input#remTime{max-width:200px;font:inherit;padding:8px 10px;bord
   </section>
   <section id="words" hidden>
     <div class="modes rm" id="wModes"></div>
+    <div id="wLearn" hidden></div>
     <div id="rWords" hidden></div>
     <div id="lWords" hidden></div>
     <div id="rPractice" hidden></div>
@@ -294,6 +295,7 @@ select#voiceSel,input#remTime{max-width:200px;font:inherit;padding:8px 10px;bord
     <div id="leechBox"></div>
     <h2>Settings</h2>
     <div class="set"><span>New sentences per day</span><div class="seg" id="perSeg"></div></div>
+    <div class="set"><span>New words per day<br><small class="hint" style="display:block;text-align:left">Words › Learn introduces them in order of level; each one then joins the Read, Hear and Write decks.</small></span><div class="seg" id="nwSeg"></div></div>
     <div class="set"><span>Show pinyin above words</span><button class="chip" id="pyT"></button></div>
     <div class="set"><span>Theme</span><div class="seg" id="themeSeg"></div></div>
     <div class="set"><span>Rate automatically and move on<br><small class="hint" style="display:block;text-align:left">After a listening, handwriting or grammar answer, the app applies the suggested rating itself and moves on. You can still tap Change. Readings aloud always wait for you, so the corrections stay on screen until you tap Next.</small></span><button class="chip" id="autoT"></button></div>
@@ -310,6 +312,7 @@ select#voiceSel,input#remTime{max-width:200px;font:inherit;padding:8px 10px;bord
     <div class="set" id="packRow" hidden><span>On-device Chinese speech pack<br><small class="hint" style="text-align:left;display:block" id="packInfo">Android 13+: recognition that works offline with steadier timing. Check whether the Chinese pack is installed and ask the phone to download it.</small></span><div class="seg"><button class="btn" id="packCheck">Check</button><button class="btn" id="packGet">Download</button></div></div>
     <div class="set" id="labRow"><span>Speech lab<br><small class="hint" style="text-align:left;display:block" id="labInfo"></small></span><div class="seg" id="labTools"></div></div>
     <p class="msg" id="labMsg" hidden style="text-align:left"></p>
+    <div id="ghBox" hidden><form class="tin" id="ghForm" style="display:grid;grid-template-columns:1fr;gap:8px;margin:6px 0 10px"><p class="hint" style="text-align:left;margin:0">A GitHub token lets the app put the Speech lab straight into the project's <code>lab-data</code> branch, where the calibration run picks it up. Make a fine-grained token with access to only this repository and the single permission <b>Contents: read and write</b>; it stays on this phone.</p><input id="ghTok" type="password" placeholder="GitHub token" autocomplete="off"><div class="tools" style="justify-content:flex-start;margin:0"><button class="btn main" type="submit">Save</button><button class="btn" type="button" id="ghForget">Forget token</button></div></form></div>
     <div class="set" id="onlRow"><span>Online second opinion<br><small class="hint" style="text-align:left;display:block" id="onlInfo"></small></span><div class="seg" id="onlTools"></div></div>
     <div id="onlBox" hidden><form class="tin" id="onlForm" style="display:grid;grid-template-columns:1fr;gap:8px;margin:6px 0 10px"><input id="onlUrl" placeholder="Endpoint (OpenAI-compatible /v1/audio/transcriptions)" autocomplete="off" spellcheck="false"><input id="onlModel" placeholder="Model (e.g. gpt-4o-mini-transcribe, whisper-1)" autocomplete="off" spellcheck="false"><input id="onlKey" type="password" placeholder="API key (stays on this phone, never in backups)" autocomplete="off"><div class="tools" style="justify-content:flex-start;margin:0"><button class="btn main" type="submit">Save</button><button class="btn" type="button" id="onlTest">Test</button><button class="btn" type="button" id="onlForget">Forget key</button></div></form><p class="msg" id="onlMsg" hidden style="text-align:left"></p></div>
     <h2>Backups</h2>
@@ -2224,6 +2227,7 @@ function renderProg(){
   const weak=Object.entries(S.words).filter(([h,w])=>WORDS[h]&&w.last===0).sort((a,b)=>b[1].l-a[1].l).slice(0,16);
   $("weak").innerHTML=weak.length?weak.map(([h,w])=>`<span class="wd"><b lang="zh-CN">${h}</b>${WORDS[h].p} · ${WORDS[h].m}</span>`).join(""):`<span class="wd">Words you look up or miss when speaking will show here.</span>`;
   $("perSeg").innerHTML=[5,10,20].map(n=>`<button class="chip${S.set.per===n?" on":""}" data-per="${n}">${n}</button>`).join("");
+  $("nwSeg").innerHTML=[0,4,8,12,20].map(n=>`<button class="chip${newWordsPerDay()===n?" on":""}" data-nw="${n}">${n||"Off"}</button>`).join("");
   $("pyT").textContent=S.set.py?"On":"Off";$("pyT").classList.toggle("on",S.set.py);
   $("autoT").textContent=S.set.auto?"On":"Off";$("autoT").classList.toggle("on",!!S.set.auto);
   renderUpdate();renderReminder();renderLeeches();renderVoice();renderOnlineRow();
@@ -2524,6 +2528,53 @@ function renderDrill(){
   if(dRes&&dRes.g.coach&&!lst)raf(()=>coachDraw($("rPractice")));
 }
 
+/* ---------- Words › Learn: new vocabulary, introduced a few a day in level order, then handed to the review decks ----------
+   Each word: hanzi, pinyin, meaning, the characters inside it, an example sentence from the content, audio. "Got it" starts it
+   in the Read deck today (and in Hear/Write as a met word); "Already know it" starts it with a longer interval; after every
+   four words a quick check (meaning → pick the word) catches what didn't stick, and those come back today. */
+const newWordsPerDay=()=>S.set.newWords==null?8:S.set.newWords;
+function learnState(){if(!S.learn||typeof S.learn!=="object")S.learn={day:0,n:0,skip:[],bonus:0};if(S.learn.day!==today()){S.learn.day=today();S.learn.n=0;S.learn.skip=[];S.learn.bonus=0}return S.learn}
+function learnLeft(){const l=learnState();return Math.max(0,newWordsPerDay()+(l.bonus||0)-l.n)}
+function learnPool(){
+  const lv=S.set.lv||[],seen=h=>S.wc[h]||(S.words[h]&&S.words[h].k>=2),skip=new Set(learnState().skip||[]);
+  return Object.keys(WORDS).filter(h=>{const w=WORDS[h];if(!w.p||!w.m||!lv.includes(wordLv(h))||seen(h)||skip.has(h))return false;return /^[\u4e00-\u9fff]{1,4}$/.test(h)}).sort((a,b)=>wordLv(a)-wordLv(b));
+}
+function learnCount(){return Math.min(learnLeft(),learnPool().length)}
+let LN=null;   // {q:[], cur, rev, batch:[], check:null, done}
+function buildLearn(){const pool=learnPool().slice(0,Math.max(0,learnLeft()));LN={q:pool,cur:pool.shift()||null,rev:false,batch:[],check:null,learned:0};}
+function learnNext(){if(!LN)return;if(LN.batch.length>=4||(!LN.q.length&&LN.batch.length)){learnCheck();return}LN.cur=LN.q.shift()||null;LN.rev=false;renderLearn()}
+function learnCheck(){const b=LN.batch.slice();LN.check={items:shuffle(b),i:0,pick:-1,opts:null,ok:0};LN.batch=[];learnCheckItem();renderLearn()}
+function learnCheckItem(){const c=LN.check;if(!c||c.i>=c.items.length)return;const h=c.items[c.i];const others=shuffle(Object.keys(WORDS).filter(x=>x!==h&&WORDS[x].m!==WORDS[h].m&&wordLv(x)===wordLv(h))).slice(0,3);c.opts=shuffle([h,...(c.items.filter(x=>x!==h).concat(others)).slice(0,3)]);c.pick=-1}
+function learnAnswer(i){const c=LN.check;if(!c||c.pick>=0)return;c.pick=i;const h=c.items[c.i],ok=c.opts[i]===h;if(ok)c.ok++;else{S.wc[h]=Object.assign(blank(),{lk:today()});wkLog("learn:miss")}save();renderLearn()}
+function learnCheckNext(){const c=LN.check;c.i++;if(c.i>=c.items.length){LN.check=null;LN.cur=LN.q.shift()||null;LN.rev=false}else learnCheckItem();renderLearn()}
+function learnRate(know){
+  if(!LN||!LN.cur)return;const h=LN.cur,t=today();
+  S.wc[h]=know?Object.assign(next(blank(),3),{lk:t}):Object.assign(blank(),{lk:t});
+  if(!S.words[h])S.words[h]={s:0,k:know?2:0,l:0,last:know?1:0};
+  learnState().n++;LN.learned++;LN.batch.push(h);wkLog("learn:n");if(know)wkLog("learn:known");save();learnNext();
+}
+function learnSkip(){if(!LN||!LN.cur)return;learnState().skip.push(LN.cur);const extra=learnPool().find(h=>!LN.q.includes(h));if(extra)LN.q.push(extra);save();LN.cur=LN.q.shift()||null;LN.rev=false;renderLearn()}
+function renderLearn(){
+  const el=$("wLearn");if(!el)return;if(!LN)buildLearn();
+  const per=newWordsPerDay(),left=learnLeft(),n=learnState().n;
+  if(LN.check){const c=LN.check,h=c.items[c.i],W=WORDS[h];
+    el.innerHTML=`<div class="meta"><span>Quick check · <b>${c.i+1}</b> of ${c.items.length}</span><span>${c.ok} right</span></div>
+    <div class="card wcard"><div class="en" style="font-size:18px">${esc(W.m)}</div><div class="hint">Which word is it?</div>
+    <div class="opts" style="margin-top:12px">${c.opts.map((o,i)=>`<button class="opt${c.pick>=0?(o===h?" right":i===c.pick?" wrong":""):""}" data-ln="${i}" ${c.pick>=0?"disabled":""}><span lang="zh-CN" style="font-size:24px">${o}</span>${c.pick>=0?`<small style="display:block;font-size:13px">${WORDS[o].p}</small>`:""}</button>`).join("")}</div>
+    ${c.pick>=0?`<div class="verdict" style="color:${c.opts[c.pick]===h?"var(--teal)":"var(--red)"}">${c.opts[c.pick]===h?"Right — "+h+" "+W.p:"It's "+h+" "+W.p+" — back in today's review"}</div><div class="tools"><button class="btn main" id="lnCheckNext">${c.i<c.items.length-1?"Next":"Continue"}</button></div>`:""}</div>`;return}
+  if(!LN.cur){deckEmpty("learn");const pool=learnPool().length;
+    el.innerHTML=`<div class="card done"><div class="zh">${n?"学会了！":"没有了"}</div><p>${!per?"New words are switched off (Progress › New words per day).":!(S.set.lv||[]).length?"Pick at least one HSK level in Progress.":!pool&&!left?"No new words left at your levels — raise the level in Progress.":left?"Nothing more to introduce right now.":n+" new word"+(n>1?"s":"")+" today. They're in the Read deck now, and join Hear and Write as you go."}</p>${!left&&pool&&per?`<button class="btn" id="lnMore">Learn 4 more</button>`:""}</div>`;return}
+  const h=LN.cur,W=WORDS[h],ex=example(h),rev=LN.rev;
+  el.innerHTML=`<div class="meta"><span>New word <b>${n+1}</b> of ${per+(learnState().bonus||0)}</span><span>${lvName(wordLv(h))}</span></div>
+  <div class="card wcard">
+    <div class="big" lang="zh-CN">${h}</div>
+    ${rev?`<div class="py">${W.p}</div><div class="en" style="font-size:17px">${esc(W.m)}</div><div class="chars">${[...h].length>1?charHTML(h):""}</div>
+      ${ex?`<div class="ex" lang="zh-CN">${ex.toks.map(t=>t.h===h?`<b style="color:var(--red)">${t.h}</b>`:t.h).join("")}</div><div class="exe">${esc(ex.en)}</div>`:""}`:`<p class="hint">Say it, guess it, then reveal.</p>`}
+    <div class="tools">${rev?"":`<button class="btn main" id="lnShow">Reveal</button>`}${canSpeak()?`<button class="btn" id="lnSay">${SPK}Listen</button>${ex&&rev?`<button class="btn" id="lnSayEx">${SPK}Sentence</button>`:""}`:""}</div>
+  </div>
+  <div class="rate two" ${rev?"":"hidden"}><button class="a" data-ln-rate="0">Got it<small>review today</small></button><button class="g" data-ln-rate="1">Already know it<small>${fmt(next(blank(),3).ivl)}</small></button></div>
+  ${rev?`<div class="tools"><button class="btn" id="lnSkip">Not now</button></div>`:""}`;
+}
 /* ---------- read tab modes ---------- */
 function renderModes(){
   const m=S.set.rm==="story"||S.set.rm==="dlpt"?S.set.rm:"sent";S.set.rm=m;
@@ -2536,19 +2587,19 @@ function renderRead(){
   if(m==="story")renderStory();else if(m==="dlpt")renderDlpt("read");
 }
 /* ---------- Words tab: one deck per skill ---------- */
-const SKILLS=[["read","Read"],["hear","Hear"],["say","Say"],["write","Write"],["gram","Grammar"],["master","Mastery"]];
-function skillDue(k){return k==="read"?wDue():k==="hear"?lwCount():k==="say"?prQueue().length:k==="write"?wwCount()+hwCount():k==="gram"?grCount():0}
+const SKILLS=[["learn","Learn"],["read","Read"],["hear","Hear"],["say","Say"],["write","Write"],["gram","Grammar"],["master","Mastery"]];
+function skillDue(k){return k==="learn"?learnCount():k==="read"?wDue():k==="hear"?lwCount():k==="say"?prQueue().length:k==="write"?wwCount()+hwCount():k==="gram"?grCount():0}
 function renderWModes(){
   const m=S.set.ws||"read";
   $("wModes").hidden=location.hash==="#speak";
   $("wModes").innerHTML=SKILLS.map(([k,n])=>{const d=skillDue(k);return`<button class="chip${m===k?" on":""}" data-ws="${k}" aria-pressed="${m===k}">${k==="say"?"Speak ›":n}${d?" · "+d:""}</button>`}).join("");
 }
-function enterSkill(k){S.set.ws=k;if(k==="read")buildW();else if(k==="hear")buildLW();else if(k==="say"){dNote="";if((S.set.saysub||"drill")==="drill")pickDrill(false)}else if(k==="write"){if((S.set.wrsub||"py")==="hand")buildHW();else buildWW()}else if(k==="gram")buildGR()}
+function enterSkill(k){S.set.ws=k;if(k==="learn")buildLearn();else if(k==="read")buildW();else if(k==="hear")buildLW();else if(k==="say"){dNote="";if((S.set.saysub||"drill")==="drill")pickDrill(false)}else if(k==="write"){if((S.set.wrsub||"py")==="hand")buildHW();else buildWW()}else if(k==="gram")buildGR()}
 function renderWordsTab(){
   const m=S.set.ws||"read";
   renderWModes();
-  $("rWords").hidden=m!=="read";$("lWords").hidden=m!=="hear";$("rPractice").hidden=m!=="say";$("wWrite").hidden=m!=="write";$("wGram").hidden=m!=="gram";$("wMaster").hidden=m!=="master";
-  if(m==="read")renderWords();else if(m==="hear")renderLW();else if(m==="say")renderPractice();else if(m==="write"){if((S.set.wrsub||"py")==="hand")renderHW();else renderWW()}else if(m==="gram")renderGram();else renderMaster();
+  $("wLearn").hidden=m!=="learn";$("rWords").hidden=m!=="read";$("lWords").hidden=m!=="hear";$("rPractice").hidden=m!=="say";$("wWrite").hidden=m!=="write";$("wGram").hidden=m!=="gram";$("wMaster").hidden=m!=="master";
+  if(m==="learn")renderLearn();else if(m==="read")renderWords();else if(m==="hear")renderLW();else if(m==="say")renderPractice();else if(m==="write"){if((S.set.wrsub||"py")==="hand")renderHW();else renderWW()}else if(m==="gram")renderGram();else renderMaster();
 }
 /* skill states per word: 0 none, 1 learning, 2 young, 3 mature */
 function skillSt(st){if(!st||(st.reps==null&&st.ivl==null))return 0;const v=st.ivl||0;return v>=21?3:v>=7?2:1}
@@ -4025,7 +4076,7 @@ function anVoice(fr){
 }
 /* speaker normalisation: semitones re the speaker's median; 5-level T value from the speaker's 5th–95th percentile range */
 /* short = under 70% of the median syllable length in this utterance (needs three or more syllables) */
-function markShort(syls){if(!syls||syls.length<3)return syls;const ms=syls.map(s=>s.ms).filter(x=>x>0).sort((a,b)=>a-b);if(!ms.length)return syls;const med=ms[Math.floor(ms.length/2)];syls.forEach(s=>{s.short=s.ms<0.7*med});return syls}
+function markShort(syls){if(!syls||syls.length<3)return syls;const ms=syls.map(s=>s.ms).filter(x=>x>0).sort((a,b)=>a-b);if(!ms.length)return syls;const med=ms[Math.floor(ms.length/2)];syls.forEach(s=>{s.short=s.ms<TONE_P.shortRatio*med});return syls}
 function anSpeaker(f0s){const v=Array.from(f0s).filter(x=>x>0);if(v.length<20)return null;const st=v.map(x=>12*Math.log2(x/100));return{med:anMedian(st),lo:anPct(st,0.05),hi:anPct(st,0.95),n:v.length}}
 function anSpeakerMerge(sp){const P=S.sp.f0||null;if(!sp)return P;if(!P||P.n<60)return{med:sp.med,lo:sp.lo,hi:sp.hi,n:Math.min(400,(P?P.n:0)+sp.n)};const w=Math.min(0.5,sp.n/200);return{med:P.med+(sp.med-P.med)*w,lo:Math.min(P.lo+(sp.lo-P.lo)*w,P.med-2),hi:Math.max(P.hi+(sp.hi-P.hi)*w,P.med+2),n:Math.min(400,P.n+sp.n)}}
 function anLevel(f0,sp){if(!f0||!sp)return 0;const st=12*Math.log2(f0/100);const r=Math.max(4,sp.hi-sp.lo);return 1+4*Math.min(1.25,Math.max(-0.25,(st-sp.lo)/r))}
@@ -4058,8 +4109,10 @@ const anDist=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=Math.abs(a[i]-b[i]);c
 /* expected surface tones with sandhi for a list of base tones (0 = neutral) */
 function anSurface(tones){const out=tones.map(t=>({t,s:String(t)}));for(let i=0;i<out.length;i++){if(out[i].t===3){const nx=out[i+1];if(nx&&nx.t===3)out[i].s="2";else if(nx&&nx.t!==undefined)out[i].s="3h";else out[i].s="3"}if(out[i].t===0){const pv=out[i-1];out[i].s=pv&&pv.t===3?"0b":"0a"}}return out}
 /* verify one syllable's contour against its expected surface tone; abstains when the evidence is thin */
+/* the tone judge's thresholds in one place — tools/calibrate retunes them from the owner's Speech lab exports */
+const TONE_P={okMargin:0.35,falseMargin:0.8,minCov:0.45,minMs:60,shortRatio:0.7,t1Span:0.8,t1Mean:3.2,t1Margin:0.3};
 function anTone(syl,exp,sp){
-  const c=syl&&syl.f0.length>=3&&syl.cov>=0.45&&syl.ms>=60?anContour(syl.f0,sp):null;
+  const c=syl&&syl.f0.length>=3&&syl.cov>=TONE_P.minCov&&syl.ms>=TONE_P.minMs?anContour(syl.f0,sp):null;
   if(!c)return{ok:null,why:"unclear"};
   const keys=["1","2","3","3h","4"],d={};keys.forEach(k=>d[k]=anDist(c,TONE_T[k]));d["0a"]=anDist(c,TONE_T["0a"]);d["0b"]=anDist(c,TONE_T["0b"]);
   /* a neutral tone is short before it is anything else: the neutral shapes compete only when the syllable is short for
@@ -4069,8 +4122,8 @@ function anTone(syl,exp,sp){
   let margin=e-(best?d[best]:99);
   /* tone 1 is "level", not "at 4.5": a flat contour in the upper half of the speaker's range passes even late in a declining sentence */
   const span=Math.max(...c)-Math.min(...c),mean=c.reduce((a,b)=>a+b,0)/c.length;
-  if(exp==="1"&&span<=0.8&&mean>=3.2)margin=Math.min(margin,0.3);
-  return{ok:margin<=0.35?true:margin>0.8?false:null,closest:best?best.replace("h","").replace(/^0.$/,"0"):null,e,c:best?d[best]:null,margin,contour:c};
+  if(exp==="1"&&span<=TONE_P.t1Span&&mean>=TONE_P.t1Mean)margin=Math.min(margin,TONE_P.t1Margin);
+  return{ok:margin<=TONE_P.okMargin?true:margin>TONE_P.falseMargin?false:null,closest:best?best.replace("h","").replace(/^0.$/,"0"):null,e,c:best?d[best]:null,margin,contour:c};
 }
 /* draw a contour strip: learner levels per syllable (teal), expected template (grey), labels */
 function anDrawStrip(canvas,syls,exps,sp,labels){
@@ -4419,7 +4472,7 @@ async function tpRecordSay(){const it=tpCur();if(!it||TPD.rec)return;stopSpeech(
 function tpStopSay(){const it=tpCur();if(!it||!TPD.rec)return;const a=auStop();TPD.rec=false;if(!a||a.dur<0.3){it.res={none:true};renderTones();return}
   const fr=anFrames(a.pcm,a.sr),vc=anVoice(fr);if(vc.first<0){it.res={none:true};renderTones();return}
   const spClip=anSpeaker(vc.f0),sp=anSpeakerMerge(spClip)||spClip;if(spClip)S.sp.f0=anSpeakerMerge(spClip);
-  const tones=[+it.pr[0],+it.pr[1]],surf=anSurface(tones).map(x=>x.s),syls=anSyllables(fr,vc,2);if(syls.length===2&&syls[0].ms>0)syls[1].short=syls[1].ms<0.7*syls[0].ms;
+  const tones=[+it.pr[0],+it.pr[1]],surf=anSurface(tones).map(x=>x.s),syls=anSyllables(fr,vc,2);if(syls.length===2&&syls[0].ms>0)syls[1].short=syls[1].ms<TONE_P.shortRatio*syls[0].ms;
   const v=syls.slice(0,2).map((s,k)=>{const r=anTone(s,surf[k],sp);s.ok=r.ok;s.contour=r.contour;return r});
   const ok=v.length===2&&v.every(r=>r.ok===true),unclear=v.some(r=>r.ok===null)&&!v.some(r=>r.ok===false);
   v.forEach((r,k)=>{if(r.ok===false&&r.closest)wkLog("tone:say:"+surf[k].replace("h","").replace(/^0.$/,"0")+">"+r.closest)});
@@ -4540,7 +4593,8 @@ function renderAsrRow(){
   tools.innerHTML=!st.lib?"":inst?`${!tone&&!st.installing?`<button class="btn main" id="asrInstall">Add sound model</button>`:""}<button class="btn" id="asrRemove">Remove</button><button class="btn${pref==="google"?" on":""}" id="asrToggle">${pref==="google"?"Using Google":"Using on-device"}</button>`:`<button class="btn main" id="asrInstall" ${st.installing?"disabled":""}>Install (≈85 MB)</button>`;
 }
 /* ---------- Speech lab: flag a verdict as wrong, keep the recording, export for calibration ---------- */
-const LAB_KEY="hsk-lab-v1",LAB_MAX=30,LAB_BYTES=5e6;
+const LAB_KEY="hsk-lab-v1",LAB_MAX=50,LAB_AUTO_MAX=20,LAB_BYTES=5e6,LAB_AUTO_P=0.35;
+const GH_REPO="Slickhoz-bit/hsk-reader",GH_BRANCH="lab-data",GH_KEY="hsk-gh-token";
 const LAB_REASONS=[["right","My tone was right"],["missed","A wrong tone wasn't flagged"],["split","Syllables split or timed wrong"],["pace","Pace or pauses wrong"],["other","Something else"]];
 let LAB=null,labOpen=null,labMsg={};
 /* the result object a chip belongs to, so a note stays with its own recording */
@@ -4548,7 +4602,8 @@ function labCur(src){try{return src==="sent"?result:src==="drill"?(dRes&&dRes.g)
 function labRender(src){if(src==="sent")render();else if(src==="story")renderStory();else renderPractice()}
 function labLoad(){if(LAB)return LAB;try{LAB=JSON.parse(localStorage.getItem(LAB_KEY))||null}catch(e){LAB=null}if(!LAB||!Array.isArray(LAB.clips))LAB={v:1,clips:[]};return LAB}
 function labBytes(){return labLoad().clips.reduce((a,c)=>a+(c.wav?c.wav.length:0)+400,0)}
-function labStore(){const L=labLoad();while(L.clips.length>LAB_MAX||(labBytes()>LAB_BYTES&&L.clips.length>1))L.clips.shift();try{localStorage.setItem(LAB_KEY,JSON.stringify(L));return true}catch(e){if(L.clips.length>1){L.clips.shift();return labStore()}return false}}
+function labEvict(L){const i=L.clips.findIndex(c=>c.reason==="auto");if(i>=0)L.clips.splice(i,1);else L.clips.shift()}
+function labStore(){const L=labLoad();while(L.clips.filter(c=>c.reason==="auto").length>LAB_AUTO_MAX)labEvict(L);while(L.clips.length>LAB_MAX||(labBytes()>LAB_BYTES&&L.clips.length>1))labEvict(L);try{localStorage.setItem(LAB_KEY,JSON.stringify(L));return true}catch(e){if(L.clips.length>1){L.clips.shift();return labStore()}return false}}
 function pcmToB64(f32){if(!f32||!f32.length)return"";const u=new Uint8Array(f32.length*2);for(let i=0;i<f32.length;i++){let v=Math.round(Math.max(-1,Math.min(1,f32[i]))*32767);if(v<0)v+=65536;u[2*i]=v&255;u[2*i+1]=v>>8}let s="";for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}
 const labSyl=s=>({a:s.a,b:s.b,ms:s.ms,cov:s.cov!=null?+s.cov.toFixed(2):null,ok:s.ok===undefined?null:s.ok,closest:s.closest||null,contour:s.contour?s.contour.map(x=>+x.toFixed(2)):null});
 /* gather the recording and verdict behind a chip: src = sent | drill | story | cad | fx | tp | td */
@@ -4565,19 +4620,47 @@ function labCollect(src){
   return null;
 }
 function labSave(src,reason){
-  const cur=labCur(src);const d=labCollect(src);if(!d||!d.pcm){labMsg[src]={r:cur,text:"Nothing to save for this one."};labOpen=null;return false}
+  const cur=labCur(src);const d=labCollect(src);if(!d||!d.pcm){if(reason!=="auto"){labMsg[src]={r:cur,text:"Nothing to save for this one."};labOpen=null}return false}
   let app="";try{app=NATIVE&&NATIVE.versionInfo?NATIVE.versionInfo():""}catch(e){}
-  const clip={id:Date.now().toString(36),t:new Date().toISOString(),src,reason,page:PAGE_VERSION,app,sr:AN.SR,dur:+(d.pcm.length/AN.SR).toFixed(2),speaker:S.sp.f0||null,level:tgt().speak};
+  if(reason!=="auto"){const L=labLoad(),sentSet=new Set(L.sent||[]);const same=L.clips.find(c=>c.reason==="auto"&&c.src===src&&c.text===(d.text||"")&&Math.abs(c.dur-d.pcm.length/AN.SR)<0.05&&!sentSet.has(c.id)&&Date.now()-Date.parse(c.t)<5*60*1000);if(same){same.reason=reason;same.flagged=new Date().toISOString();labStore();labMsg[src]={r:cur,text:`Noted (${LAB.clips.length} in the Speech lab). Send it from Progress when you have a few.`};labOpen=null;renderLabRow();return true}}
+  const clip={id:Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36),t:new Date().toISOString(),src,reason,page:PAGE_VERSION,app,sr:AN.SR,dur:+(d.pcm.length/AN.SR).toFixed(2),speaker:S.sp.f0||null,level:tgt().speak,dev:devId()};
   Object.keys(d).forEach(k=>{if(k!=="pcm")clip[k]=d[k]});clip.wav=pcmToB64(d.pcm);
-  labLoad().clips.push(clip);const ok=labStore();labMsg[src]={r:cur,text:ok?`Saved to the Speech lab (${LAB.clips.length}). Export it from Progress when you have a few.`:"Couldn't save — the lab is full; export and clear it from Progress."};labOpen=null;renderLabRow();return ok;
+  if(reason==="auto"){const L=labLoad();const dup=L.clips.find(c=>c.reason==="auto"&&c.text===clip.text&&Math.abs(c.dur-clip.dur)<0.05);if(dup)return false}
+  labLoad().clips.push(clip);const ok=labStore();if(reason!=="auto"){labMsg[src]={r:cur,text:ok?`Saved to the Speech lab (${LAB.clips.length}). Send it from Progress when you have a few.`:"Couldn't save — the lab is full; send or clear it from Progress."};labOpen=null}renderLabRow();return ok;
 }
+/* a sample of ordinary verdicts goes to the lab too (reason "auto", unflagged = presumed right), so calibration sees both
+   the judge's mistakes and its ordinary calls; evicted first when space runs out */
+const labSeen=new WeakSet();
+function labAuto(src,cur){if(!cur||typeof cur!=="object"||labSeen.has(cur))return;let d=null;try{d=labCollect(src)}catch(e){}if(!d||!d.pcm)return;labSeen.add(cur);if(S.set.labAuto===false||Math.random()>LAB_AUTO_P)return;setTimeout(()=>{try{if(labCur(src)===cur)labSave(src,"auto")}catch(e){}},0)}
 function labChipHTML(src){
   const cur=labCur(src);if(!cur)return"";
   if(labMsg[src]&&labMsg[src].r===cur)return`<div class="hint labq">${esc(labMsg[src].text)}</div>`;
+  labAuto(src,cur);
   if(labOpen&&labOpen.src===src&&labOpen.r===cur)return`<div class="labq"><span class="hint">What was wrong?</span><div class="gchips">${LAB_REASONS.map(([k,n])=>`<button class="chip sm" data-labr="${k}" data-labsrc="${src}">${n}</button>`).join("")}<button class="chip sm" data-labx="1">Cancel</button></div></div>`;
   return`<div class="gchips labq"><button class="chip sm ghost" data-lab="${src}">Judged wrong?</button></div>`;
 }
-function labExportJSON(){let app="";try{app=NATIVE&&NATIVE.versionInfo?JSON.parse(NATIVE.versionInfo()):""}catch(e){}return JSON.stringify({kind:"hsk-reader-speech-lab",exported:new Date().toISOString(),page:PAGE_VERSION,app,speaker:S.sp.f0||null,settings:{engine:S.set.engine||"auto",target:S.set.target,lv:S.set.lv,rate:baseRate()},clips:labLoad().clips})}
+function devId(){try{let d=localStorage.getItem("hsk-dev-id");if(!d){d=Math.random().toString(36).slice(2,8);localStorage.setItem("hsk-dev-id",d)}return d}catch(e){return"web"}}
+function labExportJSON(clips){let app="";try{app=NATIVE&&NATIVE.versionInfo?JSON.parse(NATIVE.versionInfo()):""}catch(e){}return JSON.stringify({kind:"hsk-reader-speech-lab",exported:new Date().toISOString(),page:PAGE_VERSION,app,dev:devId(),speaker:S.sp.f0||null,tone_p:TONE_P,settings:{engine:S.set.engine||"auto",target:S.set.target,lv:S.set.lv,rate:baseRate()},clips:clips||labLoad().clips})}
+/* ---------- Send to Claude: the lab goes straight into the project's lab-data branch (GitHub contents API) with a token the
+   owner pastes; the token lives in this phone's local storage only. Only clips not sent before go each time. ---------- */
+function ghToken(){try{return localStorage.getItem(GH_KEY)||""}catch(e){return""}}
+function labUnsent(){const L=labLoad();const sent=new Set(L.sent||[]);return L.clips.filter(c=>!sent.has(c.id))}
+let labSending=false;
+async function labSend(){
+  const m=$("labMsg");if(!m)return;m.hidden=false;const tok=ghToken();if(!tok){$("ghBox").hidden=false;m.textContent="Paste a GitHub token first (below), then tap Send again.";return}
+  const clips=labUnsent();if(!clips.length){m.textContent="Nothing new since the last send.";return}
+  if(labSending)return;labSending=true;m.textContent="Sending "+clips.length+" recording"+(clips.length>1?"s":"")+"…";
+  try{
+    const json=labExportJSON(clips),bin=unescape(encodeURIComponent(json)),b64=btoa(bin),bytes={length:bin.length};
+    const path="lab/"+new Date().toISOString().slice(0,10)+"-"+devId()+"-"+Date.now().toString(36)+".json";
+    const r=await fetch("https://api.github.com/repos/"+GH_REPO+"/contents/"+path,{method:"PUT",headers:{Authorization:"Bearer "+tok,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json"},
+      body:JSON.stringify({message:"lab: "+clips.length+" clip"+(clips.length>1?"s":"")+" from "+devId()+" (page "+PAGE_VERSION+")",content:b64,branch:GH_BRANCH})});
+    if(!r.ok){let d="";try{d=((await r.json()).message||"").slice(0,120)}catch(e){}throw new Error("HTTP "+r.status+(d?" — "+d:"")+(r.status===404?" (the token can't see the repository — check its repository access and the Contents permission)":r.status===401?" (the token was refused — it may have expired)":""))}
+    const L=labLoad();L.sent=(L.sent||[]).concat(clips.map(c=>c.id)).slice(-500);labStore();wkLog("lab:sent",clips.length);
+    m.textContent="Sent "+clips.length+" recording"+(clips.length>1?"s":"")+" ("+(bytes.length/1048576).toFixed(1)+" MB) as "+path.slice(4)+". The next calibration run picks them up.";
+  }catch(e){m.textContent="Couldn't send: "+(e&&e.message?e.message:e)+". Export still works."}
+  finally{labSending=false;renderLabRow()}
+}
 function labExport(){
   const L=labLoad();if(!L.clips.length)return;const json=labExportJSON(),name="HSK-Reader-speech-lab-"+new Date().toISOString().slice(0,10)+".json";
   if(NATIVE&&NATIVE.exportFile){NATIVE.exportFile(name,"application/json",json);return}
@@ -4635,8 +4718,10 @@ function onlineTest(){const m=$("onlMsg");m.hidden=false;const pcm=heardPcm&&hea
   onlineTranscribe(pcm).then(t=>{m.textContent="The endpoint answered"+(t?": “"+t.slice(0,80)+"”":" with an empty transcript (expected for silence).")}).catch(e=>{m.textContent="Failed: "+(e&&e.message?e.message:e)+". Check the endpoint, model and key; the service must allow browser requests (CORS)."})}
 function renderLabRow(){
   const row=$("labRow");if(!row)return;const L=labLoad(),n=L.clips.length,info=$("labInfo"),tools=$("labTools");
-  info.textContent=n?`${n} flagged recording${n>1?"s":""} (${(labBytes()/1048576).toFixed(1)} MB). Export the file and send it to the developer; it's what tunes the tone judge to your voice.`:"Nothing flagged yet. Under any tone or pace verdict, tap “Judged wrong?” to keep that recording here with your note.";
-  tools.innerHTML=n?`<button class="btn main" id="labExport">Export</button><button class="btn" id="labClear">Clear</button>`:"";
+  const fl=L.clips.filter(c=>c.reason!=="auto").length,un=labUnsent().length,tok=!!ghToken();
+  info.textContent=n?`${fl} flagged + ${n-fl} sampled recording${n>1?"s":""} (${(labBytes()/1048576).toFixed(1)} MB)${un?`, ${un} not sent yet`:", all sent"}. ${tok?"Send puts them in the project for the calibration run that tunes the tone judge to your voice.":"Tap Send to Claude and paste a GitHub token once; after that one tap sends them for calibration."}`
+    :"Nothing here yet. The lab keeps a sample of your readings automatically; under any tone or pace verdict, tap “Judged wrong?” to flag one with a note.";
+  tools.innerHTML=n?`<button class="btn main" id="labSend" ${un&&!labSending?"":"disabled"}>Send to Claude</button><button class="btn" id="labExport">Export</button><button class="btn" id="labClear">Clear</button>${tok?`<button class="btn" id="labSetup" title="GitHub token">Token</button>`:""}`:`<button class="btn" id="labSetup">${tok?"Token":"Set up sending"}</button>`;
 }
 /* ---------- Voice variety (high-variability perception training) and the weekly focus card ---------- */
 /* Tone perception generalises when the same tone is heard from several talkers: different voices, pitch ranges and speeds.
@@ -5015,6 +5100,14 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#opStart")){opiStart(opiLv||(ILR_ORDER.includes(tgt().speak)?tgt().speak:"1"),false);return}
   if(e.target.closest("#opNext")){opiStart(OP?OP.ilr:opiLv,false);return}
   if(e.target.closest("#deckFold")){showIdle=!showIdle;renderToday();return}
+  if(e.target.closest("#lnShow")){if(LN){LN.rev=true;renderLearn();if(canSpeak()&&LN.cur)speak(LN.cur,false)}return}
+  if(e.target.closest("#lnSay")){if(LN&&LN.cur)speak(LN.cur,false);return}
+  if(e.target.closest("#lnSayEx")){if(LN&&LN.cur){const ex=example(LN.cur);if(ex)speak(ex.toks.map(t=>t.h).join(""),false)}return}
+  const lr=e.target.closest("[data-ln-rate]");if(lr){learnRate(lr.dataset.lnRate==="1");return}
+  if(e.target.closest("#lnSkip")){learnSkip();return}
+  const lo=e.target.closest("[data-ln]");if(lo){learnAnswer(+lo.dataset.ln);return}
+  if(e.target.closest("#lnCheckNext")){learnCheckNext();return}
+  if(e.target.closest("#lnMore")){learnState().bonus=(learnState().bonus||0)+4;save();buildLearn();renderLearn();return}
   if(e.target.closest("#opBack")){if(OP&&OP.phase==="speak")return;if(opTick)clearInterval(opTick);OP=null;msg="";renderOpi();return}
   if(e.target.closest("#opRetry")){opiStart(OP.ilr,true);return}
   if(e.target.closest("#opSpeak")){opiSpeak();return}
@@ -5160,6 +5253,9 @@ document.addEventListener("click",e=>{
   if(e.target.closest("[data-labx]")){const src=labOpen&&labOpen.src;labOpen=null;if(src)labRender(src);return}
   if(e.target.closest("#labExport")){labExport();return}
   if(e.target.closest("#labClear")){labClear();return}
+  if(e.target.closest("#labSend")){labSend();return}
+  if(e.target.closest("#labSetup")){const b=$("ghBox");b.hidden=!b.hidden;return}
+  if(e.target.closest("#ghForget")){try{localStorage.removeItem(GH_KEY)}catch(err){}$("ghBox").hidden=true;const m=$("labMsg");m.hidden=false;m.textContent="Token removed.";renderLabRow();return}
   if(e.target.closest("#asrInstall")){if(NATIVE&&NATIVE.asrInstall){asrProgress="Starting the download…";renderAsrRow();NATIVE.asrInstall()}return}
   if(e.target.closest("#asrRemove")){if(NATIVE&&NATIVE.asrRemove){asrProgress="";NATIVE.asrRemove();renderAsrRow()}return}
   if(e.target.closest("#asrToggle")){S.set.engine=(S.set.engine||"auto")==="google"?"auto":"google";save();if(NATIVE&&NATIVE.asrEngine)NATIVE.asrEngine(S.set.engine);renderAsrRow();return}
@@ -5220,6 +5316,7 @@ document.addEventListener("click",e=>{
   const lv=e.target.closest("[data-lv]");if(lv){abandonRec();const l=+lv.dataset.lv;S.set.lv=S.set.lv.includes(l)?S.set.lv.filter(x=>x!==l):[...S.set.lv,l].sort();save();build();buildL();renderRead();renderL();return}
   if(e.target.closest("#more")){S.nd.n=Math.max(-50,(S.nd.day===today()?S.nd.n:0)-5);S.nd.day=today();save();build();render();return}
   const p=e.target.closest("[data-per]");if(p){S.set.per=+p.dataset.per;save();renderProg();build();buildL();render();return}
+  const nw=e.target.closest("[data-nw]");if(nw){S.set.newWords=+nw.dataset.nw;save();renderProg();return}
   if(e.target.closest("#hvptT")){S.set.hvpt=!varOn();save();renderVoice();return}
   if(e.target.closest("#pyT")){S.set.py=!S.set.py;save();renderProg();render();return}
   if(e.target.closest("#autoT")){S.set.auto=!S.set.auto;save();renderProg();return}
@@ -5233,7 +5330,8 @@ document.addEventListener("click",e=>{
 document.addEventListener("change",e=>{if(e.target.id==="voiceSel"){setVoice(e.target.value);speak("你好！今天天气很好。",false)}
   if(e.target.id==="remTime"){const r=reminderStatus();if(r.on){const [h,m]=(e.target.value||"19:30").split(":").map(Number);try{NATIVE.setReminder(true,h||0,m||0)}catch(err){}}renderReminder()}});
 try{if("speechSynthesis" in window)speechSynthesis.addEventListener("voiceschanged",()=>{if(!$("prog").hidden)renderVoice()})}catch(e){}
-document.addEventListener("submit",e=>{if(e.target.id==="onlForm"){e.preventDefault();onlineSave();return}if(e.target.id==="rpForm"){e.preventDefault();rpSubmit($("rpIn").value);return}if(e.target.id==="gsForm"){e.preventDefault();grSearch=$("gsIn").value;grOpen=null;renderGram();return}if(e.target.id==="tform"){e.preventDefault();answerType($("pyIn").value)}if(e.target.id==="wwform"){e.preventDefault();answerWW($("wwIn").value)}});
+document.addEventListener("submit",e=>{if(e.target.id==="onlForm"){e.preventDefault();onlineSave();return}
+  if(e.target.id==="ghForm"){e.preventDefault();const t=$("ghTok").value.trim();if(t){try{localStorage.setItem(GH_KEY,t)}catch(err){}$("ghTok").value="";$("ghBox").hidden=true;const m=$("labMsg");m.hidden=false;m.textContent="Token saved. Tap Send to Claude.";renderLabRow()}return}if(e.target.id==="rpForm"){e.preventDefault();rpSubmit($("rpIn").value);return}if(e.target.id==="gsForm"){e.preventDefault();grSearch=$("gsIn").value;grOpen=null;renderGram();return}if(e.target.id==="tform"){e.preventDefault();answerType($("pyIn").value)}if(e.target.id==="wwform"){e.preventDefault();answerWW($("wwIn").value)}});
 document.addEventListener("keydown",e=>{
   if(e.target.tagName==="INPUT")return;
   if(!$("listen").hidden&&lcur){
@@ -5259,7 +5357,7 @@ function dueSummary(){
   const lisDue=CARDS.filter(c=>inLv(c)&&S.lc[c.id]&&S.lc[c.id].due<=t&&!isLeech(S.lc[c.id])).length,lisNew=Math.min(lNewLeft(),CARDS.filter(c=>inLv(c)&&!S.lc[c.id]).length);
   const storiesDue=STORIES.filter(s=>inLv(s)&&S.lst[s.id]&&S.lst[s.id].due<=t).length;
   const storiesUnread=STORIES.filter(s=>inLv(s)&&!S.st[s.id]).length;
-  return{sent:sentDue+sentNew,sentDue,sentNew,lis:lisDue+lisNew,lisDue,lisNew,read:wDue(),hear:lwCount(),say:prQueue().length,write:wwCount(),hand:hwCount(),gram:grCount(),cad:cadCount(),fix:fxCount(),tones:tonesCount(),storiesDue,storiesUnread};
+  return{sent:sentDue+sentNew,sentDue,sentNew,lis:lisDue+lisNew,lisDue,lisNew,learn:learnCount(),read:wDue(),hear:lwCount(),say:prQueue().length,write:wwCount(),hand:hwCount(),gram:grCount(),cad:cadCount(),fix:fxCount(),tones:tonesCount(),storiesDue,storiesUnread};
 }
 let session=null; // {steps:[{k,label}],i}
 let showTarget=false,showIdle=false;
@@ -5268,6 +5366,7 @@ let showTarget=false,showIdle=false;
 function sessionSteps(d){
   const st=[];
   if(d.sent)st.push({k:"sent",label:"Sentences to read",n:d.sent});
+  if(d.learn)st.push({k:"learn",label:"New words",n:d.learn});
   if(d.tones)st.push({k:"tones",label:"Tones: hear & pick",n:d.tones});
   if(d.say)st.push({k:"say",label:"Words: say",n:d.say});
   if(d.fix)st.push({k:"fix",label:"Fix it",n:d.fix});
@@ -5326,7 +5425,7 @@ function renderToday(){
     <ol class="tips" style="font-size:15px"><li><b>Your level.</b> Take the five-minute placement test, or pick HSK levels with the chips in Read and Listen.</li><li><b>Your goal.</b> HSK levels, a DLPT listening/reading target, or an OPI speaking target (ILR scale). Set it under Today › Change.</li><li><b>Daily routine.</b> Tap <i>Start today's session</i>: it runs the sentence decks, word decks and a story in order and rates you as you go. Read and listen to stories any time; what you look up feeds your reviews.</li></ol>
     <div class="tools" style="justify-content:flex-start"><button class="btn main" id="tourPlace">Take the placement test</button><button class="btn" id="tourTarget">Set my target</button><button class="btn" id="tourSkip">Skip</button></div></div></div>`;return}
   const pct=Math.min(100,Math.round(100*done/goal));
-  const rows=[["sent","Sentences to read",d.sent,d.sentDue+" due · "+d.sentNew+" new","#read","sent"],["lis","Sentences to hear",d.lis,d.lisDue+" due · "+d.lisNew+" new","#listen","sent"],["read","Words: read",d.read,"see it, recall it","#words","read"],["hear","Words: hear",d.hear,"hear it, pick the meaning","#words","hear"],["say","Words: say",d.say,"pronunciation drills","#words","say"],["write","Words: write",d.write,"meaning → pinyin","#words","write","py"],["hand","Characters: write",d.hand,"by hand, stroke by stroke","#words","write","hand"],["gram","Grammar drill",d.gram,"fill the blank · 2025 syllabus points","#words","gram"],["fix","Fix it",d.fix,"one error, six steps","#words","say",null,"fix"],["cad","Cadence practice",d.cad,"read in natural groups, at pace","#words","say",null,"cad"]];
+  const rows=[["sent","Sentences to read",d.sent,d.sentDue+" due · "+d.sentNew+" new","#read","sent"],["learn","New words",d.learn,"learn, then review","#words","learn"],["lis","Sentences to hear",d.lis,d.lisDue+" due · "+d.lisNew+" new","#listen","sent"],["read","Words: read",d.read,"see it, recall it","#words","read"],["hear","Words: hear",d.hear,"hear it, pick the meaning","#words","hear"],["say","Words: say",d.say,"pronunciation drills","#words","say"],["write","Words: write",d.write,"meaning → pinyin","#words","write","py"],["hand","Characters: write",d.hand,"by hand, stroke by stroke","#words","write","hand"],["gram","Grammar drill",d.gram,"fill the blank · 2025 syllabus points","#words","gram"],["fix","Fix it",d.fix,"one error, six steps","#words","say",null,"fix"],["cad","Cadence practice",d.cad,"read in natural groups, at pace","#words","say",null,"cad"]];
   el.innerHTML=`<div class="today">
     <div class="tophero"><div><div class="big2">${total}</div><div class="lbl">to do today</div></div><div class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" class="r0"/><circle cx="18" cy="18" r="15.5" class="r1" style="stroke-dasharray:${pct} 100"/></svg><div class="rt"><b>${done}</b><span>of ${goal}</span></div></div><div><div class="big2">${sk}</div><div class="lbl">day streak</div></div></div>
     ${total?`<button class="btn main start" id="startSess">${session?"Continue session":"Start today's session"}</button><p class="hint" style="margin-top:4px">Reading first, then the speaking block (hear &amp; pick, say, fix, cadence), then the rest; it moves on by itself.</p>`:`<div class="card done" style="padding:18px"><div class="zh">今天完成了</div><p>Nothing due right now. Read or listen to a story, or come back tomorrow for the next reviews.</p></div>`}
