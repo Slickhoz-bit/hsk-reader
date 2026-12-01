@@ -25,5 +25,5 @@ print(json.dumps(r,indent=1,ensure_ascii=False))
 ok=r.get("ok") is True
 st=r.get("status2") or r.get("status") or {}
 print("sherpaLib",r.get("sherpaLib"),"ort",r.get("ort"),"loaded",r.get("loaded"),"fa",st.get("fa"),"tone",st.get("tone"),"alignMs",st.get("alignMs"),"toneMs",st.get("toneMs"))
-print("in-app update:",r.get("apkDownload"),"build",r.get("apkCode"),"(release says",r.get("versionJson"),")","reminder",r.get("reminderStatus"))
+print("in-app update:",r.get("apkDownload"),"build",r.get("apkCode"),"(release says",r.get("versionJson"),")","bytes",r.get("apkBytes"),"of",r.get("apkWant"),"reminder",r.get("reminderStatus"))
 sys.exit(0 if ok else 1)'

@@ -390,9 +390,9 @@ public class MainActivity extends Activity {
                     o.put("versionJson", v.optLong("apkVersionCode", 0));
                     final boolean[] done = {false}; final String[] last = {""};
                     AppUpdater u = new AppUpdater(this, (n, val) -> { if ("update".equals(n)) { last[0] = val; if (val.equals("dlok") || val.startsWith("error:")) done[0] = true; } });
-                    u.download(v.optString("apkUrl", ""), v.optLong("apkVersionCode", 0), false);
+                    u.download(v.optString("apkUrl", ""), v.optLong("apkVersionCode", 0), v.optLong("apkBytes", 0), false);
                     for (int i = 0; i < 600 && !done[0]; i++) Thread.sleep(500);
-                    o.put("apkDownload", last[0]); o.put("apkCode", u.codeOf(u.apkFile()));
+                    o.put("apkDownload", last[0]); o.put("apkCode", u.codeOf(u.apkFile())); o.put("apkBytes", u.apkFile().exists() ? u.apkFile().length() : -1); o.put("apkWant", v.optLong("apkBytes", 0));
                     long t = Reminder.nextTrigger(7, 30, System.currentTimeMillis());
                     o.put("reminderNextOk", t > System.currentTimeMillis() && t - System.currentTimeMillis() <= 24L * 3600 * 1000);
                     Reminder.set(this, true, 7, 30); o.put("reminderStatus", new JSONObject(Reminder.status(this))); Reminder.set(this, false, 7, 30);
@@ -591,7 +591,8 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void installUpdate() {
             final String url = latestApkUrl; final long code = latestApkCode;
             if (url.isEmpty()) { emit("update", "error:Check for updates first."); return; }
-            runOnUiThread(() -> updater.download(url, code, true));
+            final long bytes = prefs.getLong("apkBytes", 0);
+            runOnUiThread(() -> updater.download(url, code, bytes, true));
         }
         /** Details of the update found by the last check: {name, code, bytes, downloaded}. */
         @JavascriptInterface public String updateInfo() {
@@ -999,7 +1000,7 @@ public class MainActivity extends Activity {
         try {
             JSONObject o = new JSONObject();
             o.put("device", Build.MANUFACTURER + " " + Build.MODEL + ", Android " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")");
-            o.put("app", "2.9");
+            o.put("app", myVersionName());
             o.put("services", new JSONArray(serviceNames));
             o.put("google", googleService != null ? googleService.getPackageName() : "none");
             o.put("dialog", dialogAvailable);

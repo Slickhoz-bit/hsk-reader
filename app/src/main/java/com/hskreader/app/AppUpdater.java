@@ -52,8 +52,44 @@ class AppUpdater {
         } catch (Exception e) { return -1; }
     }
 
+    /** One attempt: fetch the APK into tmp; returns a description of what went wrong, or null when the file checks out. */
+    private String fetchOnce(String url, File tmp, long wantCode, long wantBytes) throws Exception {
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        c.setInstanceFollowRedirects(true);
+        c.setConnectTimeout(15000); c.setReadTimeout(30000);
+        c.setRequestProperty("User-Agent", "HSKReader");
+        c.setRequestProperty("Accept", "application/octet-stream");
+        long total, got = 0;
+        int http;
+        try {
+            http = c.getResponseCode();
+            if (http != 200) return "HTTP " + http + " from the download server.";
+            try (InputStream in = c.getInputStream(); FileOutputStream o = new FileOutputStream(tmp)) {
+                total = c.getContentLengthLong();
+                byte[] buf = new byte[65536];
+                int n, lastPct = -1;
+                while ((n = in.read(buf)) > 0) {
+                    o.write(buf, 0, n); got += n;
+                    int pct = total > 0 ? (int) (got * 100 / total) : -1;
+                    if (pct != lastPct && pct % 2 == 0) { lastPct = pct; out.emit("update", "dl:" + pct + ":" + (got >> 20) + ":" + (total >> 20)); }
+                }
+                o.getFD().sync();
+            }
+        } finally { c.disconnect(); }
+        if (total > 0 && got != total) return "The download stopped at " + (got >> 10) + " of " + (total >> 10) + " KB.";
+        if (wantBytes > 0 && got != wantBytes) return "The download is " + (got >> 10) + " KB; the release says " + (wantBytes >> 10) + " KB. The release may still be publishing.";
+        long code = codeOf(tmp);
+        if (code <= 0) return "The downloaded file isn't a valid HSK Reader package (" + (got >> 10) + " KB" + (zipMagic(tmp) ? ", a zip" : ", not a zip") + ").";
+        if (wantCode > 0 && code != wantCode) return "The download is build " + code + ", not build " + wantCode + ". The release may still be publishing; try again in a few minutes.";
+        return null;
+    }
+
+    private static boolean zipMagic(File f) {
+        try (java.io.FileInputStream in = new java.io.FileInputStream(f)) { byte[] b = new byte[2]; return in.read(b) == 2 && b[0] == 'P' && b[1] == 'K'; } catch (Exception e) { return false; }
+    }
+
     /** Downloads the APK (or reuses an earlier download of the same build), verifies it, then installs. */
-    void download(String url, long wantCode, boolean thenInstall) {
+    void download(String url, long wantCode, long wantBytes, boolean thenInstall) {
         if (busy) return;
         busy = true;
         new Thread(() -> {
@@ -64,24 +100,13 @@ class AppUpdater {
                     dir.mkdirs();
                     for (File old : dir.listFiles() == null ? new File[0] : dir.listFiles()) old.delete();
                     File tmp = new File(dir, "HSK-Reader.part");
-                    HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-                    c.setInstanceFollowRedirects(true);
-                    c.setConnectTimeout(15000); c.setReadTimeout(30000);
-                    c.setRequestProperty("User-Agent", "HSKReader");
-                    long total;
-                    try (InputStream in = c.getInputStream(); FileOutputStream o = new FileOutputStream(tmp)) {
-                        total = c.getContentLengthLong();
-                        byte[] buf = new byte[65536];
-                        long got = 0; int n, lastPct = -1;
-                        while ((n = in.read(buf)) > 0) {
-                            o.write(buf, 0, n); got += n;
-                            int pct = total > 0 ? (int) (got * 100 / total) : -1;
-                            if (pct != lastPct && pct % 2 == 0) { lastPct = pct; out.emit("update", "dl:" + pct + ":" + (got >> 20) + ":" + (total >> 20)); }
-                        }
-                    } finally { c.disconnect(); }
-                    long code = codeOf(tmp);
-                    if (code <= 0) throw new Exception("The downloaded file isn't a valid HSK Reader package.");
-                    if (wantCode > 0 && code != wantCode) throw new Exception("The download is build " + code + ", not build " + wantCode + ". The release may still be publishing; try again in a few minutes.");
+                    String problem = fetchOnce(url, tmp, wantCode, wantBytes);
+                    if (problem != null) {                       // a dropped connection or a half-published release: one more try
+                        Log.w("HSK", "apk download retry: " + problem);
+                        Thread.sleep(3000);
+                        problem = fetchOnce(url, tmp, wantCode, wantBytes);
+                    }
+                    if (problem != null) throw new Exception(problem);
                     if (!tmp.renameTo(f)) throw new Exception("Couldn't save the download.");
                 }
                 pending = f;
