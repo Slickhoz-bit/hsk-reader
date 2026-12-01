@@ -128,6 +128,7 @@ jobs:
            "apkVersionCode": ${{ steps.v.outputs.code }},
            "apkVersionName": "${{ steps.v.outputs.name }}",
            "apkUrl": "https://github.com/${{ github.repository }}/releases/download/latest/HSK-Reader.apk",
+           "apkBytes": $(stat -c %s HSK-Reader.apk),
            "pageUrl": "https://raw.githubusercontent.com/${{ github.repository }}/release/index.html",
            "notes": "Built from ${GITHUB_SHA::7}"}
           EOF

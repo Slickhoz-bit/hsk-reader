@@ -5,6 +5,11 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Checking for and downloading updates -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Installing a downloaded update from inside the app (the system still asks you to confirm) -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- The optional daily study reminder -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <!-- Lets the app find the phone's speech recognizer and text-to-speech engine (Android 11+) -->
     <queries>
@@ -33,5 +38,13 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- status of an in-app update handed to the package installer -->
+        <receiver android:name=".InstallReceiver" android:exported="false" />
+        <!-- the daily reminder alarm, re-armed after a reboot -->
+        <receiver android:name=".ReminderReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

@@ -107,6 +107,13 @@ public class MainActivity extends Activity {
     private boolean pendingListen = false;
     private PermissionRequest pendingWebPermission = null;   // the page asked for the microphone (getUserMedia)
     private SherpaEngine sherpa;                               // on-device recognizer + forced aligner (opt-in models)
+    private AppUpdater updater;                                // in-app APK update (download + package installer)
+    private String latestApkUrl = "", latestApkName = "";
+    private long latestApkCode = 0;
+    private static final int REQ_NOTIFY = 13;
+    private static java.lang.ref.WeakReference<MainActivity> CURRENT = new java.lang.ref.WeakReference<>(null);
+    static MainActivity current() { return CURRENT.get(); }
+    void installStatus(int status, String message) { if (updater != null) updater.onInstallStatus(status, message); }
     private boolean sherpaListening = false;
     private boolean pendingDiag = false;
 
@@ -133,6 +140,9 @@ public class MainActivity extends Activity {
 
         findRecognizers();
         sherpa = new SherpaEngine(getFilesDir(), this::emit);
+        updater = new AppUpdater(this, this::emit);
+        CURRENT = new java.lang.ref.WeakReference<>(this);
+        try { Reminder.schedule(this); } catch (Exception ignored) { }
         if (useSherpaPref() && sherpa.installed(SherpaEngine.ASR_ID)) new Thread(() -> { if (sherpa.load()) emit("asr", "ready"); }, "hsk-asr-load").start();
         if (getIntent() != null && getIntent().getBooleanExtra("selftest", false)) runSelfTest(getIntent().getBooleanExtra("models", false));
 
@@ -168,6 +178,8 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView v, String url) {
                 Log.i("HSK", "page loaded " + url);
                 if (autoDiag) web.postDelayed(() -> { web.evaluateJavascript("location.hash='#progress'", null); beginDiag(); }, 1500);
+                String open = getIntent() == null ? null : getIntent().getStringExtra("open");
+                if (open != null && open.startsWith("#") && open.length() < 40) { getIntent().removeExtra("open"); web.postDelayed(() -> web.evaluateJavascript("location.hash=" + JSONObject.quote(open), null), 600); }
             }
         });
         web.setWebChromeClient(new WebChromeClient() {
@@ -311,7 +323,11 @@ public class MainActivity extends Activity {
                         }
                     } else emit("update", "error:The downloaded page failed its safety check, so it was not applied.");
                 }
-                if (code > myVersionCode() && !apkUrl.isEmpty()) { emit("update", "apk:" + name + ":" + apkUrl); any = true; }
+                if (code > myVersionCode() && !apkUrl.isEmpty()) {
+                    latestApkUrl = apkUrl; latestApkName = name; latestApkCode = code;
+                    prefs.edit().putLong("apkBytes", v.optLong("apkBytes", 0)).apply();
+                    emit("update", "apk:" + name + ":" + apkUrl); any = true;
+                }
                 if (!any) emit("update", manual ? "none" : "quiet");
             } catch (Exception e) {
                 if (manual) emit("update", "error:" + (e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage()));
@@ -368,7 +384,21 @@ public class MainActivity extends Activity {
                         o.put("status2", new JSONObject(sherpa.status()));
                     }
                 }
-                o.put("ok", o.optBoolean("sherpaLib") && o.optBoolean("ort") && (!withModels || (o.optBoolean("loaded") && o.optBoolean("alignHasWords") && o.optBoolean("alignHasTone"))));
+                if (getIntent() != null && getIntent().getBooleanExtra("update", false)) {
+                    // the in-app updater's download + verification path, against the published release
+                    JSONObject v = new JSONObject(fetch(UPDATE_URL + "?t=" + System.currentTimeMillis()));
+                    o.put("versionJson", v.optLong("apkVersionCode", 0));
+                    final boolean[] done = {false}; final String[] last = {""};
+                    AppUpdater u = new AppUpdater(this, (n, val) -> { if ("update".equals(n)) { last[0] = val; if (val.equals("dlok") || val.startsWith("error:")) done[0] = true; } });
+                    u.download(v.optString("apkUrl", ""), v.optLong("apkVersionCode", 0), false);
+                    for (int i = 0; i < 600 && !done[0]; i++) Thread.sleep(500);
+                    o.put("apkDownload", last[0]); o.put("apkCode", u.codeOf(u.apkFile()));
+                    long t = Reminder.nextTrigger(7, 30, System.currentTimeMillis());
+                    o.put("reminderNextOk", t > System.currentTimeMillis() && t - System.currentTimeMillis() <= 24L * 3600 * 1000);
+                    Reminder.set(this, true, 7, 30); o.put("reminderStatus", new JSONObject(Reminder.status(this))); Reminder.set(this, false, 7, 30);
+                }
+                boolean updOk = !o.has("apkDownload") || (o.optString("apkDownload").equals("dlok") && o.optLong("apkCode") == o.optLong("versionJson") && o.optBoolean("reminderNextOk"));
+                o.put("ok", o.optBoolean("sherpaLib") && o.optBoolean("ort") && updOk && (!withModels || (o.optBoolean("loaded") && o.optBoolean("alignHasWords") && o.optBoolean("alignHasTone"))));
             } catch (Throwable t) { try { o.put("ok", false); o.put("error", String.valueOf(t)); } catch (Exception ignored) { } }
             Log.i("HSK-SELFTEST", "result " + o);
             Log.i("HSK-SELFTEST", "end");
@@ -557,6 +587,38 @@ public class MainActivity extends Activity {
         /** The page has started; the downloaded page is trusted. */
         @JavascriptInterface public void pageReady() { pageReady = true; }
         @JavascriptInterface public void checkUpdates() { MainActivity.this.checkUpdates(true); }
+        /** Downloads the update found by the last check and opens the system installer; the page shows progress. */
+        @JavascriptInterface public void installUpdate() {
+            final String url = latestApkUrl; final long code = latestApkCode;
+            if (url.isEmpty()) { emit("update", "error:Check for updates first."); return; }
+            runOnUiThread(() -> updater.download(url, code, true));
+        }
+        /** Details of the update found by the last check: {name, code, bytes, downloaded}. */
+        @JavascriptInterface public String updateInfo() {
+            JSONObject o = new JSONObject();
+            try {
+                o.put("name", latestApkName); o.put("code", latestApkCode); o.put("bytes", prefs.getLong("apkBytes", 0));
+                File f = updater.apkFile(); o.put("downloaded", f.exists() && latestApkCode > 0 && updater.codeOf(f) == latestApkCode);
+                o.put("busy", updater.busy());
+            } catch (Exception ignored) { }
+            return o.toString();
+        }
+        /** Daily reminder: status JSON {on,h,m,allowed,next,needsPermission}. */
+        @JavascriptInterface public String reminderStatus() { return Reminder.status(MainActivity.this); }
+        @JavascriptInterface public void setReminder(boolean on, int h, int m) {
+            runOnUiThread(() -> {
+                Reminder.set(MainActivity.this, on, h, m);
+                if (on && Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, REQ_NOTIFY);
+                    return;
+                }
+                emit("remind", Reminder.status(MainActivity.this));
+            });
+        }
+        /** The page keeps the reminder's text current ("12 due, 3 to say aloud"). */
+        @JavascriptInterface public void setReminderText(String title, String body) { Reminder.setText(MainActivity.this, title, body); }
+        /** Shows the reminder now (for checking that notifications work). */
+        @JavascriptInterface public void testReminder() { runOnUiThread(() -> Reminder.show(MainActivity.this)); }
         @JavascriptInterface public String versionInfo() {
             try {
                 JSONObject o = new JSONObject();
@@ -722,6 +784,7 @@ public class MainActivity extends Activity {
             } catch (Exception e) { emit("export", "Couldn't write the file: " + e.getMessage()); }
             return;
         }
+        if (req == AppUpdater.REQ_INSTALL_PERM) { if (updater != null) updater.onActivityResult(req); return; }
         if (req == REQ_BACKUP_OPEN) {
             if (res != RESULT_OK || data == null || data.getData() == null) return;
             try (InputStream in = getContentResolver().openInputStream(data.getData())) {
@@ -752,6 +815,7 @@ public class MainActivity extends Activity {
 
     @Override
     public void onRequestPermissionsResult(int code, String[] perms, int[] results) {
+        if (code == REQ_NOTIFY) { emit("remind", Reminder.status(this)); return; }
         if (code != REQ_MIC) return;
         boolean ok = results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
         if (ok && pendingListen) beginListening();
@@ -935,7 +999,7 @@ public class MainActivity extends Activity {
         try {
             JSONObject o = new JSONObject();
             o.put("device", Build.MANUFACTURER + " " + Build.MODEL + ", Android " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")");
-            o.put("app", "2.8");
+            o.put("app", "2.9");
             o.put("services", new JSONArray(serviceNames));
             o.put("google", googleService != null ? googleService.getPackageName() : "none");
             o.put("dialog", dialogAvailable);
@@ -1045,6 +1109,14 @@ public class MainActivity extends Activity {
     public void onBackPressed() {
         if (web != null && web.canGoBack()) web.goBack();
         else super.onBackPressed();
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        String open = intent == null ? null : intent.getStringExtra("open");
+        if (open != null && open.startsWith("#") && open.length() < 40 && web != null) web.evaluateJavascript("location.hash=" + JSONObject.quote(open), null);
     }
 
     @Override

@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # Installs HSK-Reader.apk on the running emulator, starts the app in self-test mode (downloads the model pack,
-# loads the three engines, aligns synthetic audio) and fails unless the app reports ok. Used by build.yml.
+# loads the three engines, aligns synthetic audio, downloads and verifies the published APK with the in-app updater,
+# arms the daily reminder) and fails unless the app reports ok. Used by build.yml.
 set -euo pipefail
 APK="${1:-HSK-Reader.apk}"
 adb wait-for-device
 adb shell input keyevent 82 || true
 adb install -r "$APK"
 adb logcat -c || true
-adb shell am start -n com.hskreader.app/.MainActivity --ez selftest true --ez models true
+adb shell am start -n com.hskreader.app/.MainActivity --ez selftest true --ez models true --ez update true
 echo "waiting for the self-test (model download + engine load)…"
 for i in $(seq 1 180); do           # up to 15 minutes
   sleep 5
@@ -24,4 +25,5 @@ print(json.dumps(r,indent=1,ensure_ascii=False))
 ok=r.get("ok") is True
 st=r.get("status2") or r.get("status") or {}
 print("sherpaLib",r.get("sherpaLib"),"ort",r.get("ort"),"loaded",r.get("loaded"),"fa",st.get("fa"),"tone",st.get("tone"),"alignMs",st.get("alignMs"),"toneMs",st.get("toneMs"))
+print("in-app update:",r.get("apkDownload"),"build",r.get("apkCode"),"(release says",r.get("versionJson"),")","reminder",r.get("reminderStatus"))
 sys.exit(0 if ok else 1)'

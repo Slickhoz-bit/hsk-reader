@@ -11,7 +11,7 @@ setTimeout(()=>{
   click('#updBtn');ev('update','checking');console.log('checking:',txt('#updMsg'),txt('#updBtn'));
   ev('update','none');console.log('none:',txt('#updMsg'));
   ev('update','page:2');console.log('page:',txt('#updMsg').slice(0,60),'| sync:',txt('#sync'));click('#updApply');
-  ev('update','apk:1.7:https://github.com/Slickhoz-bit/hsk-reader/releases/download/latest/HSK-Reader.apk');console.log('apk:',txt('#updTools'));click('#updGet');
+  ev('update','apk:1.7:https://github.com/Slickhoz-bit/hsk-reader/releases/download/latest/HSK-Reader.apk');console.log('apk:',txt('#updTools'));click('#updGetWeb');
   ev('update','error:timeout');console.log('err:',txt('#updMsg'));
   console.log('calls:',calls.join(','),'| errors:',errs);
 },100);
