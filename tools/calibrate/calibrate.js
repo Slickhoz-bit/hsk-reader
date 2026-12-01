@@ -9,23 +9,28 @@
  * searches TONE_P by coordinate descent for the setting that contradicts the owner least while keeping the synthetic
  * harness gates. --apply writes the chosen TONE_P into the page; --bump also raises the page version.
  *
- * Ground truth from the lab reasons:
- *   right   "My tone was right"            → every false verdict on this clip is a false alarm
- *   missed  "A wrong tone wasn't flagged"  → the clip must get at least one false verdict, else a miss
- *   auto    sampled, unflagged             → the verdicts the phone gave are presumed right (weight 0.5)
- *   split / pace / other                   → not about tone; counted for the segmentation report only
- * Cost = false alarms + 1.5 × misses + 0.25 × abstentions on syllables that should pass.
+ * Ground truth, strongest first:
+ *   ear         the phone's acoustic model (charsiu, native-trained) stored with the clip: where it is confident
+ *               (conf ≥ 0.6, margin ≥ 0.25) its tone is what was actually said — no human opinion involved
+ *   tts-right   the phone's own native voice reading a sentence         → every syllable must pass
+ *   tts-wrong   the same with one character swapped for another tone  → that syllable must be rejected, the rest pass
+ *   corpus      --corpus: native recordings with pinyin (THCHS-30 layout) → as tts-right, plus one shifted syllable each
+ *   right       owner: "My tone was right"            → every false verdict is a false alarm
+ *   missed      owner: "A wrong tone wasn't flagged"  → the clip must get at least one false verdict
+ *   auto        sampled, unflagged                    → the phone's verdicts presumed right (weight 0.5)
+ *   split / pace / other                              → not about tone; segmentation report only
+ * Cost = false alarms + 1.5 × misses + 0.25 × abstentions on syllables that should pass (weights per source).
  */
 const fs=require('fs'),path=require('path'),vm=require('vm'),cp=require('child_process');
-const args=process.argv.slice(2);const opt={page:null,report:null,json:null,sweep:false,apply:false,bump:false,files:[]};
-for(let i=0;i<args.length;i++){const a=args[i];if(a==='--page')opt.page=args[++i];else if(a==='--report')opt.report=args[++i];else if(a==='--json')opt.json=args[++i];else if(a==='--sweep')opt.sweep=true;else if(a==='--apply')opt.apply=true;else if(a==='--bump')opt.bump=true;else opt.files.push(a)}
+const args=process.argv.slice(2);const opt={page:null,report:null,json:null,sweep:false,apply:false,bump:false,corpus:[],max:400,files:[]};
+for(let i=0;i<args.length;i++){const a=args[i];if(a==='--page')opt.page=args[++i];else if(a==='--report')opt.report=args[++i];else if(a==='--json')opt.json=args[++i];else if(a==='--sweep')opt.sweep=true;else if(a==='--apply')opt.apply=true;else if(a==='--bump')opt.bump=true;else if(a==='--corpus')opt.corpus.push(args[++i]);else if(a==='--max')opt.max=+args[++i];else opt.files.push(a)}
 const here=path.resolve(__dirname,'..','..');
 opt.page=opt.page||process.env.HSK_PAGE||path.join(here,'app','src','main','assets','index.html');
-if(!opt.files.length){console.error('usage: calibrate.js [--sweep] [--apply] [--report out.md] lab/*.json');process.exit(2)}
+if(!opt.files.length&&!opt.corpus.length){console.error('usage: calibrate.js [--sweep] [--apply] [--report out.md] [--corpus dir] lab/*.json');process.exit(2)}
 const html=fs.readFileSync(opt.page,'utf8');
 const cut=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b));
 const src=cut('const AN={','/* ---------- Cadence:').replace(/^const AU=/m,'var AU=').replace(/^let auResult/m,'var auResult');
-const EXPOSE='\nthis.anFrames=anFrames;this.anVoice=anVoice;this.anSyllables=anSyllables;this.anSpeaker=anSpeaker;this.anTone=anTone;this.anSurface=anSurface;this.anContour=anContour;this.TONE_T=TONE_T;this.TONE_P=TONE_P;this.markShort=typeof markShort==="function"?markShort:null;';
+const EXPOSE='\nthis.anFrames=anFrames;this.anVoice=anVoice;this.anSyllables=anSyllables;this.anSpeaker=anSpeaker;this.anTone=anTone;this.anSurface=anSurface;this.anContour=anContour;this.anResample=typeof anResample==="function"?anResample:null;this.TONE_T=TONE_T;this.TONE_P=TONE_P;this.markShort=typeof markShort==="function"?markShort:null;';
 function engine(){const ctx={S:{sp:{}},navigator:{},window:{},document:{documentElement:{dataset:{}}},console,Math,Float32Array,Uint8Array,Array,Object,String,Number};vm.createContext(ctx);vm.runInContext(src+EXPOSE,ctx);return ctx}
 const E=engine();const SR=16000;
 if(!E.markShort){const m=html.match(/function markShort\([\s\S]*?\n/);vm.runInContext(m[0].replace('function markShort','this.markShort=function markShort'),E)}
@@ -38,7 +43,42 @@ for(const f of opt.files){let j;try{j=JSON.parse(fs.readFileSync(f,'utf8'))}catc
   files.push({file:path.basename(f),exported:j.exported,page:j.page,dev:j.dev,n:j.clips.length,tone_p:j.tone_p||null,speaker:j.speaker||null});
   j.clips.forEach(c=>{if(!c.wav||!c.surf||!c.chars)return;clips.push(Object.assign({file:path.basename(f),exportSpeaker:j.speaker||null},c))})}
 const seen=new Set();const uniq=clips.filter(c=>{const k=c.id+'|'+c.wav.length+'|'+c.text;if(seen.has(k))return false;seen.add(k);return true});
-function pcmOf(c){const b=Buffer.from(c.wav,'base64'),n=b.length>>1,out=new Float32Array(n);for(let i=0;i<n;i++)out[i]=b.readInt16LE(2*i)/32768;return out}
+function pcmOf(c){if(c.pcmF32)return c.pcmF32;const b=Buffer.from(c.wav,'base64'),n=b.length>>1,out=new Float32Array(n);for(let i=0;i<n;i++)out[i]=b.readInt16LE(2*i)/32768;return out}
+
+/* ---- native corpus (THCHS-30 layout: X.wav + X.wav.trn whose 2nd line is numbered pinyin; or X.wav + X.txt the same way) ---- */
+function readWav(file){const b=fs.readFileSync(file);if(b.length<44||b.toString('ascii',0,4)!=='RIFF')return null;let pos=12,ch=1,sr=16000,bits=16,dataAt=-1,len=0;
+  while(pos+8<=b.length){const tag=b.toString('ascii',pos,pos+4),l=b.readUInt32LE(pos+4);if(tag==='fmt '){ch=b.readUInt16LE(pos+10);sr=b.readUInt32LE(pos+12);bits=b.readUInt16LE(pos+22)}else if(tag==='data'){dataAt=pos+8;len=Math.min(l,b.length-dataAt);break}pos+=8+l+(l&1)}
+  if(dataAt<0||bits!==16)return null;const n=Math.floor(len/(2*ch)),out=new Float32Array(n);for(let i=0;i<n;i++){let a=0;for(let c=0;c<ch;c++)a+=b.readInt16LE(dataAt+2*(i*ch+c));out[i]=a/ch/32768}
+  if(sr!==SR){if(E.anResample)return E.anResample(out,sr,SR);const r=sr/SR,m=Math.floor(n/r),y=new Float32Array(m);for(let i=0;i<m;i++){const x=i*r,a=Math.floor(x),bb=Math.min(n-1,a+1),t=x-a;y[i]=out[a]*(1-t)+out[bb]*t}return y}return out}
+const corpusUtts=[];
+for(const dir of opt.corpus){let names=[];try{names=fs.readdirSync(dir).filter(f=>/\.wav$/i.test(f)).sort()}catch(e){console.error('corpus: cannot read',dir);continue}
+  for(const f of names){if(corpusUtts.length>=opt.max)break;const base=path.join(dir,f);let trn=null;for(const cand of [base+'.trn',base.replace(/\.wav$/i,'.txt'),base.replace(/\.wav$/i,'.trn')]){if(fs.existsSync(cand)){trn=fs.readFileSync(cand,'utf8');break}}
+    if(!trn)continue;const lines=trn.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(lines.length<2)continue;
+    const chars=lines[0].replace(/\s+/g,'');const py=lines[1].split(/\s+/);if(!py.length||py.some(x=>!/^[a-zü]+[1-5]$/i.test(x)))continue;
+    const tones=py.map(x=>{const t=+x.slice(-1);return t===5?0:t});if([...chars].length!==tones.length)continue;
+    const pcm=readWav(base);if(!pcm)continue;const surf=E.anSurface(tones).map(x=>x.s);
+    corpusUtts.push({id:'corpus:'+f,file:dir,text:chars,chars:[...chars],surf,pcmF32:pcm,reason:'corpus',wav:'',dur:+(pcm.length/SR).toFixed(2)})}}
+corpusUtts.forEach(u=>uniq.push(u));
+
+/* the phone's acoustic model, where confident: the syllable's actual tone (1–4, 0 neutral) as the label */
+function earLabels(c,syls){const tn=c.align&&c.align.tone;if(!tn||!tn.tone||!tn.n||!syls)return null;const ms=tn.ms||10,sc=10/ms,T=tn.n;
+  return syls.map(s=>{const a=Math.max(0,Math.round(s.a/sc)),b=Math.min(T,Math.round(s.b/sc));if(b-a<3)return null;const from=a+Math.round((b-a)*0.3);const acc=[0,0,0,0,0];let n=0;for(let f=from;f<b;f++){for(let t=0;t<5;t++)acc[t]+=tn.tone[5*f+t]||0;n++}
+    if(!n)return null;let best=0;for(let t=1;t<5;t++)if(acc[t]>acc[best])best=t;const conf=acc[best]/n/100;const second=acc.map((v,i)=>i===best?-1:v).reduce((m,v)=>Math.max(m,v),-1);const margin=(acc[best]-second)/n/100;
+    return conf>=0.6&&margin>=0.25?{t:best+1===5?0:best+1,conf,margin}:null})}
+const normT=e=>String(e).replace('h','').replace(/^0.$/,'0');
+/* per-syllable truth: true = must pass, false = must be rejected, null = no opinion; plus a clip-level "at least one false" flag */
+function truthOf(c,syls){
+  const r=c.reason||'auto',N=c.surf.length;let truth=new Array(N).fill(null),w=1,src=r,atLeastOne=false;
+  if(r==='tts-right'||r==='corpus')truth=truth.map(()=>true);
+  else if(r==='tts-wrong'){truth=truth.map((_,k)=>k===c.wrongAt?false:true)}
+  else if(r==='right')truth=truth.map(()=>true);
+  else if(r==='missed')atLeastOne=true;
+  else if(r==='auto'){w=0.5;const stored=(c.tones||c.syls||[]).map(x=>x&&x.ok);truth=truth.map((_,k)=>stored[k]===true?true:stored[k]===false?false:null)}
+  else return null;
+  const ear=earLabels(c,syls);
+  if(ear&&ear.some(Boolean)){src=src+'+ear';w=1;ear.forEach((e,k)=>{if(!e)return;const exp=normT(c.surf[k]);const nextExp=c.surf[k+1]?normT(c.surf[k+1]):null;const ok=String(e.t)===exp||(exp==='2'&&e.t===3&&nextExp==='3')||(exp==='3'&&e.t===2);truth[k]=ok;if(!ok)atLeastOne=false})}
+  return{truth,w,src,atLeastOne};
+}
 
 /* ---- replay one clip: syllables from the stored boundaries (aligner) when present, else from the energy segmentation ---- */
 function prepare(c){
@@ -53,21 +93,22 @@ function judge(p,surf){E.markShort(p.syls);return p.syls.map((s,k)=>E.anTone(s,s
 
 const prepared=uniq.map(c=>({c,p:prepare(c)}));
 const usable=prepared.filter(x=>x.p&&x.p.syls);
-const truthOf=c=>{const r=c.reason||'auto';if(r==='right')return'right';if(r==='missed')return'missed';if(r==='auto')return'auto';return null};
 
 /* ---- score a TONE_P candidate ---- */
 function score(P){
   Object.assign(E.TONE_P,P);
-  let fa=0,miss=0,abst=0,n=0,weightN=0;const perTone={};const rows=[];
-  for(const {c,p} of usable){const t=truthOf(c);if(!t)continue;const v=judge(p,c.surf);const w=t==='auto'?0.5:1;weightN+=w;n++;
-    const falses=v.filter(x=>x.ok===false).length,nulls=v.filter(x=>x.ok===null).length;
+  let fa=0,miss=0,abst=0,n=0,weightN=0;const perTone={},bySrc={};const rows=[];
+  for(const {c,p} of usable){const t=truthOf(c,p.syls);if(!t)continue;const v=judge(p,c.surf);n++;weightN+=t.w;
     let cfa=0,cmiss=0,cab=0;
-    if(t==='right'){cfa=falses;cab=nulls}
-    else if(t==='missed'){cmiss=falses?0:1}
-    else{const stored=(c.tones||c.syls||[]).map(x=>x&&x.ok);v.forEach((x,k)=>{const st=stored[k];if(st===true&&x.ok===false)cfa++;else if(st===false&&x.ok===true)cmiss++;else if(st===true&&x.ok===null)cab++})}
-    fa+=w*cfa;miss+=w*cmiss;abst+=w*cab;rows.push({id:c.id,text:c.text,reason:c.reason,fa:cfa,miss:cmiss,abst:cab,verdicts:v.map(x=>x.ok),surf:c.surf});
-    v.forEach((x,k)=>{const e=c.surf[k];perTone[e]=perTone[e]||{n:0,ok:0,no:0,unclear:0};perTone[e].n++;perTone[e][x.ok===true?'ok':x.ok===false?'no':'unclear']++})}
-  return{cost:fa+1.5*miss+0.25*abst,fa,miss,abst,n,weightN,perTone,rows};
+    v.forEach((x,k)=>{const tr=t.truth[k];if(tr===true){if(x.ok===false)cfa++;else if(x.ok===null)cab++}else if(tr===false){if(x.ok===true)cmiss++}});
+    if(t.atLeastOne&&!v.some(x=>x.ok===false))cmiss++;
+    fa+=t.w*cfa;miss+=t.w*cmiss;abst+=t.w*cab;
+    const bs=bySrc[t.src]=bySrc[t.src]||{n:0,fa:0,miss:0,abst:0};bs.n++;bs.fa+=cfa;bs.miss+=cmiss;bs.abst+=cab;
+    rows.push({id:c.id,text:c.text,reason:c.reason,src:t.src,fa:cfa,miss:cmiss,abst:cab,verdicts:v.map(x=>x.ok),surf:c.surf,truth:t.truth});
+    v.forEach((x,k)=>{if(t.truth[k]!==true)return;const e=c.surf[k];perTone[e]=perTone[e]||{n:0,ok:0,no:0,unclear:0};perTone[e].n++;perTone[e][x.ok===true?'ok':x.ok===false?'no':'unclear']++})}
+  // corpus utterances also get one shifted syllable each: the judge must reject it (false accept otherwise)
+  let shiftN=0,shiftCaught=0;for(const {c,p} of usable){if(c.reason!=='corpus')continue;const k=shiftN%c.surf.length;const e=normT(c.surf[k]);if(e==='0'){shiftN++;continue}const alt=String((+e%4)+1);const surf=c.surf.slice();surf[k]=alt;const v=judge(p,surf);shiftN++;if(v[k].ok===false)shiftCaught++;else if(v[k].ok===true){miss+=1;const bs=bySrc['corpus-shift']=bySrc['corpus-shift']||{n:0,fa:0,miss:0,abst:0};bs.n++;bs.miss++}}
+  return{cost:fa+1.5*miss+0.25*abst,fa,miss,abst,n,weightN,perTone,rows,bySrc,shiftN,shiftCaught};
 }
 function fmtP(P){return JSON.stringify(P)}
 
@@ -87,6 +128,7 @@ Object.assign(E.TONE_P,PAGE_P);
 
 /* ---- report ---- */
 const byReason={};uniq.forEach(c=>{const r=c.reason||'auto';byReason[r]=(byReason[r]||0)+1});
+const scoredN=base.rows.length;
 const segFail=prepared.filter(x=>x.p&&x.p.seg).length,unusable=prepared.filter(x=>!x.p).length;
 const pct=(a,b)=>b?Math.round(100*a/b)+'%':'–';
 const L=[];
@@ -95,13 +137,15 @@ L.push('# Tone-judge calibration','',`Page: \`${path.relative(here,opt.page)}\` 
  '## Clips by the owner\'s note','',Object.entries(byReason).map(([k,v])=>`- **${k}**: ${v}`).join('\n'),'',
  '## Current thresholds','','```json',fmtP(PAGE_P),'```','',
  `False alarms **${base.fa.toFixed(1)}**, misses **${base.miss.toFixed(1)}**, abstentions on good syllables **${base.abst.toFixed(1)}** over ${base.n} clips (weighted ${base.weightN}) → cost **${base.cost.toFixed(2)}**`,'',
- '| expected tone | syllables | ok | wrong | unclear |','|---|---|---|---|---|',...Object.entries(base.perTone).sort().map(([t,x])=>`| ${t} | ${x.n} | ${pct(x.ok,x.n)} | ${pct(x.no,x.n)} | ${pct(x.unclear,x.n)} |`),'');
+ '| expected tone | syllables (should pass) | ok | wrong | unclear |','|---|---|---|---|---|',...Object.entries(base.perTone).sort().map(([t,x])=>`| ${t} | ${x.n} | ${pct(x.ok,x.n)} | ${pct(x.no,x.n)} | ${pct(x.unclear,x.n)} |`),'',
+ '| truth source | clips | false alarms | misses | abstentions |','|---|---|---|---|---|',...Object.entries(base.bySrc).sort().map(([k,x])=>`| ${k} | ${x.n} | ${x.fa} | ${x.miss} | ${x.abst} |`),'',
+ base.shiftN?`Corpus: ${corpusUtts.length} native utterances; one syllable per utterance told the wrong tone → ${base.shiftCaught} of ${base.shiftN} caught (${pct(base.shiftCaught,base.shiftN)}).`:'','');
 if(opt.sweep){L.push('## Sweep','',usable.length?(trail.length?trail.map(t=>t.note?`- ${t.note}`:`- ${t.param}: ${t.from} → ${t.to} (cost ${t.cost})`).join('\n'):'- no change lowers the cost'):'- nothing replayable','',
   '### Recommended thresholds','','```json',fmtP(best.P),'```','',changed?`False alarms **${best.s.fa.toFixed(1)}**, misses **${best.s.miss.toFixed(1)}**, abstentions **${best.s.abst.toFixed(1)}** → cost **${best.s.cost.toFixed(2)}** (was ${base.cost.toFixed(2)})`:'Same as the page.','',gate?`Synthetic gates: ${gate.ok?'pass':'FAIL'} — ${gate.line}`:'','')}
-L.push('## Clips','','| id | text | note | verdicts (expected) | fa | miss | unclear |','|---|---|---|---|---|---|---|',...base.rows.map(r=>`| ${r.id} | ${r.text} | ${r.reason} | ${r.verdicts.map((v,k)=>(v===true?'✓':v===false?'✗':'?')+r.surf[k]).join(' ')} | ${r.fa} | ${r.miss} | ${r.abst} |`),'');
+L.push('## Clips','','| id | text | note | truth | verdicts (expected) | fa | miss | unclear |','|---|---|---|---|---|---|---|---|',...base.rows.filter(r=>r.reason!=='corpus').map(r=>`| ${r.id} | ${r.text} | ${r.reason} | ${r.src} | ${r.verdicts.map((v,k)=>(v===true?'✓':v===false?'✗':'?')+r.surf[k]+(r.truth[k]===false?'!':'')).join(' ')} | ${r.fa} | ${r.miss} | ${r.abst} |`),'');
 const report=L.join('\n');
 if(opt.report)fs.writeFileSync(opt.report,report);else console.log(report);
-if(opt.json)fs.writeFileSync(opt.json,JSON.stringify({files,clips:uniq.length,usable:usable.length,base:{P:PAGE_P,cost:base.cost,fa:base.fa,miss:base.miss,abst:base.abst},best:{P:best.P,cost:best.s.cost,fa:best.s.fa,miss:best.s.miss,abst:best.s.abst},changed,gate,trail},null,1));
+if(opt.json)fs.writeFileSync(opt.json,JSON.stringify({files,clips:uniq.length,usable:usable.length,scored:scoredN,corpus:corpusUtts.length,bySrc:base.bySrc,base:{P:PAGE_P,cost:base.cost,fa:base.fa,miss:base.miss,abst:base.abst},best:{P:best.P,cost:best.s.cost,fa:best.s.fa,miss:best.s.miss,abst:best.s.abst},changed,gate,trail},null,1));
 
 /* ---- apply ---- */
 if(opt.apply&&changed){

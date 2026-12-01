@@ -20,12 +20,24 @@ This folder turns the owner's own recordings into a retune.
 ```
 node tools/calibrate/calibrate.js --sweep --report report.md --json result.json lab/*.json
 node tools/calibrate/calibrate.js --sweep --apply --bump lab/*.json        # writes TONE_P into the page and bumps its version
+node tools/calibrate/calibrate.js --sweep --corpus /data/thchs30/data --max 600 --report report.md lab/*.json
 ```
 
 - Replays every clip through the page's own analysis (`anFrames → anVoice → syllables → anTone`), using the aligner's
   syllable boundaries stored with the clip when there are any, else the energy segmentation.
-- Ground truth from the owner's note: `right` → any false verdict is a false alarm; `missed` → the clip must get at least
-  one false verdict; `auto` → the phone's verdicts are presumed right (weight 0.5). `split`/`pace`/`other` are listed, not scored.
+- Ground truth, strongest first:
+  - **ear** — the phone's acoustic model (charsiu, trained on native speech) stored with the clip (`align.tone`): where it
+    is confident (conf ≥ 0.6, margin ≥ 0.25) its tone is what was actually said; it overrides the owner's note for that
+    syllable. No human opinion involved.
+  - **tts-right / tts-wrong** — Progress › *Check the judge with this phone's voices*: the phone's own Chinese voices
+    read sentences at the owner's level (must pass) and the same sentences with one character swapped for a same-sound
+    other-tone character, e.g. 睡→水 (that syllable must be rejected). Several voices × pitch × rate. No human opinion.
+  - **corpus** — `--corpus DIR`: native recordings with numbered pinyin in the THCHS-30 layout (`X.wav` + `X.wav.trn`,
+    2nd line `ni3 hao3 …`; or `X.txt` the same way); every syllable must pass, and one syllable per utterance is told the
+    wrong tone and must be rejected. `--max N` caps the utterances (default 400). THCHS-30 and AISHELL are free to
+    download on the bench PC; the script needs only Node, so run it there.
+  - **right / missed / auto** — the owner's notes and the sampled readings (weakest; `auto` weight 0.5).
+  - `split` / `pace` / `other` are listed, not scored.
 - Cost = false alarms + 1.5 × misses + 0.25 × abstentions on syllables that should pass. `--sweep` is a coordinate
   descent over a grid for each `TONE_P` field, two passes; a candidate must also keep the synthetic gates
   (`TONE_P='{"okMargin":0.4}' node tests/tone_harness.js`), else the page values stand.

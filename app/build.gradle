@@ -11,8 +11,8 @@ android {
         applicationId 'com.hskreader.app'
         minSdk 26
         targetSdk 34
-        versionCode 21
-        versionName '2.9.1'
+        versionCode 22
+        versionName '2.10'
         // sherpa-onnx native libraries (fetched by CI into app/src/main/jniLibs) exist for these ABIs
         ndk { abiFilters 'arm64-v8a', 'x86_64' }
     }

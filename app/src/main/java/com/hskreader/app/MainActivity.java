@@ -136,7 +136,8 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setTextZoom(100);
 
-        web.addJavascriptInterface(new Bridge(), "Android");
+        bridge = new Bridge();
+        web.addJavascriptInterface(bridge, "Android");
 
         findRecognizers();
         sherpa = new SherpaEngine(getFilesDir(), this::emit);
@@ -156,10 +157,10 @@ public class MainActivity extends Activity {
             emit("ttsready", ttsOk ? "yes" : "no");
         });
         tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
-            @Override public void onStart(String id) { emit("tts", "speaking"); }
-            @Override public void onDone(String id) { emit("tts", "idle"); }
-            @Override public void onError(String id) { emit("tts", "idle"); }
-            @Override public void onStop(String id, boolean interrupted) { emit("tts", "idle"); }
+            @Override public void onStart(String id) { if (id == null || !id.startsWith("s:")) emit("tts", "speaking"); }
+            @Override public void onDone(String id) { if (id != null && id.startsWith("s:")) synthDone(id.substring(2), true); else emit("tts", "idle"); }
+            @Override public void onError(String id) { if (id != null && id.startsWith("s:")) synthDone(id.substring(2), false); else emit("tts", "idle"); }
+            @Override public void onStop(String id, boolean interrupted) { if (id != null && id.startsWith("s:")) synthDone(id.substring(2), false); else emit("tts", "idle"); }
         });
 
         final boolean autoDiag = getIntent() != null && getIntent().getBooleanExtra("autodiag", false);
@@ -357,6 +358,47 @@ public class MainActivity extends Activity {
     private boolean hasAnyRecognizer() {
         return (sherpa != null && sherpa.ready()) || SpeechRecognizer.isRecognitionAvailable(this) || googleService != null || dialogAvailable;
     }
+    /* ---- synthesize to PCM: the page checks its own tone judge against this phone's native voices (app 2.10) ---- */
+    private Bridge bridge;
+    private volatile String lastSynth = null;   // the self-test reads the last synth result
+    private File synthFile(String id) { return new File(getCacheDir(), "synth-" + id.replaceAll("[^A-Za-z0-9_-]", "") + ".wav"); }
+    private void synthDone(String id, boolean ok) {
+        final File f = synthFile(id);
+        new Thread(() -> {
+            try {
+                if (!ok || !f.exists()) throw new Exception("synthesis failed");
+                byte[] all = java.nio.file.Files.readAllBytes(f.toPath());
+                if (all.length < 44 || all[0] != 'R' || all[1] != 'I') throw new Exception("not a wav");
+                java.nio.ByteBuffer bb = java.nio.ByteBuffer.wrap(all).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+                int pos = 12, ch = 1, sr = 16000, bits = 16, dataAt = -1, dataLen = 0;
+                while (pos + 8 <= all.length) {
+                    String tag = new String(all, pos, 4, "US-ASCII"); int len = bb.getInt(pos + 4);
+                    if (tag.equals("fmt ")) { ch = bb.getShort(pos + 10); sr = bb.getInt(pos + 12); bits = bb.getShort(pos + 22); }
+                    else if (tag.equals("data")) { dataAt = pos + 8; dataLen = Math.min(len, all.length - dataAt); break; }
+                    pos += 8 + len + (len & 1);
+                }
+                if (dataAt < 0 || bits != 16) throw new Exception("unsupported wav (" + bits + " bit)");
+                int frames = dataLen / (2 * ch);
+                float[] mono = new float[frames];
+                for (int i = 0; i < frames; i++) { int acc = 0; for (int c = 0; c < ch; c++) acc += bb.getShort(dataAt + 2 * (i * ch + c)); mono[i] = acc / (float) ch / 32768f; }
+                float[] out = mono;
+                if (sr != 16000) {   // linear resample to the page's 16 kHz
+                    double r = sr / 16000.0; int n = (int) Math.floor(mono.length / r); out = new float[n];
+                    for (int i = 0; i < n; i++) { double x = i * r; int a = (int) x; int b = Math.min(mono.length - 1, a + 1); double t = x - a; out[i] = (float) (mono[a] * (1 - t) + mono[b] * t); }
+                }
+                try { if (sherpa != null) sherpa.setLastPcm(out); } catch (Exception ignored) { }   // so the page can align it
+                byte[] pcm = new byte[out.length * 2];
+                for (int i = 0; i < out.length; i++) { int v = Math.round(Math.max(-1f, Math.min(1f, out[i])) * 32767f); pcm[2 * i] = (byte) (v & 255); pcm[2 * i + 1] = (byte) ((v >> 8) & 255); }
+                JSONObject o = new JSONObject(); o.put("id", id); o.put("sr", 16000); o.put("srcSr", sr); o.put("pcm", android.util.Base64.encodeToString(pcm, android.util.Base64.NO_WRAP));
+                lastSynth = "ok:" + out.length + ":" + sr;
+                emit("synth", o.toString());
+            } catch (Exception e) {
+                lastSynth = "error:" + e.getMessage();
+                try { emit("synth", new JSONObject().put("id", id).put("error", e.getMessage() == null ? "failed" : e.getMessage()).toString()); } catch (Exception ignored) { }
+            } finally { f.delete(); }
+        }, "hsk-synth").start();
+    }
+
     /** CI self-test (adb shell am start ... --ez selftest true --ez models true): loads the native libraries, optionally
      *  downloads the model pack, loads the engines and aligns a synthetic two seconds of audio; one JSON line on logcat tag HSK-SELFTEST. */
     private void runSelfTest(boolean withModels) {
@@ -396,6 +438,13 @@ public class MainActivity extends Activity {
                     long t = Reminder.nextTrigger(7, 30, System.currentTimeMillis());
                     o.put("reminderNextOk", t > System.currentTimeMillis() && t - System.currentTimeMillis() <= 24L * 3600 * 1000);
                     Reminder.set(this, true, 7, 30); o.put("reminderStatus", new JSONObject(Reminder.status(this))); Reminder.set(this, false, 7, 30);
+                }
+                if (getIntent() != null && getIntent().getBooleanExtra("synth", false)) {
+                    // the phone's own voice as a judge-check source: synthesize two syllables and report the PCM length (not gated: the emulator may lack a Chinese voice)
+                    for (int i = 0; i < 40 && !ttsOk; i++) Thread.sleep(250);
+                    lastSynth = null;
+                    if (ttsOk) { bridge.synthToPcm("selftest", "你好", 1.0f, 1.0f, ""); for (int i = 0; i < 60 && lastSynth == null; i++) Thread.sleep(250); }
+                    o.put("synth", ttsOk ? (lastSynth == null ? "timeout" : lastSynth) : "no Chinese voice");
                 }
                 boolean updOk = !o.has("apkDownload") || (o.optString("apkDownload").equals("dlok") && o.optLong("apkCode") == o.optLong("versionJson") && o.optBoolean("reminderNextOk"));
                 o.put("ok", o.optBoolean("sherpaLib") && o.optBoolean("ort") && updOk && (!withModels || (o.optBoolean("loaded") && o.optBoolean("alignHasWords") && o.optBoolean("alignHasTone"))));
@@ -665,6 +714,27 @@ public class MainActivity extends Activity {
             }
         }
         @JavascriptInterface public void stopSpeak() { if (tts != null) tts.stop(); }
+
+        /** Synthesizes text with a voice/pitch/rate to 16 kHz PCM, delivered as a "synth" event {id, sr, pcm(base64 int16)} or {id, error}. */
+        @JavascriptInterface public void synthToPcm(String id, String text, float rate, float pitch, String voice) {
+            if (!ttsOk) { try { emit("synth", new JSONObject().put("id", id).put("error", "no Chinese voice").toString()); } catch (Exception ignored) { } return; }
+            String pref = getSharedPreferences("hsk", MODE_PRIVATE).getString("voice", "");
+            runOnUiThread(() -> {
+                try {
+                    if (voice != null && !voice.isEmpty()) applyVoice(voice);
+                    tts.setPitch(Math.max(0.6f, Math.min(1.6f, pitch)));
+                    tts.setSpeechRate(Math.max(0.5f, Math.min(1.5f, rate)));
+                    File f = synthFile(id);
+                    int r = tts.synthesizeToFile(text, null, f, "s:" + id);
+                    if (r != TextToSpeech.SUCCESS) emit("synth", new JSONObject().put("id", id).put("error", "synthesizeToFile refused").toString());
+                } catch (Exception e) {
+                    try { emit("synth", new JSONObject().put("id", id).put("error", String.valueOf(e.getMessage())).toString()); } catch (Exception ignored) { }
+                } finally {
+                    tts.setPitch(1.0f);
+                    if (voice != null && !voice.isEmpty()) applyVoice(pref);
+                }
+            });
+        }
 
         /** Voice picker: list Chinese voices, choose one (empty = engine default). Remembered across launches. */
         @JavascriptInterface public String voices() { return voicesJson(); }
