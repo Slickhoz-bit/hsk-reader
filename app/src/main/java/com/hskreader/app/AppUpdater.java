@@ -101,6 +101,13 @@ class AppUpdater {
                     for (File old : dir.listFiles() == null ? new File[0] : dir.listFiles()) old.delete();
                     File tmp = new File(dir, "HSK-Reader.part");
                     String problem = fetchOnce(url, tmp, wantCode, wantBytes);
+                    if (problem != null && problem.startsWith("The downloaded file isn't") && wantBytes > 0 && tmp.length() == wantBytes) {
+                        // the bytes are all there; the package parser itself hiccupped (seen on the CI emulator under load) — parse again before re-downloading
+                        Log.w("HSK", "apk parse retry: " + problem);
+                        Thread.sleep(1500);
+                        long code = codeOf(tmp);
+                        if (code > 0 && (wantCode <= 0 || code == wantCode)) problem = null;
+                    }
                     if (problem != null) {                       // a dropped connection or a half-published release: one more try
                         Log.w("HSK", "apk download retry: " + problem);
                         Thread.sleep(3000);
