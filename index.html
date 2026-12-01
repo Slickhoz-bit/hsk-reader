@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="hsk-page-version" content="27">
+<meta name="hsk-page-version" content="28">
 <title>HSK Reading SRS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Manrope:wght@400;600;700&display=swap">
@@ -147,7 +147,8 @@ button.pb:active{background:var(--soft)}
 .tip{margin:6px 0 0;font-size:14px;line-height:1.45;color:var(--ink)}
 .text.dense{font-size:21px;line-height:1.9}
 select#voiceSel,input#remTime{max-width:200px;font:inherit;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);color-scheme:light dark}
-#updTools progress{accent-color:var(--seal);height:10px}
+#updTools progress,#jcReport progress{accent-color:var(--seal);height:10px}
+.tbl{border-collapse:collapse;margin:6px 0}.tbl th,.tbl td{padding:5px 8px;border-bottom:1px solid var(--line)}.tbl th{font-weight:600;color:var(--mute);font-size:13px}
 .tbar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden;margin-top:6px}.tbar i{display:block;height:100%;background:var(--red);transition:width .4s linear}
 .opt.on{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
 .tips{margin:8px 0 0;padding-left:18px;font-size:15px;line-height:1.45;text-align:start}.tips li{margin:4px 0}
@@ -306,6 +307,8 @@ select#voiceSel,input#remTime{max-width:200px;font:inherit;padding:8px 10px;bord
     <div class="set" id="voiceRow" hidden><span>Chinese voice<br><small class="hint" style="display:block;text-align:left">Used for sentences, stories and drills. Add more voices in Android Settings › Text-to-speech.</small></span><div class="seg"><select id="voiceSel" aria-label="Chinese voice"></select><button class="btn" id="voiceTest">Test</button></div></div>
     <div class="set" id="hvptRow"><span>Voice variety<br><small class="hint" style="display:block;text-align:left" id="hvptInfo">Hear-and-pick items and the listening deck use different voices, pitches and speeds on purpose: tones are relative to each speaker's range, and training on several talkers is what makes tone perception carry over to real people.</small></span><button class="chip" id="hvptT"></button></div>
     <div class="set"><span>Speech speed</span><div class="seg" id="rateSeg"></div></div>
+    <div class="set" id="jcRow" hidden><span>Check the judge with this phone's voices<br><small class="hint" style="text-align:left;display:block" id="jcInfo"></small></span><div class="seg" id="jcTools"></div></div>
+    <div id="jcBox" hidden><p class="msg" id="jcMsg" style="text-align:left"></p><div id="jcReport"></div></div>
     <div class="set" id="asrRow" hidden><span>On-device recognition &amp; tone check<br><small class="hint" style="text-align:left;display:block" id="asrInfo"></small></span><div class="seg" id="asrTools"></div></div>
     <div class="set" id="diagRow" hidden><span>Speech check<br><small class="hint" style="text-align:left;display:block">Tries every speech recognizer on this phone with Chinese and reports what each one said. Takes up to a minute; stay quiet or talk, either is fine.</small></span><button class="btn" id="diagBtn">Run speech check</button></div>
     <div id="diagBox" hidden><p class="msg" id="diagSum" style="text-align:left;margin:0 0 6px"></p><pre id="diagOut" class="diag" hidden></pre><div class="tools"><button class="btn" id="diagShow">Show report</button><button class="btn main" id="diagCopy">Copy report</button></div></div>
@@ -1817,7 +1820,8 @@ window.__nativeEvent=(name,val)=>{
   else if(name==="alts"){try{heardAlts=JSON.parse(val)||[]}catch(e){heardAlts=[]}}
   else if(name==="asrx"){try{heardX=JSON.parse(val)||null}catch(e){heardX=null}}
   else if(name==="pcm"){heardPcm=pcmFromB64(val)}
-  else if(name==="align"){onAlign(val)}
+  else if(name==="align"){if(pendingAlign&&pendingAlign.jc)jcAlign(val);else onAlign(val)}
+  else if(name==="synth"){jcSynth(val)}
   else if(name==="asr"){asrProgress=val==="failed"?"The on-device engine couldn't load. Remove it and install again.":"";if(val==="ready"&&!rec&&NATIVE&&NATIVE.hasRecognizer&&NATIVE.hasRecognizer()){rec={kind:"native"};render()}renderAsrRow()}
   else if(name==="install"){let o={};try{o=JSON.parse(val)||{}}catch(e){}asrProgress=o.state==="error"?"Install failed: "+(o.message||"download problem")+". Check the connection and try again.":o.state==="done"?"Installed; loading the engine…":o.id==="all"?"":"Downloading "+(o.id==="fa-zh"?"the aligner":o.id==="tone-zh"?"the sound model":"the recognizer")+" "+Math.round(100*(o.progress||0))+"%";renderAsrRow()}
   else if(name==="final"){heardFinal=val;heardPartial=""}
@@ -2230,7 +2234,7 @@ function renderProg(){
   $("nwSeg").innerHTML=[0,4,8,12,20].map(n=>`<button class="chip${newWordsPerDay()===n?" on":""}" data-nw="${n}">${n||"Off"}</button>`).join("");
   $("pyT").textContent=S.set.py?"On":"Off";$("pyT").classList.toggle("on",S.set.py);
   $("autoT").textContent=S.set.auto?"On":"Off";$("autoT").classList.toggle("on",!!S.set.auto);
-  renderUpdate();renderReminder();renderLeeches();renderVoice();renderOnlineRow();
+  renderUpdate();renderReminder();renderLeeches();renderVoice();renderOnlineRow();renderJudgeCheck();
   const np=$("noteN");if(np)np.textContent=CARDS.length+" graded sentences and "+STORIES.length+" stories ("+(hsk3()?"HSK 3.0 levels 1–9":"HSK 1–6")+")";
   $("themeSeg").innerHTML=[["system","System"],["light","Light"],["dark","Dark"]].map(([k,n])=>`<button class="chip${(S.set.theme||"system")===k?" on":""}" data-theme-pick="${k}">${n}</button>`).join("");
 }
@@ -4580,6 +4584,89 @@ function coachHTML(r,src){
 }
 function coachDraw(root){const el=root&&root.querySelector?root.querySelector(".coachStrip"):null;if(!el)return;const r=root.id==="stage"?result:root.id==="rStory"?(sRes[sIdx]||null):(dRes?dRes.g:null);const c=r&&r.coach;if(!c||!c.tones)return;anDrawStrip(el,c.syls.slice(0,c.ck.N),c.surf,c.sp,c.ck.syl.map(s=>s.ch))}
 /* Progress: on-device engine row */
+/* ---------- Judge check: the phone's native voices as ground truth. Known sentences must pass; the same sentences with one
+   character swapped for a same-sound different-tone character (买→卖) must be caught at that syllable. No human judgment;
+   every voice × pitch × rate installed on the phone. Results feed the Speech lab (reasons tts-right / tts-wrong). ---------- */
+let JC=null;   // {items:[{id,text,spoken,toks,surf,N,wrongAt,wrongTone,talker}],i,res:[],busy,done,err}
+function jcState(){return JC}
+function jcTalkers(){const vs=varVoices();const base=[{p:1,r:1},{p:0.85,r:0.9},{p:1.18,r:1.1}];const out=[];for(let i=0;i<3;i++)out.push({v:vs.length?vs[i%vs.length]:"",p:base[i].p,r:base[i].r});return out}
+/* character → same-sound characters with another tone, from every syllabus word's syllables (学 xué ↔ 雪 xuě ↔ 血 xuè) */
+function jcCharAlts(){
+  const py={};Object.entries(WORDS).forEach(([h,v])=>{if(!v.p)return;const cs=[...h];if(!cs.every(c=>/[\u4e00-\u9fff]/.test(c)))return;let syl=null;try{syl=cs.length===1?[v.p]:sylSplit(v.p,cs.length,h)}catch(e){}if(!syl||syl.length!==cs.length)return;cs.forEach((c,i)=>{const sp=String(syl[i]||"").trim().toLowerCase();if(sp&&!py[c])py[c]=sp})});
+  const byBase={};Object.entries(py).forEach(([c,sp])=>{const b=pyBase(sp).replace(/[^a-zü]/g,"");if(!b)return;(byBase[b]=byBase[b]||[]).push([c,sp])});
+  const alt={};Object.values(byBase).forEach(g=>{if(g.length<2)return;g.forEach(x=>{const others=g.filter(y=>y!==x&&pyTone(y[1])!==pyTone(x[1]));if(others.length)alt[x[0]]=others})});
+  return alt;
+}
+function jcBuild(){
+  const alt=jcCharAlts();
+  const cards=shuffle(CARDS.filter(c=>inLv(c)&&c.toks.every(t=>!t.p||/^[\u4e00-\u9fff]+$/.test(t.h)))).filter(c=>{const n=chunkSentence(c.toks).N;return n>=4&&n<=9}).slice(0,8);
+  const items=[];const talkers=jcTalkers();
+  cards.forEach((c,ci)=>{const ck=chunkSentence(c.toks),surf=anSurface(ck.syl.map(s=>s.tone)).map(x=>x.s),text=ck.syl.map(s=>s.ch).join("");
+    const tk=talkers[ci%talkers.length];items.push({id:"r"+ci,text,spoken:text,surf,N:ck.N,wrongAt:-1,talker:tk,cardId:c.id});
+    // a swapped syllable: pick one with an alternative whose tone differs from the expected surface tone (not a 3/3h ambiguity)
+    const cand=ck.syl.map((sy,k)=>({k,sy})).filter(({k,sy})=>alt[sy.ch]&&alt[sy.ch].some(y=>String(pyTone(y[1]))!==surf[k].replace("h","").replace(/^0.$/,"0")&&!(surf[k]==="3h"&&pyTone(y[1])===3)));
+    if(cand.length){const {k,sy}=cand[Math.floor(Math.random()*cand.length)];const ys=alt[sy.ch].filter(y=>String(pyTone(y[1]))!==surf[k].replace("h","").replace(/^0.$/,"0"));const y=ys[Math.floor(Math.random()*ys.length)];
+      const chars=ck.syl.map(s=>s.ch);chars[k]=y[0];items.push({id:"w"+ci,text,spoken:chars.join(""),surf,N:ck.N,wrongAt:k,wrongTone:String(pyTone(y[1])),swap:sy.ch+"→"+y[0],talker:talkers[(ci+1)%talkers.length],cardId:c.id})}});
+  return items;
+}
+function jcStart(){
+  if(!NATIVE||typeof NATIVE.synthToPcm!=="function")return;
+  JC={items:jcBuild(),i:0,res:[],busy:true,done:false,err:"",t0:Date.now()};if(!JC.items.length){JC.err="No sentences at your level to test with.";JC.busy=false;JC.done=true;renderJudgeCheck();return}
+  renderJudgeCheck();jcNext();
+}
+function jcNext(){
+  if(!JC||JC.i>=JC.items.length){jcFinish();return}
+  const it=JC.items[JC.i];try{NATIVE.synthToPcm(it.id,it.spoken,it.talker.r,it.talker.p,it.talker.v||"")}catch(e){JC.err="Couldn't synthesize: "+e;jcFinish();return}
+  JC.timer=setTimeout(()=>{if(JC&&JC.busy&&JC.i<JC.items.length&&JC.items[JC.i]===it){JC.res.push({it,fail:"timeout"});JC.i++;renderJudgeCheck();jcNext()}},12000);
+}
+function jcSynth(val){
+  if(!JC||!JC.busy)return;let o=null;try{o=JSON.parse(val)}catch(e){return}const it=JC.items[JC.i];if(!it||o.id!==it.id)return;clearTimeout(JC.timer);
+  if(o.error||!o.pcm){JC.res.push({it,fail:o.error||"no audio"});JC.i++;renderJudgeCheck();jcNext();return}
+  const pcm=pcmFromB64(o.pcm);it.pcm=pcm;
+  const st=asrStatus();
+  if(st&&st.fa&&NATIVE.align){pendingAlign={jc:true,it,pcm};JC.timer=setTimeout(()=>{if(pendingAlign&&pendingAlign.jc&&pendingAlign.it===it){pendingAlign=null;jcJudge(it,pcm,null)}},8000);try{NATIVE.align(it.text)}catch(e){pendingAlign=null;jcJudge(it,pcm,null)}}
+  else jcJudge(it,pcm,null);
+}
+function jcAlign(json){const p=pendingAlign;pendingAlign=null;clearTimeout(JC&&JC.timer);let al=null;try{al=json?JSON.parse(json):null}catch(e){}jcJudge(p.it,p.pcm,al&&al.words&&al.words.length?al:null)}
+/* judge one synthesized item exactly as a reading is judged: aligner boundaries when available, else energy segmentation;
+   the speaker prior comes from the clip itself (a voice, not the learner) */
+function jcJudge(it,pcm,al){
+  const fr=anFrames(pcm,AN.SR),vc=anVoice(fr);let syls=null,how="energy";
+  if(al){const chars=al.words.filter(w=>w.t&&/[一-鿿]/.test(w.t));if(chars.length===it.N){how="aligner";syls=chars.map(w=>{const a=Math.max(0,Math.round(w.a*100)),b=Math.min(fr.n,Math.round(w.b*100));const f0=[];for(let i=a;i<b;i++)if(vc.f0[i])f0.push(vc.f0[i]);return{a,b,ms:(b-a)*10,f0,cov:b>a?f0.length/(b-a):0}})}}
+  if(!syls){if(vc.first<0){JC.res.push({it,fail:"silent"});JC.i++;renderJudgeCheck();jcNext();return}syls=anSyllables(fr,vc,it.N);if(syls.length<it.N){JC.res.push({it,fail:"segmentation ("+syls.length+" of "+it.N+")"});JC.i++;renderJudgeCheck();jcNext();return}}
+  markShort(syls);const sp=anSpeaker(vc.f0)||S.sp.f0;const v=syls.map((sy,k)=>{const r=anTone(sy,it.surf[k],sp);sy.ok=r.ok;sy.contour=r.contour;sy.closest=r.closest;return r});
+  let ear=null;if(al&&al.tone){try{const ac=acousticSyllables(al.tone,syls.map(s=>({a:s.a,b:s.b})));ear=ac?ac.map(x=>x?{t:x.t,conf:x.conf,margin:x.margin}:null):null}catch(e){}}
+  JC.res.push({it,v,how,ear,sp,syls});
+  // keep it in the Speech lab as ground truth for calibration
+  try{const L=labLoad();L.clips.push({id:"jc"+Date.now().toString(36)+it.id,t:new Date().toISOString(),src:"jc",reason:it.wrongAt>=0?"tts-wrong":"tts-right",wrongAt:it.wrongAt,wrongTone:it.wrongTone||null,swap:it.swap||null,spoken:it.spoken,page:PAGE_VERSION,sr:AN.SR,dur:+(pcm.length/AN.SR).toFixed(2),talker:it.talker,text:it.text,chars:[...it.text],surf:it.surf,syls:syls.map(labSyl),tones:v.map((r,k)=>({ch:it.text[k],exp:it.surf[k],ok:r.ok,closest:r.closest})),ear,how,sp,align:al||null,wav:pcmToB64(pcm)});labStore()}catch(e){}
+  JC.i++;renderJudgeCheck();jcNext();
+}
+function jcFinish(){if(!JC)return;JC.busy=false;JC.done=true;const r=jcSummary();if(r){wkLog("jc:n");S.jc={day:today(),ta:r.ta,fa:r.fa,n:r.nRight,nw:r.nWrong,bias:r.bias.slice(0,3)};save()}renderJudgeCheck();renderLabRow()}
+function jcSummary(){
+  if(!JC)return null;const judged=JC.res.filter(x=>x.v);if(!judged.length)return null;
+  const per={};let okR=0,nR=0,unR=0,caught=0,nW=0,missW=0,nRight=0,nWrong=0;const bias={};
+  judged.forEach(x=>{const it=x.it;if(it.wrongAt<0){nRight++;x.v.forEach((r,k)=>{const e=it.surf[k].replace("h","").replace(/^0.$/,"0");per[e]=per[e]||{n:0,ok:0,no:0,un:0};per[e].n++;nR++;if(r.ok===true){per[e].ok++;okR++}else if(r.ok===false){per[e].no++;if(r.closest){const key=e+">"+r.closest;bias[key]=(bias[key]||0)+1}}else{per[e].un++;unR++}})}
+    else{nWrong++;const r=x.v[it.wrongAt];nW++;if(r.ok===false)caught++;else if(r.ok===true)missW++}});
+  const biasList=Object.entries(bias).sort((a,b)=>b[1]-a[1]).map(([k,n])=>({k,n}));
+  return{ta:nR?okR/nR:0,un:nR?unR/nR:0,fa:nW?missW/nW:0,caught:nW?caught/nW:0,nR,nW,nRight,nWrong,per,bias:biasList,failed:JC.res.filter(x=>x.fail).length};
+}
+function renderJudgeCheck(){
+  const row=$("jcRow");if(!row)return;const can=!!NATIVE&&typeof NATIVE.synthToPcm==="function"&&canSpeak();row.hidden=!can;if(!can)return;
+  const info=$("jcInfo"),tools=$("jcTools"),box=$("jcBox"),msg=$("jcMsg"),rep=$("jcReport");
+  const last=S.jc&&S.jc.ta!=null?S.jc:null;
+  info.textContent=JC&&JC.busy?"Running…":last?"Last check "+(last.day===today()?"today":(today()-last.day)+" day"+(today()-last.day===1?"":"s")+" ago")+": accepted "+Math.round(100*last.ta)+"% of correct syllables, let "+Math.round(100*last.fa)+"% of swapped tones through."
+    :"Synthesizes sentences at your level with this phone's Chinese voices — correct ones must pass, ones with a swapped tone must be caught. Ground truth without anyone's opinion; the clips join the Speech lab.";
+  tools.innerHTML=`<button class="btn main" id="jcRun" ${JC&&JC.busy?"disabled":""}>${JC&&JC.busy?"Running…":"Run"}</button>`;
+  if(!JC){box.hidden=true;return}box.hidden=false;
+  const total=JC.items.length,done=JC.res.length;
+  if(JC.busy){msg.textContent="Checking "+(done+1)+" of "+total+" — "+(JC.items[JC.i]?JC.items[JC.i].spoken:"")+(JC.items[JC.i]&&JC.items[JC.i].wrongAt>=0?" (swapped "+JC.items[JC.i].swap+")":"");rep.innerHTML=`<progress max="${total}" value="${done}" style="width:100%"></progress>`;return}
+  const r=jcSummary();if(JC.err||!r){msg.textContent=JC.err||"Nothing could be judged — "+(JC.res[0]&&JC.res[0].fail?JC.res[0].fail:"no audio came back")+".";rep.innerHTML="";return}
+  msg.textContent=`Correct sentences: ${Math.round(100*r.ta)}% of ${r.nR} syllables accepted, ${Math.round(100*r.un)}% left unclear. Swapped tones: ${Math.round(100*r.caught)}% of ${r.nW} caught, ${Math.round(100*r.fa)}% let through.${r.failed?" "+r.failed+" item"+(r.failed>1?"s":"")+" couldn't be judged.":""}`;
+  const aligner=JC.res.some(x=>x.how==="aligner");
+  rep.innerHTML=`<table class="tbl" style="width:100%;font-size:14px"><tr><th style="text-align:left">tone</th><th>syllables</th><th>ok</th><th>wrong</th><th>unclear</th></tr>${Object.entries(r.per).sort().map(([t,x])=>`<tr><td>${t==="0"?"neutral":t}</td><td style="text-align:center">${x.n}</td><td style="text-align:center">${Math.round(100*x.ok/x.n)}%</td><td style="text-align:center">${Math.round(100*x.no/x.n)}%</td><td style="text-align:center">${Math.round(100*x.un/x.n)}%</td></tr>`).join("")}</table>
+    ${r.bias.length?`<p class="hint" style="text-align:left">Where correct syllables were rejected: ${r.bias.slice(0,4).map(b=>b.k.replace(">"," heard as ")+" ×"+b.n).join(", ")}.</p>`:""}
+    <p class="hint" style="text-align:left">${aligner?"Syllables from the on-device aligner":"Syllables from energy segmentation (install the aligner for the same path your readings take)"} · ${JC.res.filter(x=>x.v).length} of ${total} items · ${Math.round((Date.now()-JC.t0)/1000)} s. Saved to the Speech lab as ground truth; Send to Claude includes them.</p>`;
+}
 function renderAsrRow(){
   const row=$("asrRow");if(!row)return;const st=asrStatus();if(!st){row.hidden=true;return}row.hidden=false;
   const info=$("asrInfo"),tools=$("asrTools");const inst=st.models&&st.models["asr-zh-14M"],fa=st.models&&st.models["fa-zh"],tone=st.models&&st.models["tone-zh"];
@@ -4602,7 +4689,7 @@ function labCur(src){try{return src==="sent"?result:src==="drill"?(dRes&&dRes.g)
 function labRender(src){if(src==="sent")render();else if(src==="story")renderStory();else renderPractice()}
 function labLoad(){if(LAB)return LAB;try{LAB=JSON.parse(localStorage.getItem(LAB_KEY))||null}catch(e){LAB=null}if(!LAB||!Array.isArray(LAB.clips))LAB={v:1,clips:[]};return LAB}
 function labBytes(){return labLoad().clips.reduce((a,c)=>a+(c.wav?c.wav.length:0)+400,0)}
-function labEvict(L){const i=L.clips.findIndex(c=>c.reason==="auto");if(i>=0)L.clips.splice(i,1);else L.clips.shift()}
+function labEvict(L){let i=L.clips.findIndex(c=>c.reason==="auto");if(i<0)i=L.clips.findIndex(c=>c.src==="jc");if(i>=0)L.clips.splice(i,1);else L.clips.shift()}
 function labStore(){const L=labLoad();while(L.clips.filter(c=>c.reason==="auto").length>LAB_AUTO_MAX)labEvict(L);while(L.clips.length>LAB_MAX||(labBytes()>LAB_BYTES&&L.clips.length>1))labEvict(L);try{localStorage.setItem(LAB_KEY,JSON.stringify(L));return true}catch(e){if(L.clips.length>1){L.clips.shift();return labStore()}return false}}
 function pcmToB64(f32){if(!f32||!f32.length)return"";const u=new Uint8Array(f32.length*2);for(let i=0;i<f32.length;i++){let v=Math.round(Math.max(-1,Math.min(1,f32[i]))*32767);if(v<0)v+=65536;u[2*i]=v&255;u[2*i+1]=v>>8}let s="";for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}
 const labSyl=s=>({a:s.a,b:s.b,ms:s.ms,cov:s.cov!=null?+s.cov.toFixed(2):null,ok:s.ok===undefined?null:s.ok,closest:s.closest||null,contour:s.contour?s.contour.map(x=>+x.toFixed(2)):null});
@@ -5191,6 +5278,7 @@ document.addEventListener("click",e=>{
   const ud=e.target.closest("#updDiscard");if(ud){if(ud.dataset.armed){try{save();NATIVE.discardPage()}catch(err){}}else{ud.dataset.armed=1;ud.textContent="Tap again to confirm"}return}
   const ug=e.target.closest("#updGet,#updInstall");if(ug){try{if(canInstall())NATIVE.installUpdate();else if(updApk)NATIVE.openUrl(updApk.url)}catch(err){updState="error:"+err;renderUpdate()}return}
   const uw=e.target.closest("#updGetWeb");if(uw){try{NATIVE.openUrl(uw.dataset.url)}catch(err){}return}
+  if(e.target.closest("#jcRun")){jcStart();return}
   if(e.target.closest("#onlSetup")){const b=$("onlBox");b.hidden=!b.hidden;renderOnlineRow();return}
   if(e.target.closest("#onlT")){S.set.online=Object.assign({},S.set.online||{},{on:!(S.set.online&&S.set.online.on)});save();renderOnlineRow();return}
   if(e.target.closest("#onlTest")){onlineTest();return}
