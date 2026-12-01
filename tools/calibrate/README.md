@@ -38,10 +38,26 @@ node tools/calibrate/calibrate.js --sweep --corpus /data/thchs30/data --max 600 
     download on the bench PC; the script needs only Node, so run it there.
   - **right / missed / auto** — the owner's notes and the sampled readings (weakest; `auto` weight 0.5).
   - `split` / `pace` / `other` are listed, not scored.
-- Cost = false alarms + 1.5 × misses + 0.25 × abstentions on syllables that should pass. `--sweep` is a coordinate
+- Cost = false alarms + 1.5 × misses + 0.25 × abstentions on syllables that should pass + 0.5 × abstentions on syllables that should fail. `--sweep` is a coordinate
   descent over a grid for each `TONE_P` field, two passes; a candidate must also keep the synthetic gates
   (`TONE_P='{"okMargin":0.4}' node tests/tone_harness.js`), else the page values stand.
 - Needs `tests/node_modules` (jsdom) only for `make-fixture.js`; `calibrate.js` itself needs nothing beyond Node.
+
+`--dump FILE` writes one record per replayed syllable (expected and lexical tone, truth, the pitch judge alone, the ear's
+own-final posteriors) for designing fusion rules outside the script; the lexical tone comes from the clip's pinyin when the
+export carries it (page 31+ exports do), else from the surface tone.
+
+## What the first phone export taught (2026-12-01, 50 judge-check clips, Fold6 voices)
+
+Cross-tabulating the ear's verdict against the pitch judge's on every syllable (`--dump` + a cell table) showed that when the
+ear accepts a syllable it is right 197:5 whatever the pitch judge says, so the ear decides; that the ear's label on a
+neutral tone is unreliable (a quarter of correct neutral syllables were left "unclear"), so the pitch judge decides there; and
+that a sandhi third tone (3→2) is often still read as a third tone, so the ear's verdict takes the lexical tone. Where the
+two genuinely dispute a syllable (ear rejects, pitch accepts) the ear is usually right on the phone's voices (1:3) and
+usually wrong on the offline bench's (90:25), so that stays "unclear" with the ear's tone shown as a hint; `earSure` gates
+the ear-only rejections when the pitch judge is unsure. Result on the phone export: false alarms 5.3% → 2.6%, neutral tone
+accepted 71% → 97%; on the 300-clip bench false alarms 4.2% → 2.4%. The catch rate on swapped tones is bounded by those
+disputes until human recordings say which judge to trust.
 
 `make-fixture.js` writes a synthetic export (several readings with notes) for trying the script without real data:
 `node tools/calibrate/make-fixture.js /tmp/lab-fixture.json`.

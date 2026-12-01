@@ -22,8 +22,8 @@
  * Cost = false alarms + 1.5 × misses + 0.25 × abstentions on syllables that should pass (weights per source).
  */
 const fs=require('fs'),path=require('path'),vm=require('vm'),cp=require('child_process');
-const args=process.argv.slice(2);const opt={page:null,report:null,json:null,sweep:false,apply:false,bump:false,corpus:[],max:400,files:[]};
-for(let i=0;i<args.length;i++){const a=args[i];if(a==='--page')opt.page=args[++i];else if(a==='--report')opt.report=args[++i];else if(a==='--json')opt.json=args[++i];else if(a==='--sweep')opt.sweep=true;else if(a==='--apply')opt.apply=true;else if(a==='--bump')opt.bump=true;else if(a==='--corpus')opt.corpus.push(args[++i]);else if(a==='--max')opt.max=+args[++i];else opt.files.push(a)}
+const args=process.argv.slice(2);const opt={page:null,report:null,json:null,dump:null,sweep:false,apply:false,bump:false,corpus:[],max:400,files:[]};
+for(let i=0;i<args.length;i++){const a=args[i];if(a==='--page')opt.page=args[++i];else if(a==='--report')opt.report=args[++i];else if(a==='--json')opt.json=args[++i];else if(a==='--dump')opt.dump=args[++i];else if(a==='--sweep')opt.sweep=true;else if(a==='--apply')opt.apply=true;else if(a==='--bump')opt.bump=true;else if(a==='--corpus')opt.corpus.push(args[++i]);else if(a==='--max')opt.max=+args[++i];else opt.files.push(a)}
 const here=path.resolve(__dirname,'..','..');
 opt.page=opt.page||process.env.HSK_PAGE||path.join(here,'app','src','main','assets','index.html');
 if(!opt.files.length&&!opt.corpus.length){console.error('usage: calibrate.js [--sweep] [--apply] [--report out.md] [--corpus dir] lab/*.json');process.exit(2)}
@@ -86,6 +86,11 @@ function truthOf(c,syls){
   return{truth,w,src,atLeastOne};
 }
 
+/* lexical tones: from the clip's pinyin (tone marks) when the export carries it, else from the surface tones (a sandhi 2 then looks like a lexical 2) */
+const TONE_MARKS={'\u0101':1,'\u00e1':2,'\u01ce':3,'\u00e0':4,'\u0113':1,'\u00e9':2,'\u011b':3,'\u00e8':4,'\u012b':1,'\u00ed':2,'\u01d0':3,'\u00ec':4,'\u014d':1,'\u00f3':2,'\u01d2':3,'\u00f2':4,'\u016b':1,'\u00fa':2,'\u01d4':3,'\u00f9':4,'\u01d6':1,'\u01d8':2,'\u01da':3,'\u01dc':4};
+function lexOf(c){const fromSurf=(c.surf||[]).map(e=>{const n=e.replace('h','').replace(/^0.$/,'0');return n==='0'?0:+n});
+  if(!Array.isArray(c.pys)||c.pys.length<fromSurf.length)return fromSurf;
+  return fromSurf.map((t,k)=>{const py=String(c.pys[k]||'');for(const ch of py.normalize('NFC'))if(TONE_MARKS[ch])return TONE_MARKS[ch];const m=py.match(/[1-5]$/);if(m)return +m[0]%5;return py?0:t})}
 /* ---- replay one clip: syllables from the stored boundaries (aligner) when present, else from the energy segmentation ---- */
 function prepare(c){
   const pcm=pcmOf(c);const fr=E.anFrames(pcm,SR),vc=E.anVoice(fr);if(vc.first<0)return null;
@@ -94,7 +99,7 @@ function prepare(c){
   else{syls=E.anSyllables(fr,vc,N);if(syls.length<N)return{seg:'short',N,got:syls.length}}
   const spClip=E.anSpeaker(vc.f0);const sp=c.sp&&c.sp.med!=null?c.sp:(spClip||c.exportSpeaker||c.speaker||null);if(!sp)return null;
   E.markShort(syls);if(E.anRelAll)E.anRelAll(fr,vc,syls);
-  return{syls,sp,how,N,ear:c.align&&Array.isArray(c.align.ear)?c.align.ear:null,lex:(c.surf||[]).map(e=>{const n=e.replace('h','').replace(/^0.$/,'0');return n==='0'?0:+n})};
+  return{syls,sp,how,N,ear:c.align&&Array.isArray(c.align.ear)?c.align.ear:null,lex:lexOf(c)};
 }
 /* the verdicts a reading gets: the pitch judge, then — when the clip carries the ear's own-final posteriors — the fusion */
 let judge=function(p,surf,noEar){const v=p.syls.map((s,k)=>E.anTone(s,surf[k],p.sp));
@@ -108,26 +113,30 @@ const usable=prepared.filter(x=>x.p&&x.p.syls);
 /* ---- score a TONE_P candidate ---- */
 function score(P){
   Object.assign(E.TONE_P,P);
-  let fa=0,miss=0,abst=0,n=0,weightN=0;const perTone={},bySrc={};const rows=[];
+  let fa=0,miss=0,abst=0,abstBad=0,n=0,weightN=0;const perTone={},bySrc={};const rows=[];
   for(const {c,p} of usable){const t=truthOf(c,p.syls);if(!t)continue;const v=judge(p,c.surf);n++;weightN+=t.w;
-    let cfa=0,cmiss=0,cab=0;
-    v.forEach((x,k)=>{const tr=t.truth[k];if(tr===true){if(x.ok===false)cfa++;else if(x.ok===null)cab++}else if(tr===false){if(x.ok===true)cmiss++}});
+    let cfa=0,cmiss=0,cab=0,cabBad=0;
+    v.forEach((x,k)=>{const tr=t.truth[k];if(tr===true){if(x.ok===false)cfa++;else if(x.ok===null)cab++}else if(tr===false){if(x.ok===true)cmiss++;else if(x.ok===null)cabBad++}});
     if(t.atLeastOne&&!v.some(x=>x.ok===false))cmiss++;
-    fa+=t.w*cfa;miss+=t.w*cmiss;abst+=t.w*cab;
-    const bs=bySrc[t.src]=bySrc[t.src]||{n:0,fa:0,miss:0,abst:0};bs.n++;bs.fa+=cfa;bs.miss+=cmiss;bs.abst+=cab;
+    fa+=t.w*cfa;miss+=t.w*cmiss;abst+=t.w*cab;abstBad+=t.w*cabBad;
+    const bs=bySrc[t.src]=bySrc[t.src]||{n:0,fa:0,miss:0,abst:0,abstBad:0};bs.n++;bs.fa+=cfa;bs.miss+=cmiss;bs.abst+=cab;bs.abstBad+=cabBad;
     rows.push({id:c.id,text:c.text,reason:c.reason,src:t.src,fa:cfa,miss:cmiss,abst:cab,verdicts:v.map(x=>x.ok),surf:c.surf,truth:t.truth});
     v.forEach((x,k)=>{if(t.truth[k]!==true)return;const e=c.surf[k];perTone[e]=perTone[e]||{n:0,ok:0,no:0,unclear:0};perTone[e].n++;perTone[e][x.ok===true?'ok':x.ok===false?'no':'unclear']++})}
   // corpus utterances also get one shifted syllable each: the judge must reject it (false accept otherwise)
   let shiftN=0,shiftCaught=0;for(const {c,p} of usable){if(c.reason!=='corpus')continue;const k=shiftN%c.surf.length;const e=normT(c.surf[k]);if(e==='0'){shiftN++;continue}const alt=String((+e%4)+1);const surf=c.surf.slice();surf[k]=alt;const v=judge(p,surf);shiftN++;if(v[k].ok===false)shiftCaught++;else if(v[k].ok===true){miss+=1;const bs=bySrc['corpus-shift']=bySrc['corpus-shift']||{n:0,fa:0,miss:0,abst:0};bs.n++;bs.miss++}}
-  return{cost:fa+1.5*miss+0.25*abst,fa,miss,abst,n,weightN,perTone,rows,bySrc,shiftN,shiftCaught};
+  return{cost:fa+1.5*miss+0.25*abst+0.5*abstBad,fa,miss,abst,abstBad,n,weightN,perTone,rows,bySrc,shiftN,shiftCaught};
 }
 function fmtP(P){return JSON.stringify(P)}
 
 /* ---- coordinate descent over a grid, two passes; a candidate must keep the synthetic gates ---- */
-const GRID={okMargin:[0.25,0.3,0.35,0.4,0.45,0.5],falseMargin:[0.6,0.7,0.8,0.9,1.0,1.2],minCov:[0.35,0.45,0.55],minMs:[50,60,80],shortRatio:[0.6,0.7,0.8],t1Span:[0.6,0.8,1.0,1.2],t1Mean:[2.8,3.0,3.2,3.4],t1Margin:[0.2,0.3,0.35],relOk:[0.3,0.4,0.5,0.6],relFalse:[0.8,1.0,1.2,1.5],relStrong:[1.0,1.3,1.6,2.0],relDur:[0.25,0.5,1.0],earOk:[0.3,0.35,0.4,0.5],earTie:[0.15,0.25,0.35],earNo:[0.5,0.6,0.7],earLow:[0.2,0.3,0.4]};
+const GRID={okMargin:[0.25,0.3,0.35,0.4,0.45,0.5],falseMargin:[0.6,0.7,0.8,0.9,1.0,1.2],minCov:[0.35,0.45,0.55],minMs:[50,60,80],shortRatio:[0.6,0.7,0.8],t1Span:[0.6,0.8,1.0,1.2],t1Mean:[2.8,3.0,3.2,3.4],t1Margin:[0.2,0.3,0.35],relOk:[0.3,0.4,0.5,0.6],relFalse:[0.8,1.0,1.2,1.5],relStrong:[1.0,1.3,1.6,2.0],relDur:[0.25,0.5,1.0],earOk:[0.3,0.35,0.4,0.5],earTie:[0.15,0.25,0.35],earNo:[0.5,0.6,0.7],earLow:[0.2,0.3,0.4],earSure:[0.85,0.9,0.95,0.99]};
 function gates(P){const r=cp.spawnSync(process.execPath,[path.join(here,'tests','tone_harness.js')],{env:Object.assign({},process.env,{HSK_PAGE:opt.page,TONE_P:JSON.stringify(P)}),encoding:'utf8',timeout:600000});const last=(r.stdout||'').trim().split('\n').pop()||'';return{ok:r.status===0,line:last}}
 
 const base=score(PAGE_P);
+if(opt.dump){ /* per-syllable records for rule design: the pitch judge alone, the ear's posteriors, the lexical tone and the truth */
+  const recs=[];for(const {c,p} of usable){const t=truthOf(c,p.syls);if(!t)continue;const v=judge(p,c.surf,true);
+    v.forEach((x,k)=>recs.push({id:c.id,k,text:c.text,ch:(c.chars||[])[k],exp:c.surf[k],next:c.surf[k+1]||'',lex:p.lex[k],truth:t.truth[k],src:t.src,reason:c.reason,talker:c.talker||null,pitch:{ok:x.ok,closest:x.closest,margin:x.margin},q:p.ear?p.ear[k]||null:null}))}
+  fs.writeFileSync(opt.dump,JSON.stringify(recs));console.error('dumped',recs.length,'syllables to',opt.dump)}
 let basePitch=null;if(usable.some(x=>x.p.ear)){const j=judge;judge=(p,s)=>j(p,s,true);basePitch=score(PAGE_P);judge=j}
 let best={P:JSON.parse(JSON.stringify(PAGE_P)),s:base};const trail=[];
 if(opt.sweep&&usable.length){
@@ -148,16 +157,16 @@ L.push('# Tone-judge calibration','',`Page: \`${path.relative(here,opt.page)}\` 
  '## Exports','','| file | exported | page | device | clips | speaker range |','|---|---|---|---|---|---|',...files.map(f=>`| ${f.file} | ${f.exported||''} | ${f.page||''} | ${f.dev||''} | ${f.n} | ${f.speaker?`${f.speaker.lo.toFixed(1)}–${f.speaker.hi.toFixed(1)} st (n ${f.speaker.n})`:''} |`),'',
  '## Clips by the owner\'s note','',Object.entries(byReason).map(([k,v])=>`- **${k}**: ${v}`).join('\n'),'',
  '## Current thresholds','','```json',fmtP(PAGE_P),'```','',
- `False alarms **${base.fa.toFixed(1)}**, misses **${base.miss.toFixed(1)}**, abstentions on good syllables **${base.abst.toFixed(1)}** over ${base.n} clips (weighted ${base.weightN}) → cost **${base.cost.toFixed(2)}**`+(basePitch?` (ear + pitch fused; pitch alone: false alarms ${basePitch.fa.toFixed(1)}, misses ${basePitch.miss.toFixed(1)}, abstentions ${basePitch.abst.toFixed(1)}, cost ${basePitch.cost.toFixed(2)})`:''),'',
+ `False alarms **${base.fa.toFixed(1)}**, misses **${base.miss.toFixed(1)}**, abstentions on good syllables **${base.abst.toFixed(1)}**, on wrong syllables **${base.abstBad.toFixed(1)}** over ${base.n} clips (weighted ${base.weightN}) → cost **${base.cost.toFixed(2)}**`+(basePitch?` (ear + pitch fused; pitch alone: false alarms ${basePitch.fa.toFixed(1)}, misses ${basePitch.miss.toFixed(1)}, abstentions ${basePitch.abst.toFixed(1)}/${basePitch.abstBad.toFixed(1)}, cost ${basePitch.cost.toFixed(2)})`:''),'',
  '| expected tone | syllables (should pass) | ok | wrong | unclear |','|---|---|---|---|---|',...Object.entries(base.perTone).sort().map(([t,x])=>`| ${t} | ${x.n} | ${pct(x.ok,x.n)} | ${pct(x.no,x.n)} | ${pct(x.unclear,x.n)} |`),'',
- '| truth source | clips | false alarms | misses | abstentions |','|---|---|---|---|---|',...Object.entries(base.bySrc).sort().map(([k,x])=>`| ${k} | ${x.n} | ${x.fa} | ${x.miss} | ${x.abst} |`),'',
+ '| truth source | clips | false alarms | misses | abstentions (good / wrong) |','|---|---|---|---|---|',...Object.entries(base.bySrc).sort().map(([k,x])=>`| ${k} | ${x.n} | ${x.fa} | ${x.miss} | ${x.abst} / ${x.abstBad||0} |`),'',
  base.shiftN?`Corpus: ${corpusUtts.length} native utterances; one syllable per utterance told the wrong tone → ${base.shiftCaught} of ${base.shiftN} caught (${pct(base.shiftCaught,base.shiftN)}).`:'','');
 if(opt.sweep){L.push('## Sweep','',usable.length?(trail.length?trail.map(t=>t.note?`- ${t.note}`:`- ${t.param}: ${t.from} → ${t.to} (cost ${t.cost})`).join('\n'):'- no change lowers the cost'):'- nothing replayable','',
-  '### Recommended thresholds','','```json',fmtP(best.P),'```','',changed?`False alarms **${best.s.fa.toFixed(1)}**, misses **${best.s.miss.toFixed(1)}**, abstentions **${best.s.abst.toFixed(1)}** → cost **${best.s.cost.toFixed(2)}** (was ${base.cost.toFixed(2)})`:'Same as the page.','',gate?`Synthetic gates: ${gate.ok?'pass':'FAIL'} — ${gate.line}`:'','')}
+  '### Recommended thresholds','','```json',fmtP(best.P),'```','',changed?`False alarms **${best.s.fa.toFixed(1)}**, misses **${best.s.miss.toFixed(1)}**, abstentions **${best.s.abst.toFixed(1)}** / **${best.s.abstBad.toFixed(1)}** → cost **${best.s.cost.toFixed(2)}** (was ${base.cost.toFixed(2)})`:'Same as the page.','',gate?`Synthetic gates: ${gate.ok?'pass':'FAIL'} — ${gate.line}`:'','')}
 L.push('## Clips','','| id | text | note | truth | verdicts (expected) | fa | miss | unclear |','|---|---|---|---|---|---|---|---|',...base.rows.filter(r=>r.reason!=='corpus').map(r=>`| ${r.id} | ${r.text} | ${r.reason} | ${r.src} | ${r.verdicts.map((v,k)=>(v===true?'✓':v===false?'✗':'?')+r.surf[k]+(r.truth[k]===false?'!':'')).join(' ')} | ${r.fa} | ${r.miss} | ${r.abst} |`),'');
 const report=L.join('\n');
 if(opt.report)fs.writeFileSync(opt.report,report);else console.log(report);
-if(opt.json)fs.writeFileSync(opt.json,JSON.stringify({files,clips:uniq.length,usable:usable.length,scored:scoredN,corpus:corpusUtts.length,bySrc:base.bySrc,base:{P:PAGE_P,cost:base.cost,fa:base.fa,miss:base.miss,abst:base.abst},best:{P:best.P,cost:best.s.cost,fa:best.s.fa,miss:best.s.miss,abst:best.s.abst},changed,gate,trail},null,1));
+if(opt.json)fs.writeFileSync(opt.json,JSON.stringify({files,clips:uniq.length,usable:usable.length,scored:scoredN,corpus:corpusUtts.length,bySrc:base.bySrc,base:{P:PAGE_P,cost:base.cost,fa:base.fa,miss:base.miss,abst:base.abst,abstBad:base.abstBad},best:{P:best.P,cost:best.s.cost,fa:best.s.fa,miss:best.s.miss,abst:best.s.abst,abstBad:best.s.abstBad},changed,gate,trail},null,1));
 
 /* ---- apply ---- */
 if(opt.apply&&changed){
