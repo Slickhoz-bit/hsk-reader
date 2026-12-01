@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="hsk-page-version" content="24">
+<meta name="hsk-page-version" content="25">
 <title>HSK Reading SRS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Manrope:wght@400;600;700&display=swap">
@@ -146,7 +146,8 @@ button.pb:active{background:var(--soft)}
 .wcard .cmpw{text-align:start}.wcard .exe{margin-top:4px}
 .tip{margin:6px 0 0;font-size:14px;line-height:1.45;color:var(--ink)}
 .text.dense{font-size:21px;line-height:1.9}
-select#voiceSel{max-width:200px;font:inherit;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink)}
+select#voiceSel,input#remTime{max-width:200px;font:inherit;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);color-scheme:light dark}
+#updTools progress{accent-color:var(--seal);height:10px}
 .tbar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden;margin-top:6px}.tbar i{display:block;height:100%;background:var(--red);transition:width .4s linear}
 .opt.on{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
 .tips{margin:8px 0 0;padding-left:18px;font-size:15px;line-height:1.45;text-align:start}.tips li{margin:4px 0}
@@ -296,6 +297,7 @@ select#voiceSel{max-width:200px;font:inherit;padding:8px 10px;border-radius:10px
     <div class="set"><span>Rate automatically and move on<br><small class="hint" style="display:block;text-align:left">After a listening, handwriting or grammar answer, the app applies the suggested rating itself and moves on. You can still tap Change. Readings aloud always wait for you, so the corrections stay on screen until you tap Next.</small></span><button class="chip" id="autoT"></button></div>
     <div class="set" id="updRow" hidden><span>Updates<br><small class="hint" style="display:block;text-align:left" id="updInfo"></small></span><div class="seg"><button class="btn" id="updBtn">Check now</button><button class="btn" id="updDiscard" hidden title="Go back to the content built into this version of the app">Use built-in content</button></div></div>
     <div id="updBox" hidden><p class="msg" id="updMsg" style="text-align:left"></p><div class="tools" id="updTools" style="justify-content:flex-start"></div></div>
+    <div class="set" id="remRow" hidden><span>Daily reminder<br><small class="hint" style="display:block;text-align:left" id="remInfo">One notification a day with the size of today's deck. Tap it to start the session.</small></span><div class="seg"><input type="time" id="remTime" aria-label="Reminder time" value="19:30"><button class="chip" id="remT">Off</button></div></div>
     <h2>Speech</h2>
     <div class="set" id="voiceRow" hidden><span>Chinese voice<br><small class="hint" style="display:block;text-align:left">Used for sentences, stories and drills. Add more voices in Android Settings › Text-to-speech.</small></span><div class="seg"><select id="voiceSel" aria-label="Chinese voice"></select><button class="btn" id="voiceTest">Test</button></div></div>
     <div class="set" id="hvptRow"><span>Voice variety<br><small class="hint" style="display:block;text-align:left" id="hvptInfo">Hear-and-pick items and the listening deck use different voices, pitches and speeds on purpose: tones are relative to each speaker's range, and training on several talkers is what makes tone perception carry over to real people.</small></span><button class="chip" id="hvptT"></button></div>
@@ -1784,7 +1786,7 @@ const unwrap=s=>s==null?null:typeof s.data==="function"?s.data():s.exists===fals
 /* ---------- speech recognition ---------- */
 let rec=null; // {kind:"native"}, {kind:"dict",d} or {kind:"web",SR}
 const NATIVE=window.Android&&typeof window.Android.startListen==="function"?window.Android:null;
-let nativeErr="",ttsVoiceMissing=false,recogName="",diagText="",speechState="",updState=null;
+let nativeErr="",ttsVoiceMissing=false,recogName="",diagText="",speechState="",updState=null,updApk=null,remindLast="";
 let heardX=null,heardPcm=null,pendingAlign=null,asrProgress="";
 const raf=f=>(window.requestAnimationFrame||(g=>setTimeout(g,16)))(f);
 const PAGE_VERSION=+(document.querySelector('meta[name="hsk-page-version"]')||{content:"0"}).content;
@@ -1830,6 +1832,7 @@ window.__nativeEvent=(name,val)=>{
       "Chinese pack: "+((o.installed||[]).some(zh)?"installed":(o.pending||[]).some(zh)?"downloading":(o.supported||[]).some(zh)?"available to download":"not offered on this phone")+" · installed: "+((o.installed||[]).join(", ")||"none")}
   else if(name==="dark"){applyTheme()}
   else if(name==="update"){updState=val;renderUpdate()}
+  else if(name==="remind"){renderReminder(val)}
   else if(name==="backup"){const m=$("fileBkMsg");if(m){m.hidden=false;m.textContent=val}}
   else if(name==="export"){const m=$("labMsg");if(m){m.hidden=false;m.textContent=val}}
   else if(name==="restore"){let ok=false;try{ok=adoptState(JSON.parse(val))}catch(err){ok=false}if(ok){const m=$("fileBkMsg");if(m){m.hidden=false;m.textContent="Progress restored from the file."}}else{const m=$("fileBkMsg");if(m){m.hidden=false;m.textContent="That file isn't an HSK Reader backup."}}}
@@ -2218,27 +2221,60 @@ function renderProg(){
   $("perSeg").innerHTML=[5,10,20].map(n=>`<button class="chip${S.set.per===n?" on":""}" data-per="${n}">${n}</button>`).join("");
   $("pyT").textContent=S.set.py?"On":"Off";$("pyT").classList.toggle("on",S.set.py);
   $("autoT").textContent=S.set.auto?"On":"Off";$("autoT").classList.toggle("on",!!S.set.auto);
-  renderUpdate();renderLeeches();renderVoice();
+  renderUpdate();renderReminder();renderLeeches();renderVoice();
   const np=$("noteN");if(np)np.textContent=CARDS.length+" graded sentences and "+STORIES.length+" stories ("+(hsk3()?"HSK 3.0 levels 1–9":"HSK 1–6")+")";
   $("themeSeg").innerHTML=[["system","System"],["light","Light"],["dark","Dark"]].map(([k,n])=>`<button class="chip${(S.set.theme||"system")===k?" on":""}" data-theme-pick="${k}">${n}</button>`).join("");
 }
 
 /* ---------- updates ---------- */
 function versionInfo(){try{return JSON.parse(NATIVE.versionInfo())}catch(e){return{}}}
+function updateInfo(){try{return JSON.parse(NATIVE.updateInfo())||{}}catch(e){return{}}}
+function canInstall(){return !!NATIVE&&typeof NATIVE.installUpdate==="function"}
 function renderUpdate(){
   if(!NATIVE)return;
   const v=versionInfo(),info=$("updInfo"),box=$("updBox"),msg=$("updMsg"),tools=$("updTools"),btn=$("updBtn");
-  if(info)info.textContent="App "+(v.app||"?")+" · content "+(v.page||PAGE_VERSION)+(v.usingDownloaded?" (updated in place)":"")+". Checks for updates automatically a few times a day.";
+  if(info)info.textContent="App "+(v.app||"?")+" · content "+(v.page||PAGE_VERSION)+(v.usingDownloaded?" (updated in place)":"")+". Checks for updates automatically a few times a day"+(canInstall()?"; app updates install from here.":".");
   const st=updState||"";
   const disc=$("updDiscard");if(disc)disc.hidden=!(v.usingDownloaded&&typeof NATIVE.discardPage==="function");
   if(!st||st==="quiet"){if(box)box.hidden=true;if(btn){btn.disabled=false;btn.textContent="Check now"}return}
   box.hidden=false;tools.innerHTML="";
   if(st==="checking"){msg.textContent="Checking…";btn.disabled=true;btn.textContent="Checking…";return}
   btn.disabled=false;btn.textContent="Check now";
+  const name=updApk?updApk.name:"the update";
   if(st==="none"){msg.textContent="You're up to date."}
   else if(st.startsWith("page:")){msg.textContent="New content (version "+st.slice(5)+") has been downloaded. It applies the next time you open the app, or right now.";tools.innerHTML=`<button class="btn main" id="updApply">Apply now</button>`;$("sync").textContent="Update ready"}
-  else if(st.startsWith("apk:")){const [,name,...rest]=st.split(":");const url=rest.join(":");msg.textContent="App version "+name+" is available. It opens in your browser; after it downloads, tap the file to install over this one.";tools.innerHTML=`<button class="btn main" id="updGet" data-url="${esc(url)}">Download ${esc(name)}</button>`;$("sync").textContent="App update available"}
-  else if(st.startsWith("error:")){msg.textContent="Couldn't check: "+st.slice(6)}
+  else if(st.startsWith("apk:")){const [,nm,...rest]=st.split(":");updApk={name:nm,url:rest.join(":")};const ui=updateInfo();const mb=ui.bytes>0?" ("+Math.round(ui.bytes/1048576)+" MB)":"";
+    if(canInstall()){msg.textContent="App version "+nm+" is available"+mb+". It downloads and installs from here; Android asks you to confirm the install.";tools.innerHTML=`<button class="btn main" id="updGet">${ui.downloaded?"Install":"Update to"} ${esc(nm)}</button>`}
+    else{msg.textContent="App version "+nm+" is available. It opens in your browser; after it downloads, tap the file to install over this one.";tools.innerHTML=`<button class="btn main" id="updGetWeb" data-url="${esc(updApk.url)}">Download ${esc(nm)}</button>`}
+    $("sync").textContent="App update available"}
+  else if(st.startsWith("dl:")){const [,pct,got,tot]=st.split(":");msg.textContent="Downloading "+name+"… "+(+pct>=0?pct+"%":"")+(+tot>0?" ("+got+" of "+tot+" MB)":"");tools.innerHTML=`<progress max="100" value="${Math.max(0,+pct)}" style="width:100%"></progress>`}
+  else if(st==="dlok"){msg.textContent="Downloaded. Opening Android's installer…"}
+  else if(st==="perm"){msg.textContent="Android needs your permission before HSK Reader can install its own updates. On the settings screen that opened, turn on “Allow from this source”, then come back here.";tools.innerHTML=`<button class="btn main" id="updInstall">Install ${esc(name)}</button>`}
+  else if(st==="installing"){msg.textContent="Android is asking you to confirm the update. Tap Install there; the app then reopens as "+name+".";tools.innerHTML=`<button class="btn" id="updInstall">Show the prompt again</button>`}
+  else if(st==="installed"){msg.textContent="Updated to "+name+"."}
+  else if(st.startsWith("error:")){msg.textContent=(updApk?"Couldn't update: ":"Couldn't check: ")+st.slice(6);if(updApk)tools.innerHTML=`<button class="btn main" id="updGet">Try again</button><button class="btn" id="updGetWeb" data-url="${esc(updApk.url)}">Download in the browser instead</button>`}
+}
+/* ---------- daily reminder (Android) ---------- */
+function reminderStatus(){try{return JSON.parse(NATIVE.reminderStatus())||{}}catch(e){return{}}}
+function renderReminder(json){
+  const row=$("remRow");if(!row)return;
+  const can=!!NATIVE&&typeof NATIVE.reminderStatus==="function";row.hidden=!can;if(!can)return;
+  let r={};try{r=json?JSON.parse(json):reminderStatus()}catch(e){r=reminderStatus()}
+  const t=$("remT"),tm=$("remTime"),info=$("remInfo");
+  if(tm&&document.activeElement!==tm)tm.value=String(r.h==null?19:r.h).padStart(2,"0")+":"+String(r.m==null?30:r.m).padStart(2,"0");
+  if(t){t.textContent=r.on?"On":"Off";t.classList.toggle("on",!!r.on)}
+  if(info)info.textContent=!r.on?"One notification a day with the size of today's deck. Tap it to start the session."
+    :r.allowed===false?"Notifications are turned off for HSK Reader in Android settings, so the reminder can't show. Allow them, then turn the reminder off and on again."
+    :"Every day at "+(tm?tm.value:"")+(r.next?" · next "+new Date(r.next).toLocaleString([], {weekday:"short",hour:"numeric",minute:"2-digit"}):"")+". Tap it to start the session.";
+}
+function reminderText(){
+  if(!NATIVE||typeof NATIVE.setReminderText!=="function")return;
+  let body="";
+  try{const d=dueSummary();const st=sessionSteps(d);const n=st.reduce((a,x)=>a+(x.n||0),0),aloud=st.filter(x=>x.k==="tones"||x.k==="say"||x.k==="fix"||x.k==="cad").length;
+    body=n?"Today: "+n+" item"+(n>1?"s":"")+" in "+st.length+" deck"+(st.length>1?"s":"")+(aloud?", "+aloud+" aloud":"")+". Keep the streak going ("+streak()+" day"+(streak()===1?"":"s")+").":"Today's decks are clear — a quick tone round keeps the ear sharp."}catch(e){body="Open HSK Reader for today's deck."}
+  const t="Time for Chinese";
+  if(t+"|"+body===remindLast)return;remindLast=t+"|"+body;
+  try{NATIVE.setReminderText(t,body)}catch(e){}
 }
 /* ---------- speech check report ---------- */
 function showDiag(json){
@@ -4939,7 +4975,9 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#updBtn")){try{NATIVE.checkUpdates()}catch(err){updState="error:"+err;renderUpdate()}return}
   if(e.target.closest("#updApply")){try{save();NATIVE.restart()}catch(err){}return}
   const ud=e.target.closest("#updDiscard");if(ud){if(ud.dataset.armed){try{save();NATIVE.discardPage()}catch(err){}}else{ud.dataset.armed=1;ud.textContent="Tap again to confirm"}return}
-  const ug=e.target.closest("#updGet");if(ug){try{NATIVE.openUrl(ug.dataset.url)}catch(err){}return}
+  const ug=e.target.closest("#updGet,#updInstall");if(ug){try{if(canInstall())NATIVE.installUpdate();else if(updApk)NATIVE.openUrl(updApk.url)}catch(err){updState="error:"+err;renderUpdate()}return}
+  const uw=e.target.closest("#updGetWeb");if(uw){try{NATIVE.openUrl(uw.dataset.url)}catch(err){}return}
+  if(e.target.closest("#remT")){const r=reminderStatus();const [h,m]=($("remTime").value||"19:30").split(":").map(Number);try{NATIVE.setReminder(!r.on,h||0,m||0)}catch(err){}renderReminder();return}
   if(e.target.closest("#sSay")){if(sheetWord)speak(sheetWord,true);return}
   const pb=e.target.closest("[data-say]");if(pb){speak(pb.dataset.say,true);return}
   if(e.target.closest("#hearSlips")){const t=slipText(result);if(t)speak(t,true);return}
@@ -5067,7 +5105,8 @@ document.addEventListener("click",e=>{
   if(rs){if(rs.dataset.armed){const keep=S.set;S=fresh();S.set=keep;story=null;save();build();buildL();buildW();renderRead();renderProg();rs.textContent="Reset progress";delete rs.dataset.armed}else{rs.dataset.armed=1;rs.textContent="Tap again to confirm"}return}
   if(e.target.closest("#sX")||!e.target.closest(".sheet"))closeSheet();
 });
-document.addEventListener("change",e=>{if(e.target.id==="voiceSel"){setVoice(e.target.value);speak("你好！今天天气很好。",false)}});
+document.addEventListener("change",e=>{if(e.target.id==="voiceSel"){setVoice(e.target.value);speak("你好！今天天气很好。",false)}
+  if(e.target.id==="remTime"){const r=reminderStatus();if(r.on){const [h,m]=(e.target.value||"19:30").split(":").map(Number);try{NATIVE.setReminder(true,h||0,m||0)}catch(err){}}renderReminder()}});
 try{if("speechSynthesis" in window)speechSynthesis.addEventListener("voiceschanged",()=>{if(!$("prog").hidden)renderVoice()})}catch(e){}
 document.addEventListener("submit",e=>{if(e.target.id==="rpForm"){e.preventDefault();rpSubmit($("rpIn").value);return}if(e.target.id==="gsForm"){e.preventDefault();grSearch=$("gsIn").value;grOpen=null;renderGram();return}if(e.target.id==="tform"){e.preventDefault();answerType($("pyIn").value)}if(e.target.id==="wwform"){e.preventDefault();answerWW($("wwIn").value)}});
 document.addEventListener("keydown",e=>{
@@ -5156,6 +5195,7 @@ function deckEmpty(k){if(session&&session.steps[session.i]&&session.steps[sessio
 function renderToday(){
   if(PL){renderPlacement();return}
   const el=$("todayS"),d=dueSummary(),steps=sessionSteps(d),total=steps.reduce((a,s)=>a+s.n,0),goal=S.set.goal||30,done=todayCount(),sk=streak();
+  reminderText();
   if(!S.set.tour&&!Object.keys(S.cards).length&&!Object.keys(S.lc).length&&!Object.keys(S.st).length){el.innerHTML=`<div class="today"><div class="card sum" style="text-align:left"><div class="verdict">Welcome 欢迎</div>
     <p class="msg" style="text-align:left">This app trains four skills on every word — recognising it in print and by ear, saying it, and producing it — with its own spaced-repetition schedule for each. Three things to set up:</p>
     <ol class="tips" style="font-size:15px"><li><b>Your level.</b> Take the five-minute placement test, or pick HSK levels with the chips in Read and Listen.</li><li><b>Your goal.</b> HSK levels, a DLPT listening/reading target, or an OPI speaking target (ILR scale). Set it under Today › Change.</li><li><b>Daily routine.</b> Tap <i>Start today's session</i>: it runs the sentence decks, word decks and a story in order and rates you as you go. Read and listen to stories any time; what you look up feeds your reviews.</li></ol>
