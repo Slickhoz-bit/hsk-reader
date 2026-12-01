@@ -178,7 +178,7 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView v, String url) {
                 Log.i("HSK", "page loaded " + url);
-                if (autoDiag) web.postDelayed(() -> { web.evaluateJavascript("location.hash='#progress'", null); beginDiag(); }, 1500);
+                if (autoDiag) web.postDelayed(() -> { web.evaluateJavascript("location.hash='#settings'", null); beginDiag(); }, 1500);
                 String open = getIntent() == null ? null : getIntent().getStringExtra("open");
                 if (open != null && open.startsWith("#") && open.length() < 40) { getIntent().removeExtra("open"); web.postDelayed(() -> web.evaluateJavascript("location.hash=" + JSONObject.quote(open), null), 600); }
             }

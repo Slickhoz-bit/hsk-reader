@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="hsk-page-version" content="29">
+<meta name="hsk-page-version" content="30">
 <title>HSK Reading SRS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Manrope:wght@400;600;700&display=swap">
@@ -28,6 +28,7 @@ header{background:var(--band);color:#fff;padding:10px max(4vw,12px) 0}
 .seal{width:32px;height:32px;border:2px solid #fff;border-radius:6px;display:grid;place-items:center;font:700 18px "Noto Serif SC","Noto Serif CJK SC",serif;flex:none}
 h1{font-size:17px;line-height:1.1;margin:0;flex:1}
 .sync{font-size:12px;opacity:.8}
+.gear{margin-left:auto;color:#fff;opacity:.85;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;flex:none}.gear:hover,.gear.on{opacity:1;background:rgba(255,255,255,.14)}
 @media (max-width:420px){.sync{display:none}}
 nav{max-width:640px;margin:8px auto 0;display:flex;gap:2px}
 nav a{color:#fff;text-decoration:none;padding:9px 10px;border-radius:10px 10px 0 0;font-weight:600;opacity:.75;flex:1;text-align:center;font-size:15px}
@@ -245,7 +246,7 @@ select#voiceSel,input#remTime{max-width:200px;font:inherit;padding:8px 10px;bord
 </head>
 <body>
 <header>
-  <div class="top"><div class="seal">读</div><h1>HSK Reading</h1><span class="sync" id="sync">Saved on this device</span></div>
+  <div class="top"><div class="seal">读</div><h1>HSK Reading</h1><span class="sync" id="sync">Saved on this device</span><a href="#settings" id="tSet" class="gear" aria-label="Settings" title="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a></div>
   <nav><a href="#" id="tToday" class="on">Today</a><a href="#read" id="tRead">Read</a><a href="#listen" id="tListen">Listen</a><a href="#speak" id="tSpeak">Speak</a><a href="#words" id="tWords">Words</a><a href="#progress" id="tProg">Progress</a></nav>
 </header>
 
@@ -280,21 +281,8 @@ select#voiceSel,input#remTime{max-width:200px;font:inherit;padding:8px 10px;bord
     <div id="wMaster" hidden></div>
   </section>
 
-  <section id="prog" hidden>
-    <h2 style="margin-top:0">Reading</h2>
-    <div class="stats" id="stats"></div>
-    <h2>Stories &amp; word review</h2>
-    <div class="stats l3" id="wstats"></div>
-    <h2>Listening</h2>
-    <div class="stats l3" id="lstats"></div>
-    <h2>By level (reading)</h2>
-    <div id="rows"></div>
-    <div class="key"><span><i class="m"></i>Mature (21+ days)</span><span><i class="l"></i>Learning</span><span><i style="background:var(--soft);border:1px solid var(--line)"></i>Unseen</span></div>
-    <h2>Words to practise</h2>
-    <div class="words" id="weak"></div>
-    <h2>Parked after repeated misses</h2>
-    <div id="leechBox"></div>
-    <h2>Settings</h2>
+  <section id="settings" hidden>
+    <h2 style="margin-top:0">Settings</h2>
     <div class="set"><span>New sentences per day</span><div class="seg" id="perSeg"></div></div>
     <div class="set"><span>New words per day<br><small class="hint" style="display:block;text-align:left">Words › Learn introduces them in order of level; each one then joins the Read, Hear and Write decks.</small></span><div class="seg" id="nwSeg"></div></div>
     <div class="set"><span>Show pinyin above words</span><button class="chip" id="pyT"></button></div>
@@ -331,6 +319,22 @@ select#voiceSel,input#remTime{max-width:200px;font:inherit;padding:8px 10px;bord
     <p class="hint" style="text-align:left;margin-top:14px">Glosses from CC-CEDICT (CC BY-SA 4.0); levels from the 2025 HSK syllabus; stroke data from makemeahanzi (Arphic Public License).</p>
     <div class="set"><span>Start over</span><button class="btn" id="reset">Reset progress</button></div>
     <p class="note"><span id="noteN">Graded sentences and stories for HSK 1–6</span>, all written for this app. Every word you look up, in a sentence or a story, joins your word review. Words you read without help count as a successful review. Read each sentence aloud: speech accuracy compares what the recognizer heard against the sentence, character by character. Vocabulary counts the words you read without tapping for help. Speech grading needs a microphone the page can use, such as Chrome on a computer or Android, or the Claude desktop app. Progress is synced to your Claude account when available.</p>
+  </section>
+  <section id="prog" hidden>
+    <h2 style="margin-top:0">Reading</h2>
+    <div class="stats" id="stats"></div>
+    <h2>Stories &amp; word review</h2>
+    <div class="stats l3" id="wstats"></div>
+    <h2>Listening</h2>
+    <div class="stats l3" id="lstats"></div>
+    <h2>By level (reading)</h2>
+    <div id="rows"></div>
+    <div class="key"><span><i class="m"></i>Mature (21+ days)</span><span><i class="l"></i>Learning</span><span><i style="background:var(--soft);border:1px solid var(--line)"></i>Unseen</span></div>
+    <h2>Words to practise</h2>
+    <div class="words" id="weak"></div>
+    <h2>Parked after repeated misses</h2>
+    <div id="leechBox"></div>
+    <div class="tools" style="justify-content:flex-start;margin-top:18px"><a class="btn" href="#settings">Settings ›</a></div>
   </section>
 </main>
 
@@ -1837,7 +1841,7 @@ window.__nativeEvent=(name,val)=>{
   }
   else if(name==="recognizer"){recogName=val}
   else if(name==="route"){const el=$("live");if(el)el.textContent="Trying the "+val+"…"}
-  else if(name==="diag"){showDiag(val)}
+  else if(name==="diag"){if(location.hash!=="#settings"){location.hash="#settings"}showDiag(val)}
   else if(name==="support"){let o={};try{o=JSON.parse(val)||{}}catch(e){}const el=$("packInfo");if(!el)return;const zh=l=>/^(zh|cmn)/i.test(l);
     el.textContent=!o.api?"This Android version can't report or download speech packs (needs Android 13).":o.error?"Couldn't check the speech packs ("+o.error+").":o.download?"Download requested — Android downloads the pack in the background; check again in a few minutes.":
       "Chinese pack: "+((o.installed||[]).some(zh)?"installed":(o.pending||[]).some(zh)?"downloading":(o.supported||[]).some(zh)?"available to download":"not offered on this phone")+" · installed: "+((o.installed||[]).join(", ")||"none")}
@@ -2568,7 +2572,7 @@ function renderLearn(){
     <div class="opts" style="margin-top:12px">${c.opts.map((o,i)=>`<button class="opt${c.pick>=0?(o===h?" right":i===c.pick?" wrong":""):""}" data-ln="${i}" ${c.pick>=0?"disabled":""}><span lang="zh-CN" style="font-size:24px">${o}</span>${c.pick>=0?`<small style="display:block;font-size:13px">${WORDS[o].p}</small>`:""}</button>`).join("")}</div>
     ${c.pick>=0?`<div class="verdict" style="color:${c.opts[c.pick]===h?"var(--teal)":"var(--red)"}">${c.opts[c.pick]===h?"Right — "+h+" "+W.p:"It's "+h+" "+W.p+" — back in today's review"}</div><div class="tools"><button class="btn main" id="lnCheckNext">${c.i<c.items.length-1?"Next":"Continue"}</button></div>`:""}</div>`;return}
   if(!LN.cur){deckEmpty("learn");const pool=learnPool().length;
-    el.innerHTML=`<div class="card done"><div class="zh">${n?"学会了！":"没有了"}</div><p>${!per?"New words are switched off (Progress › New words per day).":!(S.set.lv||[]).length?"Pick at least one HSK level in Progress.":!pool&&!left?"No new words left at your levels — raise the level in Progress.":left?"Nothing more to introduce right now.":n+" new word"+(n>1?"s":"")+" today. They're in the Read deck now, and join Hear and Write as you go."}</p>${!left&&pool&&per?`<button class="btn" id="lnMore">Learn 4 more</button>`:""}</div>`;return}
+    el.innerHTML=`<div class="card done"><div class="zh">${n?"学会了！":"没有了"}</div><p>${!per?"New words are switched off (Settings › New words per day).":!(S.set.lv||[]).length?"Pick at least one HSK level in Settings.":!pool&&!left?"No new words left at your levels — raise the level in Settings.":left?"Nothing more to introduce right now.":n+" new word"+(n>1?"s":"")+" today. They're in the Read deck now, and join Hear and Write as you go."}</p>${!left&&pool&&per?`<button class="btn" id="lnMore">Learn 4 more</button>`:""}</div>`;return}
   const h=LN.cur,W=WORDS[h],ex=example(h),rev=LN.rev;
   el.innerHTML=`<div class="meta"><span>New word <b>${n+1}</b> of ${per+(learnState().bonus||0)}</span><span>${lvName(wordLv(h))}</span></div>
   <div class="card wcard">
@@ -3834,7 +3838,7 @@ function renderOpi(){
     <div class="cmph" style="margin-top:10px">Vocabulary used</div><div class="hint" style="text-align:left">${LEVELS().map(l=>lvName(l).replace("HSK 3.0 L","L")+": "+a.lvN[l]).join(" · ")}${a.connTotal?" · linked with "+Object.values(a.conn).flat().slice(0,8).join("、"):""}</div>
     <div class="cmph" style="margin-top:10px">Cadence</div><div class="hint" style="text-align:left">${a.cpm} characters a minute${a.fillerN?" · fillers: "+Object.entries(a.fillers).map(([f,n])=>f+" ×"+n).join(", ")+" (natives use 那个 before a noun phrase and 嗯 at the start of a clause, about one per hundred words)":" · no fillers transcribed"} · <span lang="zh-CN">${esc(a.psc||"")}</span>${(S.cad&&S.cad.hist&&S.cad.hist.length)?" · cadence practice: "+Math.round(100*S.cad.hist.slice(-6).reduce((x,h)=>x+h.pace,0)/Math.min(6,S.cad.hist.length))+"% of model pace lately":""}</div>
     <div class="cmph" style="margin-top:10px">Self-check</div><div class="modes" style="justify-content:flex-start">${rub.map(([k,n])=>`<button class="chip sm${rb[k]?" on":""}" data-rub="${k}" aria-pressed="${!!rb[k]}">${n}</button>`).join("")}</div>
-    <div class="cmph" style="margin-top:10px">What the recognizer heard</div><div class="heard" lang="zh-CN">${esc(OP.text)||"(nothing was transcribed — check the Speech check in Progress)"}</div>${OP.err?`<div class="msg">${esc(OP.err)}</div>`:""}
+    <div class="cmph" style="margin-top:10px">What the recognizer heard</div><div class="heard" lang="zh-CN">${esc(OP.text)||"(nothing was transcribed — check the Speech check in Settings)"}</div>${OP.err?`<div class="msg">${esc(OP.err)}</div>`:""}
     ${OP.online?`<div class="cmph" style="margin-top:10px">Online ear</div>${OP.online.busy?`<p class="hint" style="text-align:left">Transcribing online…</p>`:OP.online.err?`<p class="hint" style="text-align:left">Online transcription failed: ${esc(OP.online.err)}</p>`:OP.online.a?`<div class="heard" lang="zh-CN">${esc(OP.online.text)}</div><p class="hint" style="text-align:left">≈ ILR ${esc(OP.online.a.band)} from ${OP.online.a.chars} characters, ${OP.online.a.cpm}/min, ${OP.online.a.connTotal} linking words${OP.online.a.band!==a.band?" — the two ears disagree; the online transcript usually keeps more of what you said at speed, the phone's is what the drills are tuned on":""}.</p>`:`<p class="hint" style="text-align:left">The online ear returned an empty transcript.</p>`}`:""}
     <div class="tools" style="margin-top:10px"><button class="btn main" id="opRetry">Same prompt again</button><button class="btn" id="opNext">Next prompt</button>${canSpeak()&&OP.text?`<button class="btn" id="opHearMe">${SPK}Hear it read back</button>`:""}<button class="btn" id="opBack">All prompts</button></div></div>`+histHTML;
 }
@@ -4336,7 +4340,7 @@ function renderCadence(){
   const el=$("rPractice"),ex=CD?CD.ex:(S.set.cadex||"chunk");
   const tabs=`<div class="modes" style="justify-content:flex-start;margin:0 0 8px">${CAD_EX.map(([k,n])=>`<button class="chip sm${ex===k?" on":""}" data-cadex="${k}">${n}</button>`).join("")}</div>`;
   const intro={chunk:"Read the sentence in its natural groups: one breath per ‖ group, no breaks inside a word or before 了/吗. Hear it group by group, then record.",beat:"Two-by-two: tap once per foot (two syllables) with the beat and read in time. Start slow, then raise the beat.",squeeze:"Neutral tones short and light; tone 3 inside a word low and flat (no dip-rise). Hear it, then record.",end:"Statements fall at the end. A 吗 question lifts before 吗 and 吗 itself falls. Only a question without 吗 rises.",shadow:"Hear the model, then say it straight after at the same pace. The model speeds up as you keep up."}[ex];
-  if(!cadAvailable()){el.innerHTML=saySubHTML()+tabs+`<div class="card"><div class="cmph">Cadence</div><p class="msg" style="text-align:left">${NATIVE?"Cadence practice records your voice directly and needs app version 2.2 or later — Progress › Check now.":"This browser can't record audio here."}</p></div>`;return}
+  if(!cadAvailable()){el.innerHTML=saySubHTML()+tabs+`<div class="card"><div class="cmph">Cadence</div><p class="msg" style="text-align:left">${NATIVE?"Cadence practice records your voice directly and needs app version 2.2 or later — Settings › Updates › Check now.":"This browser can't record audio here."}</p></div>`;return}
   if(!CD||CD.empty){el.innerHTML=saySubHTML()+tabs+`<div class="card"><div class="cmph">Cadence · ${CAD_EX.find(x=>x[0]===ex)[1]}</div><p class="msg" style="text-align:left;margin-top:4px">${esc(intro)}</p>${CD&&CD.empty?`<p class="hint">No sentences at your levels fit this exercise yet.</p>`:""}<div class="tools" style="justify-content:flex-start"><button class="btn main" id="cdStart">Start</button></div><p class="hint" style="text-align:left">${cadDoneToday()} sentence${cadDoneToday()===1?"":"s"} today · goal 3. Pace is judged against the model voice at your speed setting; pauses against the ‖ and ｜ marks.</p></div>`+cadHistHTML();return}
   const ck=CD.ck,r=CD.res,rec=CD.phase==="rec";
   const marks={};if(r)r.m.pauses.forEach(p=>{if(p.gap!=null)marks[p.gap]={kind:p.kind,ms:p.ms}});
@@ -4754,11 +4758,11 @@ function labCollect(src){
 function labSave(src,reason){
   const cur=labCur(src);const d=labCollect(src);if(!d||!d.pcm){if(reason!=="auto"){labMsg[src]={r:cur,text:"Nothing to save for this one."};labOpen=null}return false}
   let app="";try{app=NATIVE&&NATIVE.versionInfo?NATIVE.versionInfo():""}catch(e){}
-  if(reason!=="auto"){const L=labLoad(),sentSet=new Set(L.sent||[]);const same=L.clips.find(c=>c.reason==="auto"&&c.src===src&&c.text===(d.text||"")&&Math.abs(c.dur-d.pcm.length/AN.SR)<0.05&&!sentSet.has(c.id)&&Date.now()-Date.parse(c.t)<5*60*1000);if(same){same.reason=reason;same.flagged=new Date().toISOString();labStore();labMsg[src]={r:cur,text:`Noted (${LAB.clips.length} in the Speech lab). Send it from Progress when you have a few.`};labOpen=null;renderLabRow();return true}}
+  if(reason!=="auto"){const L=labLoad(),sentSet=new Set(L.sent||[]);const same=L.clips.find(c=>c.reason==="auto"&&c.src===src&&c.text===(d.text||"")&&Math.abs(c.dur-d.pcm.length/AN.SR)<0.05&&!sentSet.has(c.id)&&Date.now()-Date.parse(c.t)<5*60*1000);if(same){same.reason=reason;same.flagged=new Date().toISOString();labStore();labMsg[src]={r:cur,text:`Noted (${LAB.clips.length} in the Speech lab). Send it from Settings when you have a few.`};labOpen=null;renderLabRow();return true}}
   const clip={id:Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36),t:new Date().toISOString(),src,reason,page:PAGE_VERSION,app,sr:AN.SR,dur:+(d.pcm.length/AN.SR).toFixed(2),speaker:S.sp.f0||null,level:tgt().speak,dev:devId()};
   Object.keys(d).forEach(k=>{if(k!=="pcm")clip[k]=d[k]});clip.wav=pcmToB64(d.pcm);
   if(reason==="auto"){const L=labLoad();const dup=L.clips.find(c=>c.reason==="auto"&&c.text===clip.text&&Math.abs(c.dur-clip.dur)<0.05);if(dup)return false}
-  labLoad().clips.push(clip);const ok=labStore();if(reason!=="auto"){labMsg[src]={r:cur,text:ok?`Saved to the Speech lab (${LAB.clips.length}). Send it from Progress when you have a few.`:"Couldn't save — the lab is full; send or clear it from Progress."};labOpen=null}renderLabRow();return ok;
+  labLoad().clips.push(clip);const ok=labStore();if(reason!=="auto"){labMsg[src]={r:cur,text:ok?`Saved to the Speech lab (${LAB.clips.length}). Send it from Settings when you have a few.`:"Couldn't save — the lab is full; send or clear it from Settings."};labOpen=null}renderLabRow();return ok;
 }
 /* a sample of ordinary verdicts goes to the lab too (reason "auto", unflagged = presumed right), so calibration sees both
    the judge's mistakes and its ordinary calls; evicted first when space runs out */
@@ -5595,15 +5599,15 @@ function renderToday(){
   </div>`;
 }
 function route(){
-  const h=location.hash,v=h==="#progress"?"prog":h==="#listen"?"listen":h==="#words"||h==="#speak"?"words":h==="#read"?"read":"today";
+  const h=location.hash,v=h==="#progress"?"prog":h==="#settings"?"settings":h==="#listen"?"listen":h==="#words"||h==="#speak"?"words":h==="#read"?"read":"today";
   if(h==="#speak")S.set.ws="say";else if(h==="#words"&&S.set.ws==="say")S.set.ws="read";
   abandonRec();
   if(OP&&OP.phase==="speak"){OP.stopping=true;opiFinish()}
   rpAbort();if(typeof cadStop==="function")cadStop(true);
   stopSpeech();cancelAuto();
-  $("todayS").hidden=v!=="today";$("read").hidden=v!=="read";$("listen").hidden=v!=="listen";$("words").hidden=v!=="words";$("prog").hidden=v!=="prog";$("lvChips").hidden=v==="prog"||v==="words"||v==="today";
-  $("tToday").classList.toggle("on",v==="today");$("tRead").classList.toggle("on",v==="read");$("tListen").classList.toggle("on",v==="listen");$("tWords").classList.toggle("on",v==="words"&&h!=="#speak");$("tSpeak").classList.toggle("on",h==="#speak");$("tProg").classList.toggle("on",v==="prog");
-  closeSheet();renderSessBar();if(v==="today")renderToday();if(v==="prog")renderProg();if(v==="listen")renderL();if(v==="read")renderRead();if(v==="words"){enterSkill(S.set.ws||"read");renderWordsTab()}
+  $("todayS").hidden=v!=="today";$("read").hidden=v!=="read";$("listen").hidden=v!=="listen";$("words").hidden=v!=="words";$("prog").hidden=v!=="prog";$("settings").hidden=v!=="settings";$("lvChips").hidden=v==="prog"||v==="settings"||v==="words"||v==="today";
+  $("tToday").classList.toggle("on",v==="today");$("tRead").classList.toggle("on",v==="read");$("tListen").classList.toggle("on",v==="listen");$("tWords").classList.toggle("on",v==="words"&&h!=="#speak");$("tSpeak").classList.toggle("on",h==="#speak");$("tProg").classList.toggle("on",v==="prog");$("tSet").classList.toggle("on",v==="settings");
+  closeSheet();renderSessBar();if(v==="today")renderToday();if(v==="prog"||v==="settings")renderProg();if(v==="settings")window.scrollTo(0,0);if(v==="listen")renderL();if(v==="read")renderRead();if(v==="words"){enterSkill(S.set.ws||"read");renderWordsTab()}
 }
 window.addEventListener("hashchange",route);
 try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{if((S.set.theme||"system")==="system")applyTheme()})}catch(e){}
