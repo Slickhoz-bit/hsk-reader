@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="hsk-page-version" content="25">
+<meta name="hsk-page-version" content="26">
 <title>HSK Reading SRS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Manrope:wght@400;600;700&display=swap">
@@ -174,6 +174,8 @@ select#voiceSel,input#remTime{max-width:200px;font:inherit;padding:8px 10px;bord
 .legend{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:8px}
 .words{display:flex;flex-wrap:wrap;gap:6px}
 .wd{background:var(--soft);border-radius:10px;padding:6px 10px;font-size:13px;color:var(--mute)}
+.wd.hit{color:var(--teal);box-shadow:inset 0 0 0 1.5px var(--teal)}
+.nudge{display:inline-block;margin-top:6px;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--ink);font-size:13px}
 .wd b{font:700 18px "Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC",serif;color:var(--ink);margin-right:6px}
 .stats.l3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .diag{white-space:pre-wrap;font:13px/1.45 ui-monospace,monospace;background:var(--soft);border-radius:12px;padding:12px;margin:10px 0 0;overflow-wrap:anywhere}
@@ -308,6 +310,8 @@ select#voiceSel,input#remTime{max-width:200px;font:inherit;padding:8px 10px;bord
     <div class="set" id="packRow" hidden><span>On-device Chinese speech pack<br><small class="hint" style="text-align:left;display:block" id="packInfo">Android 13+: recognition that works offline with steadier timing. Check whether the Chinese pack is installed and ask the phone to download it.</small></span><div class="seg"><button class="btn" id="packCheck">Check</button><button class="btn" id="packGet">Download</button></div></div>
     <div class="set" id="labRow"><span>Speech lab<br><small class="hint" style="text-align:left;display:block" id="labInfo"></small></span><div class="seg" id="labTools"></div></div>
     <p class="msg" id="labMsg" hidden style="text-align:left"></p>
+    <div class="set" id="onlRow"><span>Online second opinion<br><small class="hint" style="text-align:left;display:block" id="onlInfo"></small></span><div class="seg" id="onlTools"></div></div>
+    <div id="onlBox" hidden><form class="tin" id="onlForm" style="display:grid;grid-template-columns:1fr;gap:8px;margin:6px 0 10px"><input id="onlUrl" placeholder="Endpoint (OpenAI-compatible /v1/audio/transcriptions)" autocomplete="off" spellcheck="false"><input id="onlModel" placeholder="Model (e.g. gpt-4o-mini-transcribe, whisper-1)" autocomplete="off" spellcheck="false"><input id="onlKey" type="password" placeholder="API key (stays on this phone, never in backups)" autocomplete="off"><div class="tools" style="justify-content:flex-start;margin:0"><button class="btn main" type="submit">Save</button><button class="btn" type="button" id="onlTest">Test</button><button class="btn" type="button" id="onlForget">Forget key</button></div></form><p class="msg" id="onlMsg" hidden style="text-align:left"></p></div>
     <h2>Backups</h2>
     <div class="set" id="fileBkRow" hidden><span>Backup file<br><small class="hint" style="display:block;text-align:left">Saves everything to a file you choose (Google Drive, Downloads…). A silent copy is also kept inside the app and included in Android's own backup.</small></span><div class="seg"><button class="btn" id="bkFile">Save file</button><button class="btn" id="rsFile">Open file</button></div></div>
     <p class="msg" id="fileBkMsg" hidden style="text-align:left"></p>
@@ -1892,20 +1896,21 @@ function stopRec(){
 }
 const CJK=/[一-鿿]/g;
 function autoStop(){if(!LC||LC.free)return;const n=(heardFinal.match(CJK)||[]).length,t=LC?LC.card.toks.filter(x=>x.p).map(x=>x.h).join("").length:99;if(n>=t)stopRec()}
-function live(){const el=$("live");if(!el)return;const h=heardFinal+heardPartial;el.textContent=h||(speechState==="begin"?"Hearing you…":speechState==="end"?"Working it out…":"Listening… read the sentence aloud")}
+function live(){const el=$("live");if(!el)return;const h=heardFinal+heardPartial;el.textContent=h||(speechState==="begin"?"Hearing you…":speechState==="end"?"Working it out…":"Listening… read the sentence aloud");liveTargets()}
 function liveMark(){if(!LC||LC.free)return;const h=heardFinal+heardPartial;if(!h)return;try{const g=grade(LC.card,h);document.querySelectorAll(LC.sel||(LC.root+" .w")).forEach(b=>{const i=+b.dataset.i;b.classList.toggle("heard",g.marks[i]!=null&&g.marks[i]>=.99)})}catch(e){}}
 function finish(){
   listening=false;clearTimeout(recWatch);recWatch=null;
   const ctx=LC;if(!ctx)return;
   const heard=(heardFinal+heardPartial).trim();
   if(ctx.free){if(ctx.onCoach&&rec&&rec.kind==="native"&&heard&&heardX&&heardPcm){const toks=tokHeard(heard);if(toks.some(t=>t.p))coachRequest({card:{toks},render:null,onCoach:ctx.onCoach,heard},{})}ctx.done(heard);return}
-  if(!heard){msg=nativeErr||"I didn't catch anything. Tap the microphone and try again.";ctx.done(null);return}
-  if(!(heard.match(CJK)||[]).length){msg="The recognizer heard non-Chinese text (“"+heard.slice(0,60)+"”). It may not support Chinese on this device.";ctx.done(null);return}
+  if(!heard){if(onlineRescue(ctx,heardPcm)){ctx.done(null);return}msg=nativeErr||"I didn't catch anything. Tap the microphone and try again.";ctx.done(null);return}
+  if(!(heard.match(CJK)||[]).length){if(onlineRescue(ctx,heardPcm)){ctx.done(null);return}msg="The recognizer heard non-Chinese text (“"+heard.slice(0,60)+"”). It may not support Chinese on this device.";ctx.done(null);return}
   const r=grade(ctx.card,heard);
   // N-best: if the recognizer's other guesses fit the target better, note a near miss (prompt to repeat; never a pass)
   if(r.speech<100&&heardAlts&&heardAlts.length>1){let best=null;heardAlts.slice(1,5).forEach(a=>{if(!a||!a.t||a.t===heard)return;const g=grade(ctx.card,a.t);if(g.speech>r.speech&&(!best||g.speech>best.speech))best=g});if(best&&best.speech>=r.speech+10)r.near={speech:best.speech,heard:best.heard}}
   if(rec&&rec.kind==="native")coachRequest(ctx,r);
   ctx.done(r);
+  if(rec&&rec.kind==="native")onlineSecond(ctx,r,heardPcm);
 }
 
 /* ---------- grading ---------- */
@@ -2053,7 +2058,7 @@ function summaryLine(r){
   if(r.counts.sound)parts.push(r.counts.sound+" sound slip"+(r.counts.sound>1?"s":""));
   if(r.counts.missing)parts.push(r.counts.missing+" not heard");
   if(r.counts.extra)parts.push(r.counts.extra+" extra");
-  return r.matched+" of "+r.total+" characters matched"+(parts.length?" · "+parts.join(", "):"")+(r.near?" · the recognizer's second guess was closer ("+r.near.speech+"%) — say it once more, a little slower":"");
+  return r.matched+" of "+r.total+" characters matched"+(parts.length?" · "+parts.join(", "):"")+(r.near?" · "+(r.near.online?"the online ear heard “"+r.near.heard+"” ("+r.near.speech+"%)":"the recognizer's second guess was closer ("+r.near.speech+"%)")+" — say it once more, a little slower":"");
 }
 function vocabScore(c){const ws=c.toks.filter(t=>t.p).length;let k=0;c.toks.forEach((t,i)=>{if(t.p&&!tapped.has(i))k++});return Math.round(100*k/ws)}
 function suggestion(){
@@ -2190,7 +2195,7 @@ function render(){
     ${result?`<div class="score"><div><b>${result.speech}%</b><span>Speech accuracy</span></div><div><b>${v}%</b><span>Vocabulary (read without help)</span></div></div>
       <div class="sumline">${esc(summaryLine(result))}</div>
       ${canSpeak()&&slipText(result)?`<div class="tools" style="margin-top:8px"><button class="btn" id="hearSlips">${SPK}Hear my slips: expected, then what I said</button></div>`:""}
-      <div class="heard">Heard${recogName?" by the "+esc(recogName):""}: <q lang="zh-CN">${esc(result.heard)}</q></div>
+      <div class="heard">Heard${result.online?" by the online ear":recogName?" by the "+esc(recogName):""}: <q lang="zh-CN">${esc(result.heard)}</q></div>
       ${coachHTML(result,"sent")}
       <div class="legend"><span style="color:var(--teal)">▬ said clearly</span><span style="color:var(--amber)">┅ partly</span><span style="color:var(--red)">∿ missed</span><span>• looked up</span></div>
       <div class="hint">Tap any word to compare what you said with what was expected.</div>`
@@ -2221,7 +2226,7 @@ function renderProg(){
   $("perSeg").innerHTML=[5,10,20].map(n=>`<button class="chip${S.set.per===n?" on":""}" data-per="${n}">${n}</button>`).join("");
   $("pyT").textContent=S.set.py?"On":"Off";$("pyT").classList.toggle("on",S.set.py);
   $("autoT").textContent=S.set.auto?"On":"Off";$("autoT").classList.toggle("on",!!S.set.auto);
-  renderUpdate();renderReminder();renderLeeches();renderVoice();
+  renderUpdate();renderReminder();renderLeeches();renderVoice();renderOnlineRow();
   const np=$("noteN");if(np)np.textContent=CARDS.length+" graded sentences and "+STORIES.length+" stories ("+(hsk3()?"HSK 3.0 levels 1–9":"HSK 1–6")+")";
   $("themeSeg").innerHTML=[["system","System"],["light","Light"],["dark","Dark"]].map(([k,n])=>`<button class="chip${(S.set.theme||"system")===k?" on":""}" data-theme-pick="${k}">${n}</button>`).join("");
 }
@@ -3665,7 +3670,7 @@ const OPI_LIMIT={"0+":45,"1":60,"1+":75,"2":90,"2+":120};
 const CONNECT={seq:["然后","先","再","最后","以后","以前","的时候","接着","后来","开始","最近","从那以后"],cause:["因为","所以","但是","可是","虽然","不过","然而","因此","于是","由于"],elab:["而且","比如","另外","不仅","还有","特别是","除了","举个例子","首先","其次"],opin:["我觉得","我认为","我想","应该","其实","总之","当然","重要","希望","建议","同意","反对","在我看来","关键"],cond:["如果","无论","只要","要是","即使","假如"]};
 let OP=null,opTick=null;
 function opiCtx(){return{free:true,card:{id:"opi",toks:[],en:""},root:"#rPractice",render:renderOpi,done:heard=>{
-  if(!OP)return;const h=(heard||"").trim();
+  if(!OP)return;const h=(heard||"").trim();if(heardPcm&&heardPcm.length&&onlineOn()){(OP.pcms||(OP.pcms=[])).push(heardPcm)}
   if(h)OP.text+=(OP.text&&!/[，。？！,.?!]$/.test(OP.text)?"，":"")+h;OP.segs++;
   if(!h&&nativeErr){OP.err=nativeErr;OP.stopping=true;msg=nativeErr;opiFinish();return}
   if(OP.phase==="speak"&&!OP.stopping&&Date.now()<OP.deadline){setTimeout(()=>{if(OP&&OP.phase==="speak"&&!OP.stopping&&!listening)startRec(opiCtx())},300);renderOpi()}
@@ -3677,7 +3682,7 @@ function opiSpeak(){
   if(!OP||!rec||OP.phase==="speak")return;
   OP.phase="speak";OP.start=Date.now();OP.deadline=OP.start+OP.limit*1000;OP.text="";OP.segs=0;OP.stopping=false;
   if(opTick)clearInterval(opTick);
-  opTick=setInterval(()=>{if(!OP||OP.phase!=="speak"){clearInterval(opTick);return}const left=Math.max(0,OP.deadline-Date.now());const el=$("opTime");if(el)el.textContent=Math.ceil(left/1000)+"s";const b=$("opBar");if(b)b.style.width=(100*left/(OP.limit*1000))+"%";if(left<=0){OP.stopping=true;if(listening)stopRec();else opiFinish()}},500);
+  opTick=setInterval(()=>{if(!OP||OP.phase!=="speak"){clearInterval(opTick);return}const left=Math.max(0,OP.deadline-Date.now());const el=$("opTime");if(el)el.textContent=Math.ceil(left/1000)+"s";const b=$("opBar");if(b)b.style.width=(100*left/(OP.limit*1000))+"%";liveTargets();if(left<=0){OP.stopping=true;if(listening)stopRec();else opiFinish()}},500);
   startRec(opiCtx());renderOpi();
 }
 function opiStop(){if(!OP||OP.phase!=="speak")return;OP.stopping=true;if(listening)stopRec();else opiFinish()}
@@ -3685,7 +3690,9 @@ function opiFinish(){
   if(!OP||OP.phase==="done")return;if(opTick)clearInterval(opTick);
   OP.phase="done";OP.secs=Math.max(1,Math.round((Math.min(Date.now(),OP.deadline)-OP.start)/1000));
   OP.a=opiAnalyze(OP.text,OP.secs);
-  S.opi.push({day:today(),ilr:OP.ilr,pid:OP.prompt.id,chars:OP.a.chars,cpm:OP.a.cpm,band:OP.a.band});if(S.opi.length>60)S.opi=S.opi.slice(-60);
+  const rec0=S.opi.push({day:today(),ilr:OP.ilr,pid:OP.prompt.id,chars:OP.a.chars,cpm:OP.a.cpm,band:OP.a.band});if(S.opi.length>60)S.opi=S.opi.slice(-60);
+  if(OP.pcms&&OP.pcms.length&&onlineOn()){const op=OP;let n=0;op.pcms.forEach(p=>n+=p.length);n=Math.min(n,16000*150);const all=new Float32Array(n);let k=0;op.pcms.forEach(p=>{if(k<n){all.set(p.subarray(0,Math.min(p.length,n-k)),k);k+=p.length}});
+    op.online={busy:true};onlineTranscribe(all).then(text=>{op.online={text,a:text?opiAnalyze(text,op.secs):null};const h=S.opi[S.opi.length-1];if(h&&h.pid===op.prompt.id&&op.online.a){h.onl=op.online.a.band;save()}if(OP===op)renderOpi()}).catch(e=>{op.online={err:e&&e.message?e.message:String(e)};if(OP===op)renderOpi()})}
   logReview();save();renderOpi();window.scrollTo({top:0});
 }
 function segWords(text){const out=[];const s=text.replace(/[^一-鿿]/g,"");let i=0;while(i<s.length){let hit=null;for(let L=Math.min(4,s.length-i);L>=1;L--){const w=s.slice(i,i+L);if(WORDS[w]){hit=w;break}}if(hit){out.push(hit);i+=hit.length}else i++}return out}
@@ -3710,6 +3717,31 @@ function opiAnalyze(text,secs){
   const psc=(cpm<90?"语速偏慢":cpm<150?"语速适中":"语速自然")+(fillerN>Math.max(3,chars/40)?"，口头语较多":"")+(connTotal>=3?"，衔接自然":"，衔接较少");
   return{chars,words:words.length,uniq:uniq.size,cpm,lvN,conn,connTotal,band,tips:tips.slice(0,3),fillers,fillerN,psc};
 }
+/* ---------- live target tracking while you speak: the prompt's phrases, the band's linking words and the turn's function, ticked as the
+   recognizer's partial results come in — a nudge mid-answer instead of only a verdict at the end ---------- */
+function helpMatch(h,text){const t=String(text||"").replace(/[，。？！、\s]/g,"");return String(h||"").split(/\s*\/\s*/).some(alt=>{const parts=alt.split(/…|\.\.\./).map(x=>x.replace(/[，。？！、\s（）()]/g,"")).filter(Boolean);if(!parts.length)return false;let i=0;for(const p of parts){const j=t.indexOf(p,i);if(j<0)return false;i=j+p.length}return true})}
+function liveText(){return (OP?OP.text:RPS?RPS.cur:"")+(heardFinal||"")+(heardPartial||"")}
+function opiNudge(text,chars,conn){
+  if(!OP||OP.phase!=="speak")return"";const el=(Date.now()-OP.start)/(OP.limit*1000),k=OP.prompt.kind;
+  if(el<0.35)return"";
+  if(chars<15&&el>0.5)return"Keep talking — full sentences, not single words";
+  if(!conn.cause.length&&!conn.elab.length&&el>0.4)return"Link an idea: 因为…所以… / 而且";
+  if(/Narrat/i.test(k)&&!conn.seq.length&&el>0.5)return"Order the events: 先…，然后…，最后…";
+  if(/Opin|Compare|Hypoth|Explain/i.test(k)&&!conn.opin.length&&el>0.5)return"Say what you think: 我觉得…，因为…";
+  if(!conn.elab.length&&chars>=60&&el>0.65)return"Add an example: 比如…";
+  return"";
+}
+function opiLiveInner(){
+  if(!OP||OP.phase!=="speak")return"";const text=liveText(),p=OP.prompt,chars=(text.match(CJK)||[]).length;
+  const conn={};Object.entries(CONNECT).forEach(([k,ws])=>conn[k]=ws.filter(w=>text.includes(w)));const found=Object.values(conn).flat();
+  const hits=p.help.map(h=>helpMatch(h,text)),n=hits.filter(Boolean).length,nudge=opiNudge(text,chars,conn);
+  return`<div class="words">${p.help.map((h,i)=>`<span class="wd${hits[i]?" hit":""}" lang="zh-CN">${hits[i]?"✓ ":""}${h}</span>`).join("")}</div><div class="hint" style="text-align:left">${n} of ${p.help.length} phrases · ${chars} characters · linking: ${found.length?found.slice(0,6).join("、"):"none yet"}</div>${nudge?`<span class="nudge">${esc(nudge)}</span>`:""}`;
+}
+function rpLiveInner(){
+  if(!RPS||RPS.phase!=="you")return"";const t=rpTurn();if(!t)return"";const text=liveText();const hit=(t.expect||[]).filter(k=>text.includes(k));
+  return`<span class="${hit.length?"ok":""}" style="color:${hit.length?"var(--teal)":"inherit"}">${hit.length?"✓ ":""}${esc(t.fn)}${hit.length?" · "+hit.slice(0,3).map(esc).join("、"):""}</span>`;
+}
+function liveTargets(){const a=$("opLiveBox");if(a&&OP&&OP.phase==="speak"){const h=opiLiveInner();if(a.innerHTML!==h)a.innerHTML=h}const b=$("rpLive");if(b&&RPS&&RPS.phase==="you"){const h=rpLiveInner();if(b.innerHTML!==h)b.innerHTML=h}}
 function opiBest(ilr){const rs=(S.opi||[]).filter(r=>r.ilr===ilr);let b="";rs.forEach(r=>{if(bandRank(r.band)>bandRank(b))b=r.band});return b}
 function renderOpi(){
   const el=$("rPractice"),t=tgt(),def=ILR_ORDER.includes(t.speak)?t.speak:"1";
@@ -3726,11 +3758,13 @@ function renderOpi(){
   const promptCard=`<div class="card"><span class="lv">ILR ${OP.ilr} · ${p.kind}</span><div class="zh" lang="zh-CN" style="font-size:clamp(22px,6vw,30px)">${p.zh}</div><div class="en" style="margin-top:6px">${esc(p.en)}</div>
     <div class="cmph" style="margin-top:12px">Useful phrases</div><div class="words">${p.help.map(h=>`<span class="wd" lang="zh-CN">${h}</span>`).join("")}</div>`;
   if(OP.phase==="prompt"){
-    el.innerHTML=saySubHTML()+chips+promptCard+`<div class="tools" style="margin-top:12px">${rec?`<button class="btn mic main" id="opSpeak">${MIC}Start speaking (${OP.limit}s)</button>`:""}${canSpeak()?`<button class="btn" id="opHear">${SPK}Hear the prompt</button>`:""}<button class="btn" id="opNext">Another prompt</button></div><p class="hint">Take up to 20 seconds to think, then start. Keep talking until the time runs out — stopping early is scored as a short answer.</p></div>`;
+    el.innerHTML=saySubHTML()+chips+promptCard+`<div class="tools" style="margin-top:12px">${rec?`<button class="btn mic main" id="opSpeak">${MIC}Start speaking (${OP.limit}s)</button>`:""}${canSpeak()?`<button class="btn" id="opHear">${SPK}Hear the prompt</button>`:""}<button class="btn" id="opNext">Another prompt</button><button class="btn" id="opBack">Back</button></div><p class="hint">Take up to 20 seconds to think, then start. Keep talking until the time runs out — stopping early is scored as a short answer.</p></div>`;
     return;
   }
   if(OP.phase==="speak"){
-    el.innerHTML=saySubHTML()+promptCard+`<div class="meta" style="margin-top:12px"><span>Speaking…</span><span>Time left <b id="opTime">${Math.ceil(Math.max(0,OP.deadline-Date.now())/1000)}s</b></span></div><div class="tbar"><i id="opBar" style="width:${Math.max(0,100*(OP.deadline-Date.now())/(OP.limit*1000))}%"></i></div>
+    const liveCard=`<div class="card"><span class="lv">ILR ${OP.ilr} · ${p.kind}</span><div class="zh" lang="zh-CN" style="font-size:clamp(22px,6vw,30px)">${p.zh}</div><div class="en" style="margin-top:6px">${esc(p.en)}</div>
+    <div class="cmph" style="margin-top:12px">Said so far</div><div id="opLiveBox">${opiLiveInner()}</div>`;
+    el.innerHTML=saySubHTML()+liveCard+`<div class="meta" style="margin-top:12px"><span>Speaking…</span><span>Time left <b id="opTime">${Math.ceil(Math.max(0,OP.deadline-Date.now())/1000)}s</b></span></div><div class="tbar"><i id="opBar" style="width:${Math.max(0,100*(OP.deadline-Date.now())/(OP.limit*1000))}%"></i></div>
       <div class="heard" lang="zh-CN" style="margin-top:10px;min-height:28px">${esc(OP.text)}</div>
       ${listening?`<div class="live" id="live" lang="zh-CN"></div>${NATIVE?`<div class="meter"><i id="lvl"></i></div>`:""}`:`<div class="hint">…</div>`}
       <div class="tools"><button class="btn mic on" id="opStop">${MIC}Stop</button></div></div>`;
@@ -3745,7 +3779,8 @@ function renderOpi(){
     <div class="cmph" style="margin-top:10px">Cadence</div><div class="hint" style="text-align:left">${a.cpm} characters a minute${a.fillerN?" · fillers: "+Object.entries(a.fillers).map(([f,n])=>f+" ×"+n).join(", ")+" (natives use 那个 before a noun phrase and 嗯 at the start of a clause, about one per hundred words)":" · no fillers transcribed"} · <span lang="zh-CN">${esc(a.psc||"")}</span>${(S.cad&&S.cad.hist&&S.cad.hist.length)?" · cadence practice: "+Math.round(100*S.cad.hist.slice(-6).reduce((x,h)=>x+h.pace,0)/Math.min(6,S.cad.hist.length))+"% of model pace lately":""}</div>
     <div class="cmph" style="margin-top:10px">Self-check</div><div class="modes" style="justify-content:flex-start">${rub.map(([k,n])=>`<button class="chip sm${rb[k]?" on":""}" data-rub="${k}" aria-pressed="${!!rb[k]}">${n}</button>`).join("")}</div>
     <div class="cmph" style="margin-top:10px">What the recognizer heard</div><div class="heard" lang="zh-CN">${esc(OP.text)||"(nothing was transcribed — check the Speech check in Progress)"}</div>${OP.err?`<div class="msg">${esc(OP.err)}</div>`:""}
-    <div class="tools" style="margin-top:10px"><button class="btn main" id="opRetry">Same prompt again</button><button class="btn" id="opNext">Next prompt</button>${canSpeak()&&OP.text?`<button class="btn" id="opHearMe">${SPK}Hear it read back</button>`:""}</div></div>`+histHTML;
+    ${OP.online?`<div class="cmph" style="margin-top:10px">Online ear</div>${OP.online.busy?`<p class="hint" style="text-align:left">Transcribing online…</p>`:OP.online.err?`<p class="hint" style="text-align:left">Online transcription failed: ${esc(OP.online.err)}</p>`:OP.online.a?`<div class="heard" lang="zh-CN">${esc(OP.online.text)}</div><p class="hint" style="text-align:left">≈ ILR ${esc(OP.online.a.band)} from ${OP.online.a.chars} characters, ${OP.online.a.cpm}/min, ${OP.online.a.connTotal} linking words${OP.online.a.band!==a.band?" — the two ears disagree; the online transcript usually keeps more of what you said at speed, the phone's is what the drills are tuned on":""}.</p>`:`<p class="hint" style="text-align:left">The online ear returned an empty transcript.</p>`}`:""}
+    <div class="tools" style="margin-top:10px"><button class="btn main" id="opRetry">Same prompt again</button><button class="btn" id="opNext">Next prompt</button>${canSpeak()&&OP.text?`<button class="btn" id="opHearMe">${SPK}Hear it read back</button>`:""}<button class="btn" id="opBack">All prompts</button></div></div>`+histHTML;
 }
 let opiLv=null;
 
@@ -3913,7 +3948,7 @@ function rpHTML(){
   const chat=`<div class="rpchat">${lines.join("")}</div>`;
   if(RPS.phase==="partner")return head+chat+`<div class="card" style="text-align:center"><div class="hint">${esc(r.partner.split(" ")[0])} is speaking… ${canSpeak()?"":"(no voice here — read the line)"}</div><div class="tools"><button class="btn" id="rpSkipP">Skip ahead</button><button class="btn" id="rpQuit">Quit</button></div></div>`;
   if(RPS.phase==="you"){const hint=RPS.showHint===cur;
-    return head+chat+`<div class="card" style="text-align:center"><div class="meta"><span>Your turn${t.c?" · complication":""}</span><span>${esc(t.fn)}</span></div>
+    return head+chat+`<div class="card" style="text-align:center"><div class="meta"><span>Your turn${t.c?" · complication":""}</span><span id="rpLive">${rpLiveInner()}</span></div>
       <div class="heard" lang="zh-CN" style="min-height:28px">${esc(RPS.cur)||"<span class='hint'>say your reply…</span>"}</div>
       ${listening?`<div class="live" id="live" lang="zh-CN"></div>${NATIVE?`<div class="meter"><i id="lvl"></i></div>`:""}`:""}
       ${hint?`<div class="words">${t.hint.map(h=>`<span class="wd" lang="zh-CN">${esc(h)}</span>`).join("")}</div>`:""}
@@ -4550,6 +4585,54 @@ function labExport(){
   try{const b=new Blob([json],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},2000)}catch(e){const m=$("labMsg");if(m){m.hidden=false;m.textContent="Couldn't start the download here."}}
 }
 function labClear(){LAB={v:1,clips:[]};try{localStorage.removeItem(LAB_KEY)}catch(e){}labMsg={};renderLabRow()}
+/* ---------- Stage 4: an online second opinion (opt-in). The on-device recognizer stays the judge; when it hears nothing, or an
+   answer is long free speech, the recording can also go to a transcription endpoint the owner configures (OpenAI-compatible
+   /v1/audio/transcriptions). The key lives in this phone's local storage only — never in the state, backups or the speech lab. ---------- */
+const ONL_KEY="hsk-online-key";
+function onlineCfg(){const o=(S.set&&S.set.online)||{};let key="";try{key=localStorage.getItem(ONL_KEY)||""}catch(e){}return{on:!!o.on,url:o.url||"https://api.openai.com/v1/audio/transcriptions",model:o.model||"gpt-4o-mini-transcribe",key}}
+function onlineOn(){const c=onlineCfg();return c.on&&!!c.key&&typeof fetch==="function"&&typeof FormData!=="undefined"}
+function wavBlob(pcm,sr){const n=pcm.length,b=new ArrayBuffer(44+n*2),v=new DataView(b);const str=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  str(0,"RIFF");v.setUint32(4,36+n*2,true);str(8,"WAVE");str(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);str(36,"data");v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-32768,Math.min(32767,Math.round(pcm[i]*32767))),true);return new Blob([b],{type:"audio/wav"})}
+let onlBusy=false;
+async function onlineTranscribe(pcm){
+  const c=onlineCfg();if(!c.key)throw new Error("no key");if(!pcm||!pcm.length)throw new Error("no audio");
+  const fd=new FormData();fd.append("file",wavBlob(pcm,16000),"speech.wav");fd.append("model",c.model);fd.append("language","zh");fd.append("response_format","json");
+  const ctl=typeof AbortController!=="undefined"?new AbortController():null;const t=ctl?setTimeout(()=>ctl.abort(),25000):null;
+  try{const r=await fetch(c.url,{method:"POST",headers:{Authorization:"Bearer "+c.key},body:fd,signal:ctl?ctl.signal:undefined});
+    if(!r.ok){let d="";try{d=(await r.text()).slice(0,160)}catch(e){}throw new Error("HTTP "+r.status+(d?" — "+d:""))}
+    const j=await r.json();wkLog("onl:n");return String(j.text||"").trim()}
+  finally{if(t)clearTimeout(t)}
+}
+/* graded reading: the phone heard nothing (or no Chinese) but there is audio — ask the online ear, then grade as usual */
+function onlineRescue(ctx,pcm){
+  if(!onlineOn()||!pcm||onlBusy)return false;onlBusy=true;const card=ctx.card;
+  msg="Nothing caught on this phone — asking the online ear…";
+  onlineTranscribe(pcm).then(text=>{onlBusy=false;if(LC&&LC!==ctx&&listening)return;if(!text||!(text.match(CJK)||[]).length){msg="The online ear heard nothing Chinese either. Tap the microphone and try again.";ctx.done(null);return}
+    heardFinal=text;heardPartial="";const r=grade(card,text);r.online=true;msg="";ctx.done(r)}).catch(e=>{onlBusy=false;msg="Online ear: "+(e&&e.message?e.message:e)+". Tap the microphone and try again.";ctx.done(null)});
+  return true;
+}
+/* graded reading below a pass: a second transcript that fits the target better counts like the recognizer's second guess (a near miss, never a pass) */
+function onlineSecond(ctx,r,pcm){
+  if(!onlineOn()||!pcm||onlBusy||r.speech>=100)return;onlBusy=true;
+  onlineTranscribe(pcm).then(text=>{onlBusy=false;if(!text||result!==r&&!(ctx.card&&String(ctx.card.id).startsWith("fx:")))return;const g=grade(ctx.card,text);
+    if(g.speech>=r.speech+10&&(!r.near||g.speech>r.near.speech)){r.near={speech:g.speech,heard:text,online:true};if(ctx.render)ctx.render()}}).catch(()=>{onlBusy=false});
+}
+function renderOnlineRow(){
+  const row=$("onlRow");if(!row)return;const c=onlineCfg(),info=$("onlInfo"),tools=$("onlTools"),box=$("onlBox");
+  const ok=typeof fetch==="function";
+  info.textContent=!ok?"Not available in this browser.":!c.key?"Off. Optional: send a recording to a transcription service you pay for when the phone's recognizer hears nothing, and for OPI answers, where small on-device models drop words. Needs an API key from that service; it stays on this phone."
+    :c.on?"On · "+c.model+" at "+c.url.replace(/^https?:\/\//,"").split("/")[0]+". Used when the phone hears nothing, and for OPI answers (a second transcript next to the phone's)."
+    :"Key saved, switched off. Turn it on to use "+c.model+" for OPI answers and as a fallback ear.";
+  tools.innerHTML=ok?`<button class="chip${c.on?" on":""}" id="onlT" ${c.key?"":"disabled"}>${c.on?"On":"Off"}</button><button class="btn" id="onlSetup">${box&&!box.hidden?"Close":"Set up"}</button>`:"";
+  if(box&&!box.hidden){$("onlUrl").value=(S.set.online&&S.set.online.url)||"";$("onlModel").value=(S.set.online&&S.set.online.model)||"";if(!$("onlKey").value&&c.key)$("onlKey").placeholder="Key saved — paste a new one to replace it"}
+}
+function onlineSave(){const url=$("onlUrl").value.trim(),model=$("onlModel").value.trim(),key=$("onlKey").value.trim();
+  S.set.online=Object.assign({},S.set.online||{},{url:url||undefined,model:model||undefined});if(!S.set.online.url)delete S.set.online.url;if(!S.set.online.model)delete S.set.online.model;
+  if(key){try{localStorage.setItem(ONL_KEY,key)}catch(e){}$("onlKey").value="";S.set.online.on=true}
+  save();const m=$("onlMsg");m.hidden=false;m.textContent=onlineCfg().key?"Saved. Test sends your last recording (or half a second of silence) to the endpoint.":"Saved, but there's no key yet.";renderOnlineRow()}
+function onlineTest(){const m=$("onlMsg");m.hidden=false;const pcm=heardPcm&&heardPcm.length?heardPcm:new Float32Array(8000);m.textContent="Testing… ("+(heardPcm&&heardPcm.length?"your last recording":"silence")+")";
+  onlineTranscribe(pcm).then(t=>{m.textContent="The endpoint answered"+(t?": “"+t.slice(0,80)+"”":" with an empty transcript (expected for silence).")}).catch(e=>{m.textContent="Failed: "+(e&&e.message?e.message:e)+". Check the endpoint, model and key; the service must allow browser requests (CORS)."})}
 function renderLabRow(){
   const row=$("labRow");if(!row)return;const L=labLoad(),n=L.clips.length,info=$("labInfo"),tools=$("labTools");
   info.textContent=n?`${n} flagged recording${n>1?"s":""} (${(labBytes()/1048576).toFixed(1)} MB). Export the file and send it to the developer; it's what tunes the tone judge to your voice.`:"Nothing flagged yet. Under any tone or pace verdict, tap “Judged wrong?” to keep that recording here with your note.";
@@ -4605,6 +4688,9 @@ function weeklyFocus(){
   // heard confusions
   const hear=Object.entries(w).filter(([k])=>k.startsWith("tone:hear:")).map(([k,n])=>({k:k.slice(10),n})).sort((a,b)=>b.n-a.n);
   if(hear.length&&hear[0].n>=2){const [e,p]=hear[0].k.split(">");out.push({n:hear[0].n,text:`You heard tone ${e} as tone ${p} ${hear[0].n}× — listen for the shape, not the height: ${e==="2"?"2 climbs":e==="3"?"3 sinks and stays low":e==="4"?"4 falls from the top":"1 stays level"}`,go:{h:"#words",m:"say",sub:"tones"},label:"Hear & pick"})}
+  // word pairs by meaning
+  const mpN=w["mp:n"]||0,mpOk=w["mp:ok"]||0;
+  if(mpN>=6&&mpOk/mpN<0.7)out.push({n:mpN-mpOk,text:`Word pairs by ear: ${mpOk} of ${mpN} right this week — the tone is the only clue, so listen for the shape before the meaning`,go:{h:"#words",m:"say",sub:"tones"},label:"Which word"});
   // initials/finals
   const snd=Object.entries(w).filter(([k])=>k.startsWith("snd:")&&!k.startsWith("snd:tone:")).map(([k,n])=>({k:k.slice(4),n})).sort((a,b)=>b.n-a.n);
   if(snd.length&&snd[0].n>=2)out.push({n:snd[0].n,text:`${soundLabel(snd[0].k)} slipped ${snd[0].n}× — say the pair slowly, then in the word`,go:{h:"#words",m:"say",sub:"drill"},label:"Drill",snd:snd[0].k});
@@ -4753,17 +4839,44 @@ const TONESETS=[
 ];
 let TD=null;
 function tdWeak(){const T=S.tones||{hear:{},say:{}};const agg={};[T.hear||{},T.say||{}].forEach(o=>Object.entries(o).forEach(([k,n])=>agg[k]=(agg[k]||0)+n));return Object.entries(agg).sort((a,b)=>b[1]-a[1]).slice(0,3)}
+/* meaning-based minimal pairs: words in the content that differ only in tone (买/卖, 练习/联系, 教室/教师). Hearing the word
+   and choosing by meaning is what a listening test asks for; tone-pick alone can be passed by ear-training without comprehension. */
+function mpGroups(){
+  const g={};
+  Object.entries(WORDS).forEach(([h,v])=>{if(!v.p||!/^[\u4e00-\u9fff]{1,3}$/.test(h))return;const k=pyBase(v.p).replace(/[\s'’]/g,"");if(!/^[a-zü]+$/.test(k))return;(g[k]=g[k]||[]).push([h,v.p.normalize("NFC").replace(/\s+/g,"").trim(),v.m||"",v.lv||0,v.l3||0])});
+  const lvMax=Math.max(1,...(S.set.lv||[1])),lvOf=x=>hsk3()?x[4]:x[3];
+  const all=Object.values(g).map(a=>{const by={};a.forEach(x=>{const k=x[1].toLowerCase();const c=by[k];if(!c||(S.words[x[0]]&&!S.words[c[0]])||(!S.words[c[0]]&&lvOf(x)<lvOf(c)))by[k]=x});return Object.values(by)}).filter(a=>a.length>=2);
+  const near=all.filter(a=>a.every(x=>lvOf(x)>0&&lvOf(x)<=lvMax+1));
+  return near.length>=6?near:all;
+}
+function mpItem(groups,weakT){
+  const seen=groups.filter(a=>a.some(x=>S.words[x[0]]));const pool=seen.length>=4&&Math.random()<.7?seen:groups;
+  const g=pool[Math.floor(Math.random()*pool.length)];const opts=shuffle(g).slice(0,4);let ti=Math.floor(Math.random()*opts.length);
+  if(weakT.size&&Math.random()<.5){const w=opts.map((o,j)=>weakT.has(pyTone(o[1]))?j:-1).filter(j=>j>=0);if(w.length)ti=w[Math.floor(Math.random()*w.length)]}
+  return{opts,ti,kind:"word"};
+}
+/* the first syllable whose tone differs between two options of a word pair: {i,te,th,n} */
+function mpDiff(a,b){
+  const n=[...a[0]].length,sa=n>1?sylSplit(a[1],n,a[0]):[a[1]],sb=[...b[0]].length>1?sylSplit(b[1],[...b[0]].length,b[0]):[b[1]];
+  for(let i=0;i<Math.min(sa.length,sb.length);i++){const te=pyTone(sa[i]||""),th=pyTone(sb[i]||"");if(te!==th)return{i,te,th,n}}
+  return{i:0,te:pyTone(a[1]),th:pyTone(b[1]),n};
+}
 function tdNew(mode){
   const weakT=new Set(tdWeak().map(([k])=>+k.split(">")[0]));const items=[];
-  for(let i=0;i<10;i++){const set=TONESETS[Math.floor(Math.random()*TONESETS.length)];const opts=shuffle(set).slice(0,4);let ti=Math.floor(Math.random()*opts.length);
+  const groups=(mode==="hear"||mode==="word")&&canSpeak()?mpGroups():[];
+  const nWord=mode==="word"?10:(mode==="hear"&&groups.length>=6?4:0);
+  for(let i=0;i<10-nWord;i++){const set=TONESETS[Math.floor(Math.random()*TONESETS.length)];const opts=shuffle(set).slice(0,4);let ti=Math.floor(Math.random()*opts.length);
     if(weakT.size&&Math.random()<.6){const w=opts.map((o,j)=>weakT.has(pyTone(o[1]))?j:-1).filter(j=>j>=0);if(w.length)ti=w[Math.floor(Math.random()*w.length)]}
     items.push({opts,ti})}
-  TD={mode,items,i:0,ok:0,pick:-1,res:null,done:false};msg="";
+  const used=new Set();for(let i=0;i<nWord&&groups.length;i++){let it=mpItem(groups,weakT),tries=0;while(used.has(it.opts[it.ti][0])&&tries++<8)it=mpItem(groups,weakT);used.add(it.opts[it.ti][0]);items.push(it)}
+  TD={mode:mode==="word"?"hear":mode,word:mode==="word",items:mode==="hear"&&nWord?shuffle(items):items,i:0,ok:0,pick:-1,res:null,done:false};msg="";
 }
 const tdCur=()=>TD&&TD.items[TD.i];
 function tdPlay(slow){const it=tdCur();if(!it)return;if(TD.mode==="hear")speakVar(it.opts[it.ti][0],!!slow,it);else speak(it.opts[it.ti][0],!!slow)}
 function tdRecord(mode,te,th,ok){const T=S.tones||(S.tones={hear:{},say:{},n:0,ok:0});T.n++;if(ok)T.ok++;wkLog(mode+":n");if(ok)wkLog(mode+":ok");if(!ok){const k=te+">"+th;T[mode][k]=(T[mode][k]||0)+1;wkLog("tone:"+mode+":"+k);if(mode==="say")S.pr.sounds["tone:"+te]=(S.pr.sounds["tone:"+te]||0)+1}logReview();save()}
-function tdAnswer(oi){const it=tdCur();if(!it||TD.res)return;TD.pick=oi;const ok=oi===it.ti;if(ok)TD.ok++;TD.res={ok};tdRecord("hear",pyTone(it.opts[it.ti][1]),pyTone(it.opts[oi][1]),ok);renderTones()}
+function tdAnswer(oi){const it=tdCur();if(!it||TD.res)return;TD.pick=oi;const ok=oi===it.ti;if(ok)TD.ok++;TD.res={ok};
+  if(it.kind==="word"){const d=mpDiff(it.opts[it.ti],it.opts[oi]);TD.res.d=d;wkLog("mp:n");if(ok)wkLog("mp:ok");tdRecord("hear",d.te,ok?d.te:d.th,ok)}
+  else tdRecord("hear",pyTone(it.opts[it.ti][1]),pyTone(it.opts[oi][1]),ok);renderTones()}
 function tdCtx(){const it=tdCur(),[h,p,m]=it.opts[it.ti];return{card:{id:"tone:"+h,toks:[{h,p,m}],en:m},root:"#rPractice",render:renderTones,done:g=>{
   if(!TD||TD.res)return;if(!g){renderTones();return}
   const heard=((g.heard||"").match(CJK)||[])[0]||"",hp=heard?pyOf(heard):"",te=pyTone(p),th=hp?pyTone(hp):0,sameBase=!!hp&&pyBase(hp)===pyBase(p),ok=heard===h||(sameBase&&te===th);
@@ -4777,16 +4890,21 @@ function renderTones(){
   if(TPD&&!TPD.done&&!TPD.none){el.innerHTML=sub+tpHTML();return}
   if(!TD||TD.done){
     const pct=tdPct();
-    el.innerHTML=sub+weakHTML+`<div class="card"><div class="cmph">Tone drills</div>${TD&&TD.done?`<div class="verdict">${TD.ok} of ${TD.items.length}</div>`:""}<p class="msg" style="text-align:left;margin-top:4px">Minimal pairs: the same syllable with different tones. <b>Hear</b> plays one and you pick the tone; <b>Say</b> shows one and checks the tone you produce.${pct!=null?" Overall "+pct+"% over "+S.tones.n+" items.":""}</p>
-      <div class="tools" style="justify-content:flex-start"><button class="btn main" id="tdHear" ${canSpeak()?"":"disabled"}>${SPK}Hear · 10</button><button class="btn mic main" id="tdSay" ${(rec||cadAvailable())?"":"disabled"}>${MIC}Say · 10</button></div>
+    el.innerHTML=sub+weakHTML+`<div class="card"><div class="cmph">Tone drills</div>${TD&&TD.done?`<div class="verdict">${TD.ok} of ${TD.items.length}</div>`:""}<p class="msg" style="text-align:left;margin-top:4px">Minimal pairs: the same syllable with different tones. <b>Hear</b> plays one and you pick the tone; <b>Say</b> shows one and checks the tone you produce; <b>Which word</b> plays a word from your vocabulary and you pick it by meaning (买 or 卖, 练习 or 联系) — the tone decides.${pct!=null?" Overall "+pct+"% over "+S.tones.n+" items.":""}</p>
+      <div class="tools" style="justify-content:flex-start"><button class="btn main" id="tdHear" ${canSpeak()?"":"disabled"}>${SPK}Hear · 10</button><button class="btn mic main" id="tdSay" ${(rec||cadAvailable())?"":"disabled"}>${MIC}Say · 10</button><button class="btn main" id="tdWord" ${canSpeak()?"":"disabled"}>${SPK}Which word · 10</button></div>
       ${cadAvailable()?`<p class="hint" style="text-align:left">Say checks the pitch shape of what you say against the tone's contour — no speech recognizer involved.</p>`:""}
       ${weak.length?`<p class="tip" style="margin-top:10px">${esc("Tone "+weak[0][0].split(">")[0]+" is "+(TONES[+weak[0][0].split(">")[0]]||"")+". Tone "+weak[0][0].split(">")[1]+" is "+(TONES[+weak[0][0].split(">")[1]]||"")+".")}</p>`:""}</div>`+tpHTML();
     return;
   }
   const it=tdCur(),tgtO=it.opts[it.ti],lst=listening&&LC&&LC.root==="#rPractice"&&LC.card&&String(LC.card.id).startsWith("tone:");
-  const head=`<div class="meta"><span>${TD.mode==="hear"?"Which tone did you hear?":"Say this one"} · <b>${TD.i+1}</b> of ${TD.items.length}${TD.mode==="hear"?varTag(tdCur()):""}</span><span>${TD.ok} right</span></div>`;
+  const head=`<div class="meta"><span>${TD.mode==="hear"?(it.kind==="word"?"Which word did you hear?":"Which tone did you hear?"):"Say this one"} · <b>${TD.i+1}</b> of ${TD.items.length}${TD.mode==="hear"?varTag(tdCur()):""}</span><span>${TD.ok} right</span></div>`;
   let body="";
-  if(TD.mode==="hear"){
+  if(TD.mode==="hear"&&it.kind==="word"){
+    const r=TD.res,d=r&&r.d,pk=r?it.opts[TD.pick]:null;
+    body=`<div class="plays"><button class="play${speaking?" on":""}" id="tdPlay" aria-label="Play">${PLAY}</button><button class="btn" id="tdSlow">Slow</button></div>
+      <div class="opts" style="margin-top:12px">${it.opts.map((o,oi)=>`<button class="opt${r?(oi===it.ti?" right":oi===TD.pick?" wrong":""):""}" data-tdo="${oi}" ${r?"disabled":""} style="text-align:center"><span lang="zh-CN" style="font-size:24px">${o[0]}</span><small style="display:block;font-size:13px;color:var(--mute)">${esc(o[2])}</small>${r?`<small style="display:block;font-size:14px">${o[1]}</small>`:""}</button>`).join("")}</div>
+      ${r?`<div class="verdict" style="color:${r.ok?"var(--teal)":"var(--red)"}">${r.ok?"Right — "+tgtO[1]:"It was "+tgtO[0]+" "+tgtO[1]+" ("+esc(tgtO[2])+")"}</div>${r.ok?"":`<p class="tip">${esc((d.n>1?"Syllable "+(d.i+1)+": ":"")+"tone "+d.te+" ("+(TONES[d.te]||"")+") — you heard tone "+d.th+" ("+(TONES[d.th]||"")+"). "+pk[0]+" "+pk[1]+" means "+pk[2]+".")}</p>${bothHTML(tgtO[0],pk[0])}`}<div class="tools"><button class="btn main" id="tdNext">${TD.i<TD.items.length-1?"Next":"Finish"}</button></div>`:""}`;
+  }else if(TD.mode==="hear"){
     body=`<div class="plays"><button class="play${speaking?" on":""}" id="tdPlay" aria-label="Play">${PLAY}</button><button class="btn" id="tdSlow">Slow</button></div>
       <div class="opts" style="margin-top:12px">${it.opts.map((o,oi)=>`<button class="opt${TD.res?(oi===it.ti?" right":oi===TD.pick?" wrong":""):""}" data-tdo="${oi}" ${TD.res?"disabled":""} style="font-size:22px;text-align:center">${o[1]}${TD.res?`<small style="display:block;font-size:14px;color:var(--mute)"><span lang="zh-CN">${o[0]}</span> · ${esc(o[2])}</small>`:""}</button>`).join("")}</div>
       ${TD.res?`<div class="verdict" style="color:${TD.res.ok?"var(--teal)":"var(--red)"}">${TD.res.ok?"Right":"It was "+tgtO[1]+" — tone "+pyTone(tgtO[1])}</div>${TD.res.ok?"":`<p class="tip">${esc("Tone "+pyTone(tgtO[1])+": "+TONES[pyTone(tgtO[1])]+" You picked tone "+pyTone(it.opts[TD.pick][1])+": "+TONES[pyTone(it.opts[TD.pick][1])]+".")}</p>${bothHTML(tgtO[0],it.opts[TD.pick][0])}`}<div class="tools"><button class="btn main" id="tdNext">${TD.i<TD.items.length-1?"Next":"Finish"}</button></div>`:""}`;
@@ -4896,6 +5014,8 @@ document.addEventListener("click",e=>{
   const olv=e.target.closest("[data-olv]");if(olv){opiLv=olv.dataset.olv;if(OP&&OP.phase!=="speak")opiStart(opiLv,false);else renderOpi();return}
   if(e.target.closest("#opStart")){opiStart(opiLv||(ILR_ORDER.includes(tgt().speak)?tgt().speak:"1"),false);return}
   if(e.target.closest("#opNext")){opiStart(OP?OP.ilr:opiLv,false);return}
+  if(e.target.closest("#deckFold")){showIdle=!showIdle;renderToday();return}
+  if(e.target.closest("#opBack")){if(OP&&OP.phase==="speak")return;if(opTick)clearInterval(opTick);OP=null;msg="";renderOpi();return}
   if(e.target.closest("#opRetry")){opiStart(OP.ilr,true);return}
   if(e.target.closest("#opSpeak")){opiSpeak();return}
   if(e.target.closest("#opStop")){opiStop();return}
@@ -4923,6 +5043,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#rpAgain")){if(RPS)rpStart(RPS.rp.id);return}
   /* tone drills */
   if(e.target.closest("#tdHear")){tdNew("hear");renderTones();setTimeout(()=>tdPlay(false),300);return}
+  if(e.target.closest("#tdWord")){tdNew("word");renderTones();setTimeout(()=>tdPlay(false),300);return}
   if(e.target.closest("#tdSay")){tdNew("say");renderTones();return}
   if(e.target.closest("#tdPlay")){tdPlay(false);return}
   if(e.target.closest("#tdSlow")){tdPlay(true);return}
@@ -4977,6 +5098,10 @@ document.addEventListener("click",e=>{
   const ud=e.target.closest("#updDiscard");if(ud){if(ud.dataset.armed){try{save();NATIVE.discardPage()}catch(err){}}else{ud.dataset.armed=1;ud.textContent="Tap again to confirm"}return}
   const ug=e.target.closest("#updGet,#updInstall");if(ug){try{if(canInstall())NATIVE.installUpdate();else if(updApk)NATIVE.openUrl(updApk.url)}catch(err){updState="error:"+err;renderUpdate()}return}
   const uw=e.target.closest("#updGetWeb");if(uw){try{NATIVE.openUrl(uw.dataset.url)}catch(err){}return}
+  if(e.target.closest("#onlSetup")){const b=$("onlBox");b.hidden=!b.hidden;renderOnlineRow();return}
+  if(e.target.closest("#onlT")){S.set.online=Object.assign({},S.set.online||{},{on:!(S.set.online&&S.set.online.on)});save();renderOnlineRow();return}
+  if(e.target.closest("#onlTest")){onlineTest();return}
+  if(e.target.closest("#onlForget")){try{localStorage.removeItem(ONL_KEY)}catch(err){}S.set.online=Object.assign({},S.set.online||{},{on:false});save();const m=$("onlMsg");m.hidden=false;m.textContent="Key removed.";renderOnlineRow();return}
   if(e.target.closest("#remT")){const r=reminderStatus();const [h,m]=($("remTime").value||"19:30").split(":").map(Number);try{NATIVE.setReminder(!r.on,h||0,m||0)}catch(err){}renderReminder();return}
   if(e.target.closest("#sSay")){if(sheetWord)speak(sheetWord,true);return}
   const pb=e.target.closest("[data-say]");if(pb){speak(pb.dataset.say,true);return}
@@ -5108,7 +5233,7 @@ document.addEventListener("click",e=>{
 document.addEventListener("change",e=>{if(e.target.id==="voiceSel"){setVoice(e.target.value);speak("你好！今天天气很好。",false)}
   if(e.target.id==="remTime"){const r=reminderStatus();if(r.on){const [h,m]=(e.target.value||"19:30").split(":").map(Number);try{NATIVE.setReminder(true,h||0,m||0)}catch(err){}}renderReminder()}});
 try{if("speechSynthesis" in window)speechSynthesis.addEventListener("voiceschanged",()=>{if(!$("prog").hidden)renderVoice()})}catch(e){}
-document.addEventListener("submit",e=>{if(e.target.id==="rpForm"){e.preventDefault();rpSubmit($("rpIn").value);return}if(e.target.id==="gsForm"){e.preventDefault();grSearch=$("gsIn").value;grOpen=null;renderGram();return}if(e.target.id==="tform"){e.preventDefault();answerType($("pyIn").value)}if(e.target.id==="wwform"){e.preventDefault();answerWW($("wwIn").value)}});
+document.addEventListener("submit",e=>{if(e.target.id==="onlForm"){e.preventDefault();onlineSave();return}if(e.target.id==="rpForm"){e.preventDefault();rpSubmit($("rpIn").value);return}if(e.target.id==="gsForm"){e.preventDefault();grSearch=$("gsIn").value;grOpen=null;renderGram();return}if(e.target.id==="tform"){e.preventDefault();answerType($("pyIn").value)}if(e.target.id==="wwform"){e.preventDefault();answerWW($("wwIn").value)}});
 document.addEventListener("keydown",e=>{
   if(e.target.tagName==="INPUT")return;
   if(!$("listen").hidden&&lcur){
@@ -5137,7 +5262,7 @@ function dueSummary(){
   return{sent:sentDue+sentNew,sentDue,sentNew,lis:lisDue+lisNew,lisDue,lisNew,read:wDue(),hear:lwCount(),say:prQueue().length,write:wwCount(),hand:hwCount(),gram:grCount(),cad:cadCount(),fix:fxCount(),tones:tonesCount(),storiesDue,storiesUnread};
 }
 let session=null; // {steps:[{k,label}],i}
-let showTarget=false;
+let showTarget=false,showIdle=false;
 /* order: the reading deck, then the speaking block as one micro-session (hear-and-pick → say → fix → cadence:
    perception and production of the same contrasts in one sitting), then the receptive and writing decks */
 function sessionSteps(d){
@@ -5206,7 +5331,9 @@ function renderToday(){
     <div class="tophero"><div><div class="big2">${total}</div><div class="lbl">to do today</div></div><div class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" class="r0"/><circle cx="18" cy="18" r="15.5" class="r1" style="stroke-dasharray:${pct} 100"/></svg><div class="rt"><b>${done}</b><span>of ${goal}</span></div></div><div><div class="big2">${sk}</div><div class="lbl">day streak</div></div></div>
     ${total?`<button class="btn main start" id="startSess">${session?"Continue session":"Start today's session"}</button><p class="hint" style="margin-top:4px">Reading first, then the speaking block (hear &amp; pick, say, fix, cadence), then the rest; it moves on by itself.</p>`:`<div class="card done" style="padding:18px"><div class="zh">今天完成了</div><p>Nothing due right now. Read or listen to a story, or come back tomorrow for the next reviews.</p></div>`}
     ${weeklyHTML()}
-    <div class="dlist">${rows.map(([k,n,c,sub,h,m,ws,ss])=>`<button class="drow${c?"":" dim"}" data-go="${h}" data-gm="${m}"${ws?` data-wsub="${ws}"`:""}${ss?` data-sub="${ss}"`:""}><span class="dn">${n}<small>${sub}</small></span><span class="dc">${c}</span></button>`).join("")}</div>
+    <div class="dlist">${(()=>{const row=([k,n,c,sub,h,m,ws,ss])=>`<button class="drow${c?"":" dim"}" data-go="${h}" data-gm="${m}"${ws?` data-wsub="${ws}"`:""}${ss?` data-sub="${ss}"`:""}><span class="dn">${n}<small>${sub}</small></span><span class="dc">${c}</span></button>`;
+      const live=rows.filter(r=>r[2]),idle=rows.filter(r=>!r[2]);if(!idle.length||!live.length||showIdle)return rows.map(row).join("")+(idle.length&&live.length?`<button class="drow dim" id="deckFold"><span class="dn">Hide the ${idle.length} deck${idle.length>1?"s":""} with nothing due</span><span class="dc">‹</span></button>`:"");
+      return live.map(row).join("")+`<button class="drow dim" id="deckFold"><span class="dn">${idle.length} more deck${idle.length>1?"s":""} with nothing due<small>${idle.map(r=>r[1]).join(" · ")}</small></span><span class="dc">›</span></button>`})()}</div>
     <div class="dlist" style="margin-top:8px"><button class="drow${d.storiesDue||d.storiesUnread?"":" dim"}" data-go="#listen" data-gm="story"><span class="dn">Listen to a story<small>${d.storiesDue?d.storiesDue+" due for a re-listen":d.storiesUnread?d.storiesUnread+" not yet heard":"all heard"}</small></span><span class="dc">${d.storiesDue||d.storiesUnread||""}</span></button><button class="drow" data-go="#read" data-gm="story"><span class="dn">Read a story<small>silent, or aloud with grading</small></span><span class="dc">›</span></button></div>
     ${(()=>{const t=tgt(),extra=[];if(t.fw==="dlpt"){extra.push(`<button class="drow" data-go="#listen" data-gm="dlpt"><span class="dn">DLPT listening passage<small>one hearing, timed questions · ILR ${t.listen}</small></span><span class="dc">›</span></button>`);extra.push(`<button class="drow" data-go="#read" data-gm="dlpt"><span class="dn">DLPT reading passage<small>timed, no lookups · ILR ${t.read}</small></span><span class="dc">›</span></button>`)}if(t.fw==="opi")extra.push(`<button class="drow" data-go="#words" data-gm="say" data-sub="opi"><span class="dn">OPI speaking prompt<small>talk for ${OPI_LIMIT[t.speak]||60}s · ILR ${t.speak}</small></span><span class="dc">›</span></button>`);const lc=leechList().length;if(lc)extra.push(`<button class="drow dim" data-go="#progress"><span class="dn">Parked after repeated misses<small>relearn them from Progress</small></span><span class="dc">${lc}</span></button>`);return extra.length?`<div class="dlist" style="margin-top:8px">${extra.join("")}</div>`:""})()}
     <div class="tline"><span>${esc(targetText())}</span><span><button class="back" id="plStart">Placement test</button> <button class="back" id="tgtEdit">${showTarget?"Done":"Change"}</button></span></div>

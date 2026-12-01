@@ -25,7 +25,7 @@ const ev=(n,v)=>w.__nativeEvent(n,v);const fail=m=>{console.log('FAIL',m);proces
   const chip=d.querySelector('#sheet [data-fxword]');console.log('fix chip:',chip&&(chip.dataset.fxword+' k'+chip.dataset.fxk+' '+chip.dataset.fxexp+'>'+chip.dataset.fxgot));if(!chip)fail('no Fix it chip in the sheet');
   click(chip);await wait(80);console.log('chip → ',w.location.hash,txt('#rPractice .meta'));if(!/Fix it/.test(txt('#rPractice .meta')))fail('chip did not open the loop');click('#fxNext');await wait(20);
   // 3. Say tab: Today rows and sub-modes
-  w.location.hash='#today';await wait(80);const rows=[...d.querySelectorAll('.drow')].map(r=>r.textContent.replace(/\s+/g,' ').trim());console.log('rows:',rows.filter(r=>/Fix it|Cadence/.test(r)).join(' | '));
+  w.location.hash='#today';await wait(80);if(d.querySelector('#deckFold')){console.log('folded:',txt('#deckFold'));click('#deckFold');await wait(20)}const rows=[...d.querySelectorAll('.drow')].map(r=>r.textContent.replace(/\s+/g,' ').trim());console.log('rows:',rows.filter(r=>/Fix it|Cadence/.test(r)).join(' | '));
   if(!rows.some(r=>r.startsWith('Cadence')))fail('no cadence row');
   w.location.hash='#speak';await wait(80);console.log('say subs:',[...d.querySelectorAll('[data-saysub]')].map(b=>b.textContent.trim()).join(' | '));
   // 4. Tones: pairs round (hear items)
