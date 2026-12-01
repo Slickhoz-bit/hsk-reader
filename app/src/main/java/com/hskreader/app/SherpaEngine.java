@@ -307,7 +307,14 @@ class SherpaEngine {
     }
 
     /* ---------- forced alignment of the last utterance against a known text ---------- */
-    String align(String text) {
+    /** IPA initials in the aligner's phone set; the rime starts after one of these */
+    private static final java.util.Set<String> INITIALS = new java.util.HashSet<>(java.util.Arrays.asList("f","h","k","kʰ","l","m","n","p","pʰ","s","t","ts","tsʰ","tɕ","tɕʰ","tʰ","x","ɕ","ʂ","ʈʂ","ʈʂʰ","ʐ","ɻ"));
+
+    String align(String text) { return align(text, null); }
+
+    /** @param finalsJson optional JSON array of the syllables' finals in the tone model's spelling (["uo","iii","ve","eng"]);
+     *  with it, the result carries "ear": per syllable the posterior over its own five tones [t1,t2,t3,t4,neutral] (or null). */
+    String align(String text, String finalsJson) {
         if (lastPcm.length < SR / 4 || text == null || text.isEmpty()) return "";
         if (fa == null) {
             if (!tone.ready()) return "";
@@ -326,6 +333,25 @@ class SherpaEngine {
                 JSONArray arr = new JSONArray();
                 for (AlignmentInterval iv : tier.getIntervals()) { JSONObject j = new JSONObject(); j.put("t", iv.getText()); j.put("a", Math.round(iv.getStart() * 1000) / 1000.0); j.put("b", Math.round(iv.getEnd() * 1000) / 1000.0); arr.put(j); }
                 o.put(tier.getName(), arr);
+            }
+            if (finalsJson != null && !finalsJson.isEmpty() && tone.ready() && tone.frames() > 0) {
+                try {
+                    JSONArray fins = new JSONArray(finalsJson), words = o.optJSONArray("words"), phones = o.optJSONArray("phones"), ear = new JSONArray();
+                    int k = 0;
+                    for (int i = 0; words != null && i < words.length() && k < fins.length(); i++) {
+                        JSONObject w = words.getJSONObject(i); String t = w.optString("t", "");
+                        if (t.isEmpty() || t.equals("<eps>") || !t.codePoints().anyMatch(cp -> cp >= 0x4e00 && cp <= 0x9fff)) continue;
+                        int a = (int) Math.round(w.getDouble("a") * 100), b = (int) Math.round(w.getDouble("b") * 100);
+                        for (int j = 0; phones != null && j < phones.length(); j++) {   // skip the initial consonant: the tone lives on the rime
+                            JSONObject ph = phones.getJSONObject(j); int pa = (int) Math.round(ph.getDouble("a") * 100), pb = (int) Math.round(ph.getDouble("b") * 100);
+                            if (pa <= a + 1 && pb > a && pb < b && INITIALS.contains(ph.optString("t", ""))) { a = pb; break; }
+                        }
+                        double[] q = tone.restricted(fins.optString(k, ""), a, b);
+                        ear.put(q == null ? JSONObject.NULL : new JSONArray().put(q[0]).put(q[1]).put(q[2]).put(q[3]).put(q[4]));
+                        k++;
+                    }
+                    o.put("ear", ear);
+                } catch (Throwable e) { Log.w("HSK", "ear failed: " + e); }
             }
             return o.toString();
         } catch (Throwable e) { Log.w("HSK", "align failed: " + e); return ""; }

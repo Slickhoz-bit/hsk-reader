@@ -29,6 +29,8 @@ class ToneModel {
     private OrtEnvironment env;
     private OrtSession sess;
     private String[] vocab = new String[0];
+    private final java.util.HashMap<String, Integer> vocabIdx = new java.util.HashMap<>();
+    private float[][] lastP = null;          // posteriors of the last run, T × V (for final-restricted syllable reads)
     private int[] toneOf = new int[0];      // per token: 0 = no tone (initial, silence), 1..5
     private int samplesPerFrame = 160;
     private String inputName = "input_values";
@@ -44,7 +46,7 @@ class ToneModel {
             int n = 0; for (Iterator<String> it = v.keys(); it.hasNext(); ) { int id = Integer.parseInt(it.next()); if (id + 1 > n) n = id + 1; }
             vocab = new String[n]; toneOf = new int[n];
             for (Iterator<String> it = v.keys(); it.hasNext(); ) {
-                String k = it.next(); int id = Integer.parseInt(k); String t = v.getString(k); vocab[id] = t;
+                String k = it.next(); int id = Integer.parseInt(k); String t = v.getString(k); vocab[id] = t; vocabIdx.put(t, id);
                 char last = t.isEmpty() ? ' ' : t.charAt(t.length() - 1);
                 toneOf[id] = (last >= '1' && last <= '5' && !t.startsWith("[")) ? last - '0' : 0;
             }
@@ -80,8 +82,9 @@ class ToneModel {
             float[][] L = logits[0]; int T = L.length, V = L[0].length;
             JSONArray runs = new JSONArray(), tone = new JSONArray();
             int curTok = -1, curStart = 0; double curProb = 0;
-            float[] p = new float[V];
+            float[][] P = new float[T][];
             for (int f = 0; f < T; f++) {
+                float[] p = new float[V]; P[f] = p;
                 float mx = Float.NEGATIVE_INFINITY; for (int k = 0; k < V; k++) if (L[f][k] > mx) mx = L[f][k];
                 double s = 0; for (int k = 0; k < V; k++) { p[k] = (float) Math.exp(L[f][k] - mx); s += p[k]; }
                 int best = 0; float bp = -1; double[] tn = new double[6];
@@ -94,9 +97,27 @@ class ToneModel {
                 curProb += bp;
             }
             if (curTok >= 0) runs.put(new JSONArray().put(vocab[curTok]).put(curStart).put(T).put(Math.round(100 * curProb / (T - curStart)) / 100.0));
+            lastP = P;
             JSONObject o = new JSONObject();
             o.put("ms", samplesPerFrame / 16.0); o.put("n", T); o.put("runs", runs); o.put("tone", tone); o.put("took", System.currentTimeMillis() - t0);
             return o.toString();
         } catch (Throwable e) { Log.w("HSK", "tone model run failed: " + e); return ""; }
+    }
+
+    int frames() { return lastP == null ? 0 : lastP.length; }
+
+    /** The syllable's own tones only: mean posterior over frames [a,b) of fin+"1".."5", normalised → [t1,t2,t3,t4,neutral], or null. */
+    double[] restricted(String fin, int a, int b) {
+        if (lastP == null || fin == null || fin.isEmpty()) return null;
+        int[] ids = new int[5];
+        for (int t = 1; t <= 5; t++) { Integer id = vocabIdx.get(fin + t); if (id == null) return null; ids[t - 1] = id; }
+        a = Math.max(0, a); b = Math.min(lastP.length, b);
+        if (b - a < 3) return null;
+        double[] q = new double[5]; double s = 0;
+        for (int f = a; f < b; f++) for (int t = 0; t < 5; t++) q[t] += lastP[f][ids[t]];
+        for (int t = 0; t < 5; t++) s += q[t];
+        if (s <= 0) return null;
+        for (int t = 0; t < 5; t++) q[t] = Math.round(1000 * q[t] / s) / 1000.0;
+        return q;
     }
 }

@@ -573,10 +573,14 @@ public class MainActivity extends Activity {
             if (!"google".equals(pref) && sherpa != null && !sherpa.ready() && sherpa.installed(SherpaEngine.ASR_ID)) asrLoad();
         }
         /** Forced alignment of the last on-device utterance against the text that was read (event "align"). */
-        @JavascriptInterface public void align(String text) {
+        @JavascriptInterface public void align(String text) { align(text, ""); }
+        /** The same, plus the ear's tone posteriors restricted to each syllable's own final (finals: JSON array in the tone model's spelling). */
+        @JavascriptInterface public void align(String text, String finals) {
             if (sherpa == null) { emit("align", ""); return; }
-            new Thread(() -> emit("align", sherpa.align(text)), "hsk-align").start();
+            new Thread(() -> emit("align", sherpa.align(text, finals == null || finals.isEmpty() ? null : finals)), "hsk-align").start();
         }
+        /** Whether this build returns the per-syllable ear ("align" with finals). */
+        @JavascriptInterface public boolean hasEar() { return true; }
 
         /** A silent copy of the learner's progress, kept in the app's files (part of Android's app backup). */
         @JavascriptInterface public void persist(String json) {

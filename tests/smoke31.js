@@ -31,7 +31,7 @@ function readAloud(card,opts){const ck=w.chunkSentence(card.toks),surf=w.anSurfa
   ev('asrx',JSON.stringify({text,tokens:[...text],timestamps:chars.map((_,i)=>0.3+i*0.27),probs:chars.map(()=>-0.1),start:0,dur:u.align.length,conf:0.9}));
   ev('pcm',u.b64);ev('alts',JSON.stringify([{t:text,c:0.9}]));ev('final',text);ev('end','');return{u,surf,chars,text}}
 /* synthesize what the mock TTS was asked for: correct tones for the characters, from the page's own pinyin */
-function synthFor(req){const it=w.jcState().items.find(x=>x.id===req.id);const surf=it.surf.slice();if(it.wrongAt>=0)surf[it.wrongAt]=it.wrongTone==="0"?"0a":it.wrongTone;const chars=[...it.spoken];
+function synthFor(req){const it=w.jcState().items.find(x=>x.id===req.id);const surf=it.surf.slice();if(it.wrongAt>=0)surf[it.wrongAt]=(it.wrongTone==="0"||it.wrongTone==="5")?"0a":it.wrongTone;const chars=[...it.spoken];
   const u=utter(surf,{chars});return{b64:u.b64,surf}}
 (async()=>{
   await wait(100);if(d.getElementById('tourSkip'))click('#tourSkip');

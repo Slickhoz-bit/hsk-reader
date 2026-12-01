@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="hsk-page-version" content="28">
+<meta name="hsk-page-version" content="29">
 <title>HSK Reading SRS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Manrope:wght@400;600;700&display=swap">
@@ -2135,6 +2135,7 @@ const LEVELS=()=>hsk3()?[1,2,3,4,5,6,7]:[1,2,3,4,5,6];
 const cardLv=c=>hsk3()?(c.l3||c.lv):c.lv;
 const wordLv=h=>{const w=WORDS[h];return w?(hsk3()?(w.l3||w.lv):w.lv):0};
 const inLv=c=>S.set.lv.includes(cardLv(c));
+function contentCards(){return CARDS}   // for tools (the bench, calibration) — CARDS itself is block-scoped
 const lvName=l=>hsk3()?"HSK 3.0 L"+(l>=7?"7–9":l):"HSK "+l;
 const LV_2TO3={1:[1],2:[2],3:[3],4:[4],5:[5],6:[6,7]},LV_3TO2={1:[1],2:[2],3:[3],4:[4],5:[5],6:[6],7:[6]};
 function switchScale(v){if((S.set.hskv||"2")===v)return;const map=v==="3"?LV_2TO3:LV_3TO2;S.set.lv=[...new Set(S.set.lv.flatMap(l=>map[l]||[]))].sort((a,b)=>a-b);S.set.hskv=v}
@@ -4113,9 +4114,45 @@ const anDist=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=Math.abs(a[i]-b[i]);c
 /* expected surface tones with sandhi for a list of base tones (0 = neutral) */
 function anSurface(tones){const out=tones.map(t=>({t,s:String(t)}));for(let i=0;i<out.length;i++){if(out[i].t===3){const nx=out[i+1];if(nx&&nx.t===3)out[i].s="2";else if(nx&&nx.t!==undefined)out[i].s="3h";else out[i].s="3"}if(out[i].t===0){const pv=out[i-1];out[i].s=pv&&pv.t===3?"0b":"0a"}}return out}
 /* verify one syllable's contour against its expected surface tone; abstains when the evidence is thin */
-/* the tone judge's thresholds in one place — tools/calibrate retunes them from the owner's Speech lab exports */
-const TONE_P={okMargin:0.35,falseMargin:0.8,minCov:0.45,minMs:60,shortRatio:0.7,t1Span:0.8,t1Mean:3.2,t1Margin:0.3};
+/* the tone judge's thresholds in one place — tools/calibrate retunes them from the owner's Speech lab exports.
+   okMargin… apply to isolated syllables (citation templates TONE_T); relOk/relFalse/relStrong to connected speech
+   (TONE_R, detrended); earOk/earTie/earNo/earLow to the acoustic ear's posterior over the syllable's own tones. */
+const TONE_P={okMargin:0.35,falseMargin:0.8,minCov:0.35,minMs:50,shortRatio:0.7,t1Span:0.8,t1Mean:3.2,t1Margin:0.3,relOk:0.6,relFalse:1.5,relStrong:2,relDur:0.25,relSpan:3.5,earOk:0.35,earTie:0.35,earNo:0.7,earLow:0.2};
+/* connected speech: what each tone looks like inside a sentence once the sentence's own pitch slope (declination) is removed —
+   10 points in semitones relative to the utterance trend, plus log duration relative to the utterance's median syllable; class
+   means and spreads fitted on 300 native-voice TTS sentences (tools/calibrate, docs/research). Contrasts are small (≈1–2 st) because
+   that is how tones are realised in running speech; the citation shapes in TONE_T are for syllables said on their own. */
+const TONE_R={1:{mu:[1.1,1.1,1,1,1,1.1,1.2,1.2,1.2,1.2,0],sd:[1.8,1.8,1.8,1.9,1.8,1.8,1.8,1.8,1.8,1.8,0.6]},2:{mu:[-0.3,-0.5,-0.7,-0.7,-0.8,-0.7,-0.7,-0.5,-0.4,-0.3,0],sd:[1.7,1.6,1.6,1.6,1.6,1.6,1.5,1.6,1.5,1.5,0.6]},3:{mu:[0.9,0.7,0.4,-0.5,-0.7,-0.9,-1.1,-1.2,-1.1,-1.9,-0.1],sd:[3.1,3.1,2.5,2.6,2.5,2.5,2.4,2.4,2.3,3.4,0.6]},4:{mu:[1.4,1.4,1.3,1.2,1,0.8,0.5,0.3,0.2,0,0],sd:[1.8,1.7,1.6,1.6,1.7,1.6,1.6,1.7,1.7,1.9,0.6]},"3h":{mu:[-0.3,-0.6,-0.9,-1.2,-1.5,-1.7,-1.9,-2,-2.1,-2.1,-0.1],sd:[1.8,1.6,1.6,1.5,1.5,1.5,1.5,1.6,1.6,1.6,0.6]},"0a":{mu:[0.5,0.4,0.3,0.2,0.1,-0.1,-0.1,-0.2,-0.3,-0.4,-0.1],sd:[1.9,1.9,2,2,2,2,2,2,2,2,0.6]},"0b":{mu:[-2.1,-2.1,-2.1,-2,-2,-2,-1.9,-1.8,-1.7,-1.5,-0.2],sd:[1.7,1.6,1.6,1.7,1.7,1.8,1.8,1.8,1.9,2,0.6]}};
+/* the utterance's pitch trend (semitones vs frame, least squares over voiced frames) and, per syllable, the detrended 10-point
+   contour (syl.rel) and log duration ratio (syl.dlog); only for connected speech (4+ syllables) */
+function anRelAll(fr,vc,syls){
+  if(!syls||syls.length<4)return syls;const pts=[];for(let i=0;i<fr.n;i++)if(vc.f0[i])pts.push([i,12*Math.log2(vc.f0[i]/100)]);if(pts.length<20)return syls;
+  const n=pts.length;let mx=0,my=0;pts.forEach(p=>{mx+=p[0];my+=p[1]});mx/=n;my/=n;let sxy=0,sxx=0;pts.forEach(p=>{sxy+=(p[0]-mx)*(p[1]-my);sxx+=(p[0]-mx)*(p[0]-mx)});const slope=sxx?sxy/sxx:0;
+  const ms=syls.map(s=>s.ms).filter(x=>x>0).sort((a,b)=>a-b),med=ms[Math.floor(ms.length/2)]||200;
+  syls.forEach(s=>{s.rel=null;s.dlog=Math.log(Math.max(20,s.ms)/med);if(s.a==null||s.b==null)return;let v=[];for(let i=s.a;i<s.b;i++)if(vc.f0[i])v.push(12*Math.log2(vc.f0[i]/100)-(my+slope*(i-mx)));
+    if(v.length<3)return;if(v.length>=8){const t=Math.max(1,Math.round(v.length*0.1));v=v.slice(t,v.length-t)}if(v.length>=5)v=v.map((x,i)=>i===0||i===v.length-1?x:[v[i-1],x,v[i+1]].sort((a,b)=>a-b)[1]);
+    const out=[];for(let i=0;i<10;i++){const p=i*(v.length-1)/9,a=Math.floor(p),b=Math.min(v.length-1,a+1);out.push(v[a]+(v[b]-v[a])*(p-a))}s.rel=out});
+  return syls;
+}
+function anRelDist(k,syl){const m=TONE_R[k];if(!m)return 99;let d=0;for(let i=0;i<10;i++)d+=Math.abs(syl.rel[i]-m.mu[i])/m.sd[i];const slope=(syl.rel[9]-syl.rel[0])-(m.mu[9]-m.mu[0]);return d/10+0.15*Math.abs(slope)/((m.sd[9]+m.sd[0])/2)+TONE_P.relDur*Math.abs((syl.dlog||0)-m.mu[10])/m.sd[10]}
+/* the connected-speech judge: nearest fitted class by spread-weighted distance; a margin against the best other tone */
+function anToneRel(syl,exp){
+  if(!syl.rel||syl.cov<TONE_P.minCov||syl.ms<TONE_P.minMs)return{ok:null,why:"unclear",rel:true};
+  const keys=["1","2","3","3h","4","0a","0b"],d={};keys.forEach(k=>d[k]=anRelDist(k,syl));
+  const neutralOK=exp.startsWith("0")||syl.short===true||(syl.dlog!=null&&syl.dlog<-0.35);
+  const e=d[exp]!=null?d[exp]:99;let best=null;keys.forEach(k=>{if(k===exp||(exp==="3h"&&k==="3")||(exp==="3"&&k==="3h")||(exp.startsWith("0")&&k.startsWith("0")))return;if(k.startsWith("0")&&!neutralOK)return;if(!best||d[k]<d[best])best=k});
+  const margin=e-(best?d[best]:99);
+  return{ok:margin<=TONE_P.relOk?true:margin>TONE_P.relFalse?false:null,closest:best?best.replace("h","").replace(/^0.$/,"0"):null,e,c:best?d[best]:null,margin,rel:true,contour:syl.rel.map(x=>3+x/2.5)};
+}
 function anTone(syl,exp,sp){
+  if(syl&&syl.rel){const vR=anToneRel(syl,exp);const span=Math.max(...syl.rel)-Math.min(...syl.rel);
+    /* a big, textbook-shaped excursion inside a sentence (careful, slow reading) is judged against the citation shapes too:
+       the connected-speech classes are tuned to the compressed tones of fluent speech and would call a textbook rise "too much" */
+    if(span>=TONE_P.relSpan){const vC=anToneCit(syl,exp,sp);if(vC&&vC.ok!==null)return Object.assign({},vC,{rel:true,cit:true});}
+    return vR}
+  return anToneCit(syl,exp,sp);
+}
+function anToneCit(syl,exp,sp){
   const c=syl&&syl.f0.length>=3&&syl.cov>=TONE_P.minCov&&syl.ms>=TONE_P.minMs?anContour(syl.f0,sp):null;
   if(!c)return{ok:null,why:"unclear"};
   const keys=["1","2","3","3h","4"],d={};keys.forEach(k=>d[k]=anDist(c,TONE_T[k]));d["0a"]=anDist(c,TONE_T["0a"]);d["0b"]=anDist(c,TONE_T["0b"]);
@@ -4520,11 +4557,14 @@ function tdStopAudio(){const it=tdCur();if(!it||!TD.rec)return;const a=auStop();
 function pcmFromB64(b64){try{const bin=atob(b64),n=bin.length>>1,out=new Float32Array(n);for(let i=0;i<n;i++){let v=bin.charCodeAt(2*i)|(bin.charCodeAt(2*i+1)<<8);if(v>=32768)v-=65536;out[i]=v/32768}return out}catch(e){return null}}
 function asrStatus(){try{return NATIVE&&NATIVE.asrStatus?JSON.parse(NATIVE.asrStatus()):null}catch(e){return null}}
 /* after a graded read-aloud result on the on-device engine: ask for the alignment, then score tones and pace */
+/* the syllables' finals in the tone model's spelling, for the ear's own-final read */
+function finalsOf(toks){try{const ck=chunkSentence(toks);return JSON.stringify(ck.syl.map(s=>{const c=csSyl(s.py);return c?c.fin:""}))}catch(e){return""}}
+function alignRequest(text,toks){if(NATIVE.hasEar&&toks){try{NATIVE.align(text,finalsOf(toks));return}catch(e){}}NATIVE.align(text)}
 function coachRequest(ctx,r){
   if(!NATIVE||!NATIVE.align||!heardX||!heardPcm||!ctx||!ctx.card||!ctx.card.toks)return;
   const text=ctx.card.toks.filter(t=>t.p).map(t=>t.h).join("");if(!(text.match(CJK)||[]).length)return;
   const p={ctx,r,text,pcm:heardPcm,x:heardX,t:Date.now()};pendingAlign=p;r.coach={pending:true};
-  try{NATIVE.align(text)}catch(e){pendingAlign=null;r.coach=null;return}
+  try{alignRequest(text,ctx.card.toks)}catch(e){pendingAlign=null;r.coach=null;return}
   setTimeout(()=>{if(pendingAlign===p)onAlign("")},6000);
 }
 function onAlign(json){
@@ -4542,21 +4582,22 @@ function coachFromAlign(p,al){
   const syls=chars.map(w=>{const a=Math.max(0,Math.round(w.a*100)),b=Math.min(fr.n,Math.round(w.b*100));const f0=[];for(let i=a;i<b;i++)if(vc.f0[i])f0.push(vc.f0[i]);return{a,b,ms:(b-a)*10,f0,cov:b>a?f0.length/(b-a):0}});markShort(syls);
   const spClip=anSpeaker(vc.f0),sp=anSpeakerMerge(spClip)||spClip;if(spClip)S.sp.f0=anSpeakerMerge(spClip);
   const surf=anSurface(ck.syl.map(s=>s.tone)).map(x=>x.s);
-  const tones=syls.map((s,k)=>{const v=anTone(s,surf[k],sp);s.ok=v.ok;s.contour=v.contour;return{k,ch:ck.syl[k].ch,exp:surf[k],ok:v.ok,closest:v.closest,word:ck.syl[k].ti!=null?p.ctx.card.toks[ck.syl[k].ti].h:"",ki:ck.syl[k].k}});
+  anRelAll(fr,vc,syls);
+  const tones=syls.map((s,k)=>{const v=anTone(s,surf[k],sp);s.ok=v.ok;s.contour=v.contour;return{k,ch:ck.syl[k].ch,exp:surf[k],ok:v.ok,closest:v.closest,margin:v.margin,word:ck.syl[k].ti!=null?p.ctx.card.toks[ck.syl[k].ti].h:"",ki:ck.syl[k].k}});
   // pauses: silences between characters ≥ 250 ms
   const pauses=[];al.words.forEach((w,i)=>{if(w.t&&/[一-鿿]/.test(w.t))return;const ms=Math.round((w.b-w.a)*1000);if(ms<250||i===0||i===al.words.length-1)return;const before=al.words.slice(0,i).filter(x=>x.t&&/[一-鿿]/.test(x.t)).length-1;if(before>=0&&before<ck.N-1)pauses.push({gap:before,ms,kind:ck.gaps.forbid.has(before)?"wrong":ck.gaps.allow.has(before)?"ok":"tol"})});
   const phon=syls.reduce((a,s)=>a+s.ms,0)/1000,ar=phon>0?ck.N/phon:0,pace=ar/modelAR();
   const half3=tones.filter(t=>t.exp==="3h"&&syls[t.k].contour&&(syls[t.k].contour[9]-Math.min(...syls[t.k].contour))>=0.9).map(t=>t.ch);
-  let seg=[],acOn=false;const ac=al.tone?acousticSyllables(al.tone,syls.map(s=>({a:s.a,b:s.b}))):null;if(ac){acOn=true;seg=acousticFuse(ac,ck,tones);tones.forEach((t,k)=>{syls[k].ok=t.ok})}
+  let seg=[],acOn=false;const ac=al.tone?acousticSyllables(al.tone,syls.map(s=>({a:s.a,b:s.b}))):null;if(ac||al.ear){acOn=true;seg=acousticFuse(ac,ck,tones,al.ear);tones.forEach((t,k)=>{syls[k].ok=t.ok})}
   return{src:"align",syls,surf,sp,ck,tones,pauses,ar,pace,half3,wrong:pauses.filter(x=>x.kind==="wrong").length,pcm:p.pcm,align:al,seg,ac:acOn,toks:p.ctx.card.toks};
 }
 function coachFromPcm(p,al){
   const fr=anFrames(p.pcm,AN.SR),vc=anVoice(fr);if(vc.first<0)return null;const ck=chunkSentence(p.ctx.card.toks);const syls=anSyllables(fr,vc,ck.N);if(syls.length<ck.N)return null;markShort(syls);
   const spClip=anSpeaker(vc.f0),sp=anSpeakerMerge(spClip)||spClip;if(spClip)S.sp.f0=anSpeakerMerge(spClip);
-  const surf=anSurface(ck.syl.map(s=>s.tone)).map(x=>x.s);
-  const tones=syls.map((s,k)=>{const v=anTone(s,surf[k],sp);s.ok=v.ok;s.contour=v.contour;return{k,ch:ck.syl[k].ch,exp:surf[k],ok:v.ok,closest:v.closest,word:ck.syl[k].ti!=null?p.ctx.card.toks[ck.syl[k].ti].h:"",ki:ck.syl[k].k}});
+  const surf=anSurface(ck.syl.map(s=>s.tone)).map(x=>x.s);anRelAll(fr,vc,syls);
+  const tones=syls.map((s,k)=>{const v=anTone(s,surf[k],sp);s.ok=v.ok;s.contour=v.contour;return{k,ch:ck.syl[k].ch,exp:surf[k],ok:v.ok,closest:v.closest,margin:v.margin,word:ck.syl[k].ti!=null?p.ctx.card.toks[ck.syl[k].ti].h:"",ki:ck.syl[k].k}});
   const m=cadenceMetrics(fr,vc,syls,ck,{sp,statement:true});
-  let seg=[],acOn=false;const ac=al&&al.tone?acousticSyllables(al.tone,syls.slice(0,ck.N).map(s=>({a:s.a,b:s.b}))):null;if(ac){acOn=true;seg=acousticFuse(ac,ck,tones);tones.forEach((t,k)=>{syls[k].ok=t.ok})}
+  let seg=[],acOn=false;const ac=al&&al.tone?acousticSyllables(al.tone,syls.slice(0,ck.N).map(s=>({a:s.a,b:s.b}))):null;if(ac||(al&&al.ear)){acOn=true;seg=acousticFuse(ac,ck,tones,al?al.ear:null);tones.forEach((t,k)=>{syls[k].ok=t.ok})}
   return{src:"pcm",syls,surf,sp,ck,tones,pauses:m.pauses,ar:m.ar,pace:m.pace,half3:m.half3.filter(h=>h.dip).map(h=>ck.syl[h.k].ch),wrong:m.wrong,pcm:p.pcm,align:al||null,seg,ac:acOn,toks:p.ctx.card.toks};
 }
 function storyCoachHTML(){
@@ -4602,11 +4643,12 @@ function jcBuild(){
   const cards=shuffle(CARDS.filter(c=>inLv(c)&&c.toks.every(t=>!t.p||/^[\u4e00-\u9fff]+$/.test(t.h)))).filter(c=>{const n=chunkSentence(c.toks).N;return n>=4&&n<=9}).slice(0,8);
   const items=[];const talkers=jcTalkers();
   cards.forEach((c,ci)=>{const ck=chunkSentence(c.toks),surf=anSurface(ck.syl.map(s=>s.tone)).map(x=>x.s),text=ck.syl.map(s=>s.ch).join("");
-    const tk=talkers[ci%talkers.length];items.push({id:"r"+ci,text,spoken:text,surf,N:ck.N,wrongAt:-1,talker:tk,cardId:c.id});
+    const fins=JSON.stringify(ck.syl.map(sy=>{const cs=csSyl(sy.py);return cs?cs.fin:""})),lex=ck.syl.map(sy=>sy.tone||0),pys=ck.syl.map(sy=>sy.py);
+    const tk=talkers[ci%talkers.length];items.push({id:"r"+ci,text,spoken:text,surf,fins,lex,pys,N:ck.N,wrongAt:-1,talker:tk,cardId:c.id});
     // a swapped syllable: pick one with an alternative whose tone differs from the expected surface tone (not a 3/3h ambiguity)
     const cand=ck.syl.map((sy,k)=>({k,sy})).filter(({k,sy})=>alt[sy.ch]&&alt[sy.ch].some(y=>String(pyTone(y[1]))!==surf[k].replace("h","").replace(/^0.$/,"0")&&!(surf[k]==="3h"&&pyTone(y[1])===3)));
     if(cand.length){const {k,sy}=cand[Math.floor(Math.random()*cand.length)];const ys=alt[sy.ch].filter(y=>String(pyTone(y[1]))!==surf[k].replace("h","").replace(/^0.$/,"0"));const y=ys[Math.floor(Math.random()*ys.length)];
-      const chars=ck.syl.map(s=>s.ch);chars[k]=y[0];items.push({id:"w"+ci,text,spoken:chars.join(""),surf,N:ck.N,wrongAt:k,wrongTone:String(pyTone(y[1])),swap:sy.ch+"→"+y[0],talker:talkers[(ci+1)%talkers.length],cardId:c.id})}});
+      const chars=ck.syl.map(s=>s.ch);chars[k]=y[0];items.push({id:"w"+ci,text,spoken:chars.join(""),surf,fins,lex,pys,N:ck.N,wrongAt:k,wrongTone:String(pyTone(y[1])).replace("5","0"),swap:sy.ch+"→"+y[0],talker:talkers[(ci+1)%talkers.length],cardId:c.id})}});
   return items;
 }
 function jcStart(){
@@ -4624,7 +4666,7 @@ function jcSynth(val){
   if(o.error||!o.pcm){JC.res.push({it,fail:o.error||"no audio"});JC.i++;renderJudgeCheck();jcNext();return}
   const pcm=pcmFromB64(o.pcm);it.pcm=pcm;
   const st=asrStatus();
-  if(st&&st.fa&&NATIVE.align){pendingAlign={jc:true,it,pcm};JC.timer=setTimeout(()=>{if(pendingAlign&&pendingAlign.jc&&pendingAlign.it===it){pendingAlign=null;jcJudge(it,pcm,null)}},8000);try{NATIVE.align(it.text)}catch(e){pendingAlign=null;jcJudge(it,pcm,null)}}
+  if(st&&st.fa&&NATIVE.align){pendingAlign={jc:true,it,pcm};JC.timer=setTimeout(()=>{if(pendingAlign&&pendingAlign.jc&&pendingAlign.it===it){pendingAlign=null;jcJudge(it,pcm,null)}},8000);try{if(NATIVE.hasEar)NATIVE.align(it.text,it.fins||"");else NATIVE.align(it.text)}catch(e){pendingAlign=null;jcJudge(it,pcm,null)}}
   else jcJudge(it,pcm,null);
 }
 function jcAlign(json){const p=pendingAlign;pendingAlign=null;clearTimeout(JC&&JC.timer);let al=null;try{al=json?JSON.parse(json):null}catch(e){}jcJudge(p.it,p.pcm,al&&al.words&&al.words.length?al:null)}
@@ -4634,21 +4676,23 @@ function jcJudge(it,pcm,al){
   const fr=anFrames(pcm,AN.SR),vc=anVoice(fr);let syls=null,how="energy";
   if(al){const chars=al.words.filter(w=>w.t&&/[一-鿿]/.test(w.t));if(chars.length===it.N){how="aligner";syls=chars.map(w=>{const a=Math.max(0,Math.round(w.a*100)),b=Math.min(fr.n,Math.round(w.b*100));const f0=[];for(let i=a;i<b;i++)if(vc.f0[i])f0.push(vc.f0[i]);return{a,b,ms:(b-a)*10,f0,cov:b>a?f0.length/(b-a):0}})}}
   if(!syls){if(vc.first<0){JC.res.push({it,fail:"silent"});JC.i++;renderJudgeCheck();jcNext();return}syls=anSyllables(fr,vc,it.N);if(syls.length<it.N){JC.res.push({it,fail:"segmentation ("+syls.length+" of "+it.N+")"});JC.i++;renderJudgeCheck();jcNext();return}}
-  markShort(syls);const sp=anSpeaker(vc.f0)||S.sp.f0;const v=syls.map((sy,k)=>{const r=anTone(sy,it.surf[k],sp);sy.ok=r.ok;sy.contour=r.contour;sy.closest=r.closest;return r});
+  markShort(syls);anRelAll(fr,vc,syls);const sp=anSpeaker(vc.f0)||S.sp.f0;const v=syls.map((sy,k)=>{const r=anTone(sy,it.surf[k],sp);sy.ok=r.ok;sy.contour=r.contour;sy.closest=r.closest;return r});
   let ear=null;if(al&&al.tone){try{const ac=acousticSyllables(al.tone,syls.map(s=>({a:s.a,b:s.b})));ear=ac?ac.map(x=>x?{t:x.t,conf:x.conf,margin:x.margin}:null):null}catch(e){}}
-  JC.res.push({it,v,how,ear,sp,syls});
+  /* the fused verdict — what a reading actually gets — when the ear's own-final posteriors came back */
+  let fused=null;if(al&&al.ear&&al.ear.length){const tones=v.map((r,k)=>({k,exp:it.surf[k],ok:r.ok,closest:r.closest,margin:r.margin}));try{acousticFuse(null,{syl:it.lex.map((t,k)=>({tone:t,py:it.pys[k],ch:it.text[k]}))},tones,al.ear);fused=tones.map(t=>({ok:t.ok,closest:t.closest,note:t.note,ac:t.ac}))}catch(e){fused=null}}
+  JC.res.push({it,v,how,ear,sp,syls,fused});
   // keep it in the Speech lab as ground truth for calibration
-  try{const L=labLoad();L.clips.push({id:"jc"+Date.now().toString(36)+it.id,t:new Date().toISOString(),src:"jc",reason:it.wrongAt>=0?"tts-wrong":"tts-right",wrongAt:it.wrongAt,wrongTone:it.wrongTone||null,swap:it.swap||null,spoken:it.spoken,page:PAGE_VERSION,sr:AN.SR,dur:+(pcm.length/AN.SR).toFixed(2),talker:it.talker,text:it.text,chars:[...it.text],surf:it.surf,syls:syls.map(labSyl),tones:v.map((r,k)=>({ch:it.text[k],exp:it.surf[k],ok:r.ok,closest:r.closest})),ear,how,sp,align:al||null,wav:pcmToB64(pcm)});labStore()}catch(e){}
+  try{const L=labLoad();L.clips.push({id:"jc"+Date.now().toString(36)+it.id,t:new Date().toISOString(),src:"jc",reason:it.wrongAt>=0?"tts-wrong":"tts-right",wrongAt:it.wrongAt,wrongTone:it.wrongTone||null,swap:it.swap||null,spoken:it.spoken,page:PAGE_VERSION,sr:AN.SR,dur:+(pcm.length/AN.SR).toFixed(2),talker:it.talker,text:it.text,chars:[...it.text],surf:it.surf,pys:it.pys||null,syls:syls.map(labSyl),tones:(fused||v).map((r,k)=>({ch:it.text[k],exp:it.surf[k],ok:r.ok,closest:r.closest})),pitch:v.map(r=>({ok:r.ok,closest:r.closest,margin:r.margin})),ear,how,sp,align:al||null,wav:pcmToB64(pcm)});labStore()}catch(e){}
   JC.i++;renderJudgeCheck();jcNext();
 }
 function jcFinish(){if(!JC)return;JC.busy=false;JC.done=true;const r=jcSummary();if(r){wkLog("jc:n");S.jc={day:today(),ta:r.ta,fa:r.fa,n:r.nRight,nw:r.nWrong,bias:r.bias.slice(0,3)};save()}renderJudgeCheck();renderLabRow()}
-function jcSummary(){
+function jcSummary(mode){
   if(!JC)return null;const judged=JC.res.filter(x=>x.v);if(!judged.length)return null;
   const per={};let okR=0,nR=0,unR=0,caught=0,nW=0,missW=0,nRight=0,nWrong=0;const bias={};
-  judged.forEach(x=>{const it=x.it;if(it.wrongAt<0){nRight++;x.v.forEach((r,k)=>{const e=it.surf[k].replace("h","").replace(/^0.$/,"0");per[e]=per[e]||{n:0,ok:0,no:0,un:0};per[e].n++;nR++;if(r.ok===true){per[e].ok++;okR++}else if(r.ok===false){per[e].no++;if(r.closest){const key=e+">"+r.closest;bias[key]=(bias[key]||0)+1}}else{per[e].un++;unR++}})}
-    else{nWrong++;const r=x.v[it.wrongAt];nW++;if(r.ok===false)caught++;else if(r.ok===true)missW++}});
+  judged.forEach(x=>{const it=x.it;const vv=mode==="pitch"?x.v:(x.fused||x.v);if(it.wrongAt<0){nRight++;vv.forEach((r,k)=>{const e=it.surf[k].replace("h","").replace(/^0.$/,"0");per[e]=per[e]||{n:0,ok:0,no:0,un:0};per[e].n++;nR++;if(r.ok===true){per[e].ok++;okR++}else if(r.ok===false){per[e].no++;if(r.closest){const key=e+">"+r.closest;bias[key]=(bias[key]||0)+1}}else{per[e].un++;unR++}})}
+    else{nWrong++;const r=vv[it.wrongAt];nW++;if(r.ok===false)caught++;else if(r.ok===true)missW++}});
   const biasList=Object.entries(bias).sort((a,b)=>b[1]-a[1]).map(([k,n])=>({k,n}));
-  return{ta:nR?okR/nR:0,un:nR?unR/nR:0,fa:nW?missW/nW:0,caught:nW?caught/nW:0,nR,nW,nRight,nWrong,per,bias:biasList,failed:JC.res.filter(x=>x.fail).length};
+  return{ta:nR?okR/nR:0,un:nR?unR/nR:0,fa:nW?missW/nW:0,caught:nW?caught/nW:0,nR,nW,nRight,nWrong,per,bias:biasList,failed:JC.res.filter(x=>x.fail).length,fused:judged.some(x=>x.fused)};
 }
 function renderJudgeCheck(){
   const row=$("jcRow");if(!row)return;const can=!!NATIVE&&typeof NATIVE.synthToPcm==="function"&&canSpeak();row.hidden=!can;if(!can)return;
@@ -4661,7 +4705,8 @@ function renderJudgeCheck(){
   const total=JC.items.length,done=JC.res.length;
   if(JC.busy){msg.textContent="Checking "+(done+1)+" of "+total+" — "+(JC.items[JC.i]?JC.items[JC.i].spoken:"")+(JC.items[JC.i]&&JC.items[JC.i].wrongAt>=0?" (swapped "+JC.items[JC.i].swap+")":"");rep.innerHTML=`<progress max="${total}" value="${done}" style="width:100%"></progress>`;return}
   const r=jcSummary();if(JC.err||!r){msg.textContent=JC.err||"Nothing could be judged — "+(JC.res[0]&&JC.res[0].fail?JC.res[0].fail:"no audio came back")+".";rep.innerHTML="";return}
-  msg.textContent=`Correct sentences: ${Math.round(100*r.ta)}% of ${r.nR} syllables accepted, ${Math.round(100*r.un)}% left unclear. Swapped tones: ${Math.round(100*r.caught)}% of ${r.nW} caught, ${Math.round(100*r.fa)}% let through.${r.failed?" "+r.failed+" item"+(r.failed>1?"s":"")+" couldn't be judged.":""}`;
+  const rp=r.fused?jcSummary("pitch"):null;
+  msg.textContent=`Correct sentences: ${Math.round(100*r.ta)}% of ${r.nR} syllables accepted, ${Math.round(100*r.un)}% left unclear. Swapped tones: ${Math.round(100*r.caught)}% of ${r.nW} caught, ${Math.round(100*r.fa)}% let through.${r.failed?" "+r.failed+" item"+(r.failed>1?"s":"")+" couldn't be judged.":""}${rp?` (Ear and pitch together — what a reading gets. Pitch alone: ${Math.round(100*rp.ta)}% accepted, ${Math.round(100*rp.caught)}% caught.)`:" (Pitch judge alone — the ear's own-final read needs app 2.11.)"}`;
   const aligner=JC.res.some(x=>x.how==="aligner");
   rep.innerHTML=`<table class="tbl" style="width:100%;font-size:14px"><tr><th style="text-align:left">tone</th><th>syllables</th><th>ok</th><th>wrong</th><th>unclear</th></tr>${Object.entries(r.per).sort().map(([t,x])=>`<tr><td>${t==="0"?"neutral":t}</td><td style="text-align:center">${x.n}</td><td style="text-align:center">${Math.round(100*x.ok/x.n)}%</td><td style="text-align:center">${Math.round(100*x.no/x.n)}%</td><td style="text-align:center">${Math.round(100*x.un/x.n)}%</td></tr>`).join("")}</table>
     ${r.bias.length?`<p class="hint" style="text-align:left">Where correct syllables were rejected: ${r.bias.slice(0,4).map(b=>b.k.replace(">"," heard as ")+" ×"+b.n).join(", ")}.</p>`:""}
@@ -4910,9 +4955,30 @@ function acousticSyllables(tn,ivs){
     return{t:best+1,conf:+conf.toFixed(2),margin:+margin.toFixed(2),ini,fin}});
 }
 /* fuse with the pitch verdicts; tones[k].ok / closest may change, seg lists initial/final substitutions */
-function acousticFuse(ac,ck,tones){
+/* the ear's verdict from its posterior over the syllable's own five tones [t1,t2,t3,t4,neutral] */
+function earVerdict(q,exp,nextExp){
+  if(!q||q.length<5)return{ok:null};const n=exp.replace("h","").replace(/^0.$/,"0"),ei=n==="0"?4:(+n)-1;let pe=q[ei];
+  if(n==="2"&&String(nextExp||"").startsWith("3"))pe=Math.max(pe,q[2]);   // 3-3 sandhi may still sound like a third tone
+  let best=0;for(let i=1;i<5;i++)if(q[i]>q[best])best=i;const pb=q[best];
+  const t=best===4?"0":String(best+1);
+  if(pe>=TONE_P.earOk||best===ei||pb-pe<=TONE_P.earTie)return{ok:true,pe,pb,t};
+  if(pb>=TONE_P.earNo&&pe<=TONE_P.earLow)return{ok:false,pe,pb,t};
+  return{ok:null,pe,pb,t};
+}
+function acousticFuse(ac,ck,tones,ear){
   const seg=[];
-  tones.forEach((t,k)=>{const a=ac[k];if(!a)return;const lex=ck.syl[k].tone||0;const expT=lex===0?5:lex;t.ac={t:a.t,conf:a.conf};
+  if(ear&&ear.length){ /* own-final posteriors (app 2.10+): the ear decides, the pitch judge only breaks ties and never flags alone unless clear-cut */
+    tones.forEach((t,k)=>{const q=ear[k];if(!q)return;const e=earVerdict(q,t.exp,tones[k+1]?tones[k+1].exp:"");t.ac={t:e.t,conf:e.pb,q,pe:e.pe};const neutral=t.exp.startsWith("0");const pitch=t.ok,pm=t.margin;
+      if(e.ok===true){t.ok=true;t.note=pitch===false?"pitch disagreed, ear accepted":null}
+      else if(e.ok===false){if(pitch===true){t.ok=null;t.note="pitch and ear disagree"}else if(neutral&&pitch!==false){t.ok=null;t.note="ear doubts the neutral tone"}else{t.ok=false;t.closest=e.t;t.note="ear heard "+(e.t==="0"?"neutral":"tone "+e.t)}}
+      else{if(pitch===false&&!(pm>TONE_P.relStrong)){t.ok=null;t.note="pitch unsure, ear unsure"}}});
+  }
+  tones.forEach((t,k)=>{const a=ac&&ac[k];if(!a)return;const lex=ck.syl[k].tone||0;const expT=lex===0?5:lex;if(!ear||!ear[k])t.ac={t:a.t,conf:a.conf};
+    if(ear&&ear[k]){const cs=csSyl(ck.syl[k].py);if(!cs)return;
+      if(a.ini&&cs.ini&&a.ini.tok!==cs.ini&&a.ini.p>=0.6)seg.push({k,ch:ck.syl[k].ch,kind:"ini",exp:cs.ini,got:a.ini.tok,py:csToPy(a.ini.tok,cs.fin,lex||5)});
+      else if(a.ini&&!cs.ini&&a.ini.p>=0.75&&a.ini.ov>=4)seg.push({k,ch:ck.syl[k].ch,kind:"ini",exp:"",got:a.ini.tok,py:csToPy(a.ini.tok,cs.fin,lex||5)});
+      if(a.fin&&cs.fin&&a.fin.tok!==cs.fin&&a.fin.p>=0.6&&a.fin.ov>=5&&!(cs.er))seg.push({k,ch:ck.syl[k].ch,kind:"fin",exp:cs.fin,got:a.fin.tok,py:csToPy(cs.ini,a.fin.tok,lex||5)});
+      return}
     const sandhi=lex===3&&t.exp==="2";const match=a.t===expT||(sandhi&&a.t===2);
     const strong=a.conf>=0.6&&a.margin>=0.25;
     if(t.ok===true){if(strong&&!match&&a.conf>=0.8){t.ok=null;t.note="pitch and ear disagree"}}
