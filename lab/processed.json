@@ -1,1 +1,20 @@
-{"files":{},"runs":[]}
+{
+ "files": {
+  "2026-12-01-qjbgpz-export.json": {
+   "processed": "2026-12-01T08:10:00Z",
+   "clips": 50,
+   "by": "session",
+   "result": "fusion rules retuned on main (page 31); thresholds unchanged"
+  }
+ },
+ "runs": [
+  {
+   "at": "2026-12-01T08:10:00Z",
+   "files": [
+    "2026-12-01-qjbgpz-export.json"
+   ],
+   "clips": 50,
+   "outcome": "rules changed in page 31 (4b61397); sweep hint only (cost 223.25 → 218.25), thresholds kept"
+  }
+ ]
+}
