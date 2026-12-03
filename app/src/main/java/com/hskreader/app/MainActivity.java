@@ -111,6 +111,9 @@ public class MainActivity extends Activity {
     private String latestApkUrl = "", latestApkName = "";
     private long latestApkCode = 0;
     private static final int REQ_NOTIFY = 13;
+    private static final int REQ_DRIVE = 14;
+    private String pendingDrive;
+    private void driveLaunch(String json) { try { DriveService.start(this, json); } catch (Exception e) { emit("drive", "error:" + (e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage())); } }
     private static java.lang.ref.WeakReference<MainActivity> CURRENT = new java.lang.ref.WeakReference<>(null);
     static MainActivity current() { return CURRENT.get(); }
     void installStatus(int status, String message) { if (updater != null) updater.onInstallStatus(status, message); }
@@ -446,8 +449,16 @@ public class MainActivity extends Activity {
                     if (ttsOk) { bridge.synthToPcm("selftest", "你好", 1.0f, 1.0f, ""); for (int i = 0; i < 60 && lastSynth == null; i++) Thread.sleep(250); }
                     o.put("synth", ttsOk ? (lastSynth == null ? "timeout" : lastSynth) : "no Chinese voice");
                 }
+                if (getIntent() != null && getIntent().getBooleanExtra("drive", false)) {
+                    // drive mode: a three-step script through the foreground service must reach "done" (not gated on a Chinese voice: steps without one are timed instead)
+                    for (int k = 0; k < 40 && !ttsOk; k++) Thread.sleep(250);
+                    runOnUiThread(() -> DriveService.start(this, "{\"steps\":[{\"t\":\"say\",\"lang\":\"zh\",\"text\":\"你好\",\"item\":0},{\"t\":\"pause\",\"ms\":300,\"listen\":null,\"item\":0},{\"t\":\"say\",\"lang\":\"en\",\"text\":\"Done.\",\"item\":1}],\"rate\":1,\"title\":\"self-test\"}"));
+                    String st = "timeout";
+                    for (int k = 0; k < 160; k++) { Thread.sleep(250); String s = DriveService.stateJson(this); if (s != null && s.contains("\"done\":true")) { st = s; break; } }
+                    o.put("drive", st); o.put("driveOk", !st.equals("timeout"));
+                }
                 boolean updOk = !o.has("apkDownload") || (o.optString("apkDownload").equals("dlok") && o.optLong("apkCode") == o.optLong("versionJson") && o.optBoolean("reminderNextOk"));
-                o.put("ok", o.optBoolean("sherpaLib") && o.optBoolean("ort") && updOk && (!withModels || (o.optBoolean("loaded") && o.optBoolean("alignHasWords") && o.optBoolean("alignHasTone"))));
+                o.put("ok", o.optBoolean("sherpaLib") && o.optBoolean("ort") && updOk && (!o.has("drive") || o.optBoolean("driveOk")) && (!withModels || (o.optBoolean("loaded") && o.optBoolean("alignHasWords") && o.optBoolean("alignHasTone"))));
             } catch (Throwable t) { try { o.put("ok", false); o.put("error", String.valueOf(t)); } catch (Exception ignored) { } }
             Log.i("HSK-SELFTEST", "result " + o);
             Log.i("HSK-SELFTEST", "end");
@@ -740,6 +751,25 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** Drive mode (app 2.12): the page's listen-and-repeat script runs in DriveService, a foreground media service (see there). */
+        @JavascriptInterface public void driveStart(String json) {
+            runOnUiThread(() -> {
+                // the lock-screen controls ride on the service's notification, and listening in the pauses needs the microphone: ask once, then start
+                List<String> need = new ArrayList<>();
+                if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) need.add("android.permission.POST_NOTIFICATIONS");
+                if (json != null && json.contains("\"listen\":\"") && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) need.add(Manifest.permission.RECORD_AUDIO);
+                if (!need.isEmpty()) { pendingDrive = json; requestPermissions(need.toArray(new String[0]), REQ_DRIVE); return; }
+                driveLaunch(json);
+            });
+        }
+        @JavascriptInterface public void drivePause() { DriveService.send(MainActivity.this, DriveService.ACTION_PAUSE); }
+        @JavascriptInterface public void driveResume() { DriveService.send(MainActivity.this, DriveService.ACTION_RESUME); }
+        @JavascriptInterface public void driveSkip() { DriveService.send(MainActivity.this, DriveService.ACTION_SKIP); }
+        @JavascriptInterface public void driveRepeat() { DriveService.send(MainActivity.this, DriveService.ACTION_REPEAT); }
+        @JavascriptInterface public void driveStop() { DriveService.send(MainActivity.this, DriveService.ACTION_STOP); }
+        @JavascriptInterface public String driveState() { return DriveService.stateJson(MainActivity.this); }
+        @JavascriptInterface public void driveClear() { DriveService.clear(MainActivity.this); }
+
         /** Voice picker: list Chinese voices, choose one (empty = engine default). Remembered across launches. */
         @JavascriptInterface public String voices() { return voicesJson(); }
         @JavascriptInterface public boolean setVoice(String name) {
@@ -891,6 +921,7 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int code, String[] perms, int[] results) {
         if (code == REQ_NOTIFY) { emit("remind", Reminder.status(this)); return; }
+        if (code == REQ_DRIVE) { String j = pendingDrive; pendingDrive = null; if (j != null) driveLaunch(j); return; }   // whatever was granted: the service copes without either
         if (code != REQ_MIC) return;
         boolean ok = results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
         if (ok && pendingListen) beginListening();
@@ -1173,6 +1204,7 @@ public class MainActivity extends Activity {
         runOnUiThread(() -> { if (web != null) web.evaluateJavascript(js, null); });
     }
 
+    void emitDrive(String value) { emit("drive", value); }
     private void emit(String name, String value) {
         Log.i("HSK", name + " " + value);
         final String js = "window.__nativeEvent&&window.__nativeEvent(" + JSONObject.quote(name) + "," + JSONObject.quote(value) + ")";

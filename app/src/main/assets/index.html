@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="hsk-page-version" content="31">
+<meta name="hsk-page-version" content="32">
 <title>HSK Reading SRS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Manrope:wght@400;600;700&display=swap">
@@ -28,6 +28,8 @@ header{background:var(--band);color:#fff;padding:10px max(4vw,12px) 0}
 .seal{width:32px;height:32px;border:2px solid #fff;border-radius:6px;display:grid;place-items:center;font:700 18px "Noto Serif SC","Noto Serif CJK SC",serif;flex:none}
 h1{font-size:17px;line-height:1.1;margin:0;flex:1}
 .sync{font-size:12px;opacity:.8}
+.drv .phr{font-size:clamp(26px,8.5vw,40px);font-weight:600;line-height:1.3;margin:10px 0 2px;overflow-wrap:anywhere}.drv .pyl{font-size:18px;color:var(--mute)}.drv .enl{font-size:17px;margin-top:6px}.drv .stage{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin-top:14px;min-height:18px}.drv .stage.you{color:var(--amber)}
+.drv .big3{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.drv .big3 .btn{min-height:64px;font-size:19px}.drv .big3 .wide{grid-column:1/-1}.drv .heard{font-size:15px;color:var(--mute);margin-top:10px;min-height:20px}
 .gear{margin-left:auto;color:#fff;opacity:.85;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;flex:none}.gear:hover,.gear.on{opacity:1;background:rgba(255,255,255,.14)}
 @media (max-width:420px){.sync{display:none}}
 nav{max-width:640px;margin:8px auto 0;display:flex;gap:2px}
@@ -320,6 +322,7 @@ select#voiceSel,input#remTime{max-width:200px;font:inherit;padding:8px 10px;bord
     <div class="set"><span>Start over</span><button class="btn" id="reset">Reset progress</button></div>
     <p class="note"><span id="noteN">Graded sentences and stories for HSK 1–6</span>, all written for this app. Every word you look up, in a sentence or a story, joins your word review. Words you read without help count as a successful review. Read each sentence aloud: speech accuracy compares what the recognizer heard against the sentence, character by character. Vocabulary counts the words you read without tapping for help. Speech grading needs a microphone the page can use, such as Chrome on a computer or Android, or the Claude desktop app. Progress is synced to your Claude account when available.</p>
   </section>
+  <section id="drive" hidden></section>
   <section id="prog" hidden>
     <h2 style="margin-top:0">Reading</h2>
     <div class="stats" id="stats"></div>
@@ -1848,6 +1851,7 @@ window.__nativeEvent=(name,val)=>{
   else if(name==="dark"){applyTheme()}
   else if(name==="update"){updState=val;renderUpdate()}
   else if(name==="remind"){renderReminder(val)}
+  else if(name==="drive"){driveEvent(val)}
   else if(name==="backup"){const m=$("fileBkMsg");if(m){m.hidden=false;m.textContent=val}}
   else if(name==="export"){const m=$("labMsg");if(m){m.hidden=false;m.textContent=val}}
   else if(name==="restore"){let ok=false;try{ok=adoptState(JSON.parse(val))}catch(err){ok=false}if(ok){const m=$("fileBkMsg");if(m){m.hidden=false;m.textContent="Progress restored from the file."}}else{const m=$("fileBkMsg");if(m){m.hidden=false;m.textContent="That file isn't an HSK Reader backup."}}}
@@ -5524,6 +5528,173 @@ document.addEventListener("keydown",e=>{
   else if(revealed&&!listening&&"1234".includes(e.key))rate(+e.key-1);
   else if(e.key==="Escape")closeSheet();
 });
+/* ---------- Drive mode: hands-free listen-and-repeat, Pimsleur-style (page 32 / app 2.12) ----------
+   A session is a script of "say" and "pause" steps built from the Hear deck: new phrases are introduced with a backward
+   build-up (last word, last two words, …, the whole phrase), then asked for again at expanding gaps (1, 3, 7, 14 items
+   later); phrases due for review are asked once and once more a few items on. English prompts ("How do you say: …") are
+   optional, and so is listening: with it on, the phone's recognizer hears the pause after each prompt and the result
+   grades the Hear deck. On Android the script runs in a foreground service, so it keeps going with the screen off and
+   pause / repeat / skip work from the lock screen and the car's buttons; on the web the page itself speaks and the tab
+   must stay open. */
+const DRIVE_KEY="hsk-drive-v1";   // the running session's script, so a reloaded page can show it while the service runs it
+let DR=null,drTimer=null,drTick=null;
+function driveCfg(){return S.set.drive||(S.set.drive={min:15,en:true,listen:true,fresh:true,slow:false})}
+const drWords=c=>c.toks.filter(t=>t.p);
+function driveChunks(c){const w=drWords(c).map(t=>t.h),n=w.length;if(n<2)return[];const ks=n<=4?[...Array(n-1)].map((_,i)=>i+1):[1,2,Math.ceil(n/2)];return[...new Set(ks)].filter(k=>k<n).map(k=>w.slice(n-k).join(""))}
+const drSayMs=(text,lang)=>lang==="en"?500+70*text.length:600+380*[...text].filter(ch=>/[一-鿿]/.test(ch)).length;
+const drPauseMs=text=>Math.max(2500,Math.min(8000,Math.round(1200+1.5*drSayMs(text,"zh"))));
+function driveSteps(it,cfg){
+  const c=it.c,zh=c?zhText(c):"",en=c?(c.en||"").replace(/\s+/g," ").trim():"",out=[];
+  const say=(lang,text)=>out.push({t:"say",lang,text});const pause=(listen,text)=>out.push({t:"pause",ms:drPauseMs(text||zh),listen:listen&&cfg.listen?zh:null});
+  if(it.kind==="start"){say("en",`HSK Reader. ${it.n} phrases, about ${it.min} minutes. Listen, then say each phrase in the pauses.`);if(!cfg.en)out.length=0;say("zh","我们开始吧。")}
+  else if(it.kind==="end"){say("zh","今天就到这里。");if(cfg.en)say("en","That's the end of this session.")}
+  else if(it.kind==="intro"){
+    if(cfg.en&&en)say("en",en);
+    say("zh",zh);
+    driveChunks(c).forEach(ch=>{say("zh",ch);pause(false,ch)});
+    say("zh",zh);pause(false);
+    say("zh",zh);pause(true);
+    if(cfg.en&&en){say("en","How do you say: "+en);pause(true);say("zh",zh);pause(false)}
+  }else{ /* recall / review */
+    if(cfg.en&&en){say("en","How do you say: "+en);pause(true);say("zh",zh);if(it.n<2)pause(false)}
+    else{say("zh",zh);pause(true);if(it.n<2){say("zh",zh);pause(false)}}
+  }
+  out.forEach(s=>{s.item=it.i;if(c)s.id=c.id});return out;
+}
+function drivePlan(cfg){
+  const t=today(),budget=cfg.min*60000,GAPS=[1,3,7,14];
+  const due=CARDS.filter(c=>inLv(c)&&S.lc[c.id]&&S.lc[c.id].due<=t&&!isLeech(S.lc[c.id])).sort((a,b)=>S.lc[a.id].due-S.lc[b.id].due);
+  const freshAll=cfg.fresh?CARDS.filter(c=>inLv(c)&&!S.lc[c.id]):[];
+  const cost=it=>driveSteps(it,cfg).reduce((a,s)=>a+(s.t==="say"?drSayMs(s.text,s.lang):s.ms),0);
+  /* reviews first: as many due phrases as fit in ~60% of the time (each with one follow-up); new phrases take what is left, a few per quarter hour at most */
+  let revMs=0;const revs=[];for(const c of due){const m=cost({c,kind:"review",n:0})+cost({c,kind:"recall",n:GAPS.length-1});if(revMs+m>budget*0.6&&revs.length)break;revMs+=m;revs.push(c)}
+  const newCost=c=>cost({c,kind:"intro",n:0})+cost({c,kind:"recall",n:0})+cost({c,kind:"recall",n:1})+2*cost({c,kind:"recall",n:3});
+  let newMs=0;const news=[];const maxNew=Math.min(lNewLeft(),Math.max(1,Math.round(cfg.min/3)));
+  for(const c of freshAll){if(news.length>=maxNew)break;const m=newCost(c);if(revMs+newMs+m>budget&&news.length)break;if(revMs+newMs+m>budget*1.15)break;newMs+=m;news.push(c)}
+  const items=[],pending=[];let est=0;const nRev=revs.length,nNew=news.length,spacing=nNew?Math.max(2,Math.round((nRev*2+nNew*4)/nNew)):0;
+  const push=it=>{it.i=items.length;it.steps=driveSteps(it,cfg);it.ms=it.steps.reduce((a,s)=>a+(s.t==="say"?drSayMs(s.text,s.lang):s.ms),0);items.push(it);est+=it.ms;return it};
+  for(let guard=0;guard<600;guard++){
+    const i=items.length,k=pending.findIndex(p=>p.at<=i);
+    if(k>=0){const p=pending.splice(k,1)[0];push({c:p.c,kind:"recall",n:p.n});if(p.n+1<GAPS.length&&est<budget)pending.push({c:p.c,at:items.length+GAPS[p.n+1],n:p.n+1});continue}
+    const introsDone=nNew-news.length;
+    const wantNew=news.length&&(!revs.length||introsDone*spacing<=i);
+    if(wantNew){const c=news.shift();push({c,kind:"intro",n:0});pending.push({c,at:items.length+GAPS[0],n:0});continue}
+    if(revs.length){const c=revs.shift();push({c,kind:"review",n:0});pending.push({c,at:items.length+4,n:GAPS.length-1});continue}
+    if(pending.length){pending.sort((a,b)=>a.at-b.at);const p=pending.shift();push({c:p.c,kind:"recall",n:p.n});continue}
+    break;
+  }
+  const phrases=new Set(items.map(x=>x.c.id)).size;
+  if(items.length){items.unshift({c:null,kind:"start",n:phrases,min:Math.max(1,Math.round(est/60000))});items.push({c:null,kind:"end"});items.forEach((it,i)=>{it.i=i;it.steps=driveSteps(it,cfg);it.steps.forEach(s=>s.item=i)})}
+  return{items,est,phrases,revN:nRev,newN:nNew,due:due.length,fresh:freshAll.length};
+}
+function driveScript(plan){const steps=[];plan.items.forEach(it=>it.steps.forEach(s=>steps.push(s)));return steps}
+function driveStart(){
+  const cfg=driveCfg(),plan=drivePlan(cfg);if(!plan.items.length){renderDrive("Nothing to practise at this level yet — read or listen to a few sentences first.");return}
+  const script=driveScript(plan);
+  DR={script,items:plan.items.map(it=>({id:it.c?it.c.id:null,kind:it.kind,n:it.n,ms:it.ms||0})),i:0,state:"running",t0:Date.now(),cfg:Object.assign({},cfg),heard:{},applied:{},est:plan.est,native:!!(NATIVE&&NATIVE.driveStart)};
+  try{localStorage.setItem(DRIVE_KEY,JSON.stringify({t0:DR.t0,script,items:DR.items,cfg:DR.cfg,est:DR.est}))}catch(e){}
+  if(DR.native){try{NATIVE.driveStart(JSON.stringify({steps:script,rate:+(baseRate()*(cfg.slow?0.85:1)).toFixed(2),title:"HSK Reader · driving session"}))}catch(e){DR.native=false}}
+  if(!DR.native)driveWebStep();
+  driveTickStart();renderDrive();
+}
+function driveTickStart(){clearInterval(drTick);drTick=setInterval(()=>{if(DR&&DR.state==="running"&&!$("drive").hidden)renderDriveStatus()},1000)}
+function driveItemOf(i){const s=DR&&DR.script[i];return s?DR.items[s.item]:null}
+function driveLeftMs(){if(!DR)return 0;let ms=0;for(let k=DR.i;k<DR.script.length;k++){const s=DR.script[k];ms+=s.t==="say"?drSayMs(s.text,s.lang):s.ms}return ms}
+/* web runner: the page speaks (zh in the chosen voice, en in the browser's English voice) and times the pauses itself */
+function driveWebStep(){
+  if(!DR||DR.state!=="running"||DR.native)return;const s=DR.script[DR.i];if(!s){driveFinish();return}
+  renderDrive();
+  if(s.t==="pause"){drTimer=setTimeout(()=>{if(!DR||DR.state!=="running")return;DR.i++;driveWebStep()},s.ms);return}
+  const next=()=>{if(!DR||DR.state!=="running")return;DR.i++;driveWebStep()};
+  if(s.lang==="en"&&"speechSynthesis" in window){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s.text);u.lang="en-US";u.rate=1;const vs=speechSynthesis.getVoices(),v=vs.find(v=>/^en[-_]US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang));if(v)u.voice=v;let done=false;const fin=()=>{if(done)return;done=true;clearTimeout(drTimer);next()};u.onend=fin;u.onerror=fin;drTimer=setTimeout(fin,drSayMs(s.text,"en")+1500);speechSynthesis.speak(u)}catch(e){drTimer=setTimeout(next,drSayMs(s.text,"en"))}return}
+  if(s.lang==="en"){drTimer=setTimeout(next,Math.min(drSayMs(s.text,"en"),2500));return}
+  speakThen(s.text,next);
+}
+function drivePauseToggle(){if(!DR)return;if(DR.state==="running"){DR.state="paused";if(DR.native){try{NATIVE.drivePause()}catch(e){}}else{clearTimeout(drTimer);stopSpeech()}}
+  else if(DR.state==="paused"){DR.state="running";if(DR.native){try{NATIVE.driveResume()}catch(e){}}else driveWebStep()}renderDrive()}
+function driveJump(dir){if(!DR)return;const it=DR.script[DR.i]?DR.script[DR.i].item:DR.items.length;let target;
+  if(dir>0){target=DR.script.findIndex(s=>s.item>it);if(target<0)target=DR.script.length}else{const first=DR.script.findIndex(s=>s.item===it);target=Math.max(0,first)}
+  if(DR.native){try{if(dir>0)NATIVE.driveSkip();else NATIVE.driveRepeat()}catch(e){}DR.i=target;renderDrive();return}
+  clearTimeout(drTimer);stopSpeech();DR.i=target;if(DR.state==="running")driveWebStep();else renderDrive()}
+function driveStop(){if(!DR)return;if(DR.native){try{NATIVE.driveStop()}catch(e){}}else{clearTimeout(drTimer);stopSpeech()}driveFinish(true)}
+function driveHeard(i,text){if(!DR)return;const s=DR.script[i];if(!s||s.t!=="pause"||!s.listen)return;const it=DR.items[s.item];const c=it&&it.id?CARDS.find(x=>x.id===it.id):null;if(!c)return;
+  const r=grade(c,text||"");DR.heard[s.item]={text:text||"",speech:r.speech,ok:r.speech>=70};renderDrive()}
+/* what a session did for the Hear deck: with listening, the last heard attempt per phrase grades it (good or hard — a noisy car never lapses a card);
+   without, a new phrase is marked as seen once and reviews are left to the Listen deck */
+function driveApply(){
+  if(!DR)return{n:0,ok:0};let n=0,ok=0;const done=new Set();
+  DR.items.forEach((it,k)=>{if(!it.id||done.has(it.id)||DR.applied[it.id])return;const seenK=DR.script.findIndex(s=>s.item===k);if(seenK<0||seenK>=DR.i)return;
+    const h=Object.keys(DR.heard).map(Number).filter(j=>DR.items[j].id===it.id).sort((a,b)=>a-b);const last=h.length?DR.heard[h[h.length-1]]:null;
+    const isNew=!S.lc[it.id];
+    if(last){S.lc[it.id]=next(S.lc[it.id]||blank(),last.ok?2:1);n++;if(last.ok)ok++;logReview();wkLog("drive:n");if(last.ok)wkLog("drive:ok")}
+    else if(isNew&&it.kind==="intro"){S.lc[it.id]=next(blank(),1);n++;logReview();wkLog("drive:n")}
+    done.add(it.id);DR.applied[it.id]=true});
+  const D=S.drive||(S.drive={sessions:0,min:0,phrases:0,ok:0});return{n,ok,D};
+}
+function driveFinish(stopped){
+  if(!DR)return;clearTimeout(drTimer);clearInterval(drTick);const r=driveApply();const D=S.drive||(S.drive={sessions:0,min:0,phrases:0,ok:0});
+  D.sessions++;D.min+=Math.round((Date.now()-DR.t0)/60000);D.phrases+=r.n;D.ok+=r.ok;S.lastDrive={t:Date.now(),n:r.n,ok:r.ok,stopped:!!stopped,listened:Object.keys(DR.heard).length};
+  try{localStorage.removeItem(DRIVE_KEY)}catch(e){}DR=null;save();renderDrive();if(!$("todayS").hidden)renderToday();
+}
+/* events from the Android service: step:<i> · heard:<i>:<text> · state:paused|running · done · stopped · error:<msg> */
+function driveEvent(val){
+  if(!DR){if(val==="done"||val==="stopped")return;driveAttach();if(!DR)return}
+  if(val.startsWith("step:")){DR.i=Math.max(0,Math.min(DR.script.length,+val.slice(5)||0));renderDrive()}
+  else if(val.startsWith("heard:")){const m=val.match(/^heard:(\d+):([\s\S]*)$/);if(m)driveHeard(+m[1],m[2])}
+  else if(val==="state:paused"){DR.state="paused";renderDrive()}
+  else if(val==="state:running"){DR.state="running";renderDrive()}
+  else if(val==="done"){DR.i=DR.script.length;driveFinish(false)}
+  else if(val==="stopped"){driveFinish(true)}
+  else if(val.startsWith("error:")){DR.err=val.slice(6);renderDrive()}
+}
+/* a page that loads while the service is still running (or finished while the page was away) picks the session back up */
+function driveAttach(){
+  if(DR||!NATIVE||!NATIVE.driveState)return;let st=null,saved=null;try{st=JSON.parse(NATIVE.driveState()||"null")}catch(e){st=null}try{saved=JSON.parse(localStorage.getItem(DRIVE_KEY)||"null")}catch(e){saved=null}
+  if(!st||!saved||!saved.script||!st.t0||st.t0!==saved.t0){if(saved&&!(st&&st.running)){try{localStorage.removeItem(DRIVE_KEY)}catch(e){}}return}
+  DR={script:saved.script,items:saved.items,i:Math.max(0,Math.min(saved.script.length,st.i||0)),state:st.running?(st.paused?"paused":"running"):"done",t0:saved.t0,cfg:saved.cfg,heard:{},applied:{},est:saved.est,native:true};
+  (st.heard||[]).forEach(h=>driveHeard(h.i,h.text));
+  if(!st.running){DR.i=st.done?DR.script.length:DR.i;try{NATIVE.driveClear()}catch(e){}driveFinish(!st.done);return}
+  driveTickStart();
+}
+function driveLabel(s){if(!s)return"";if(s.t==="pause")return s.listen?"Your turn":"Repeat";return s.lang==="en"?"Listen":"Listen"}
+function renderDriveStatus(){const el=$("drStat");if(!el||!DR)return;const it=driveItemOf(DR.i)||DR.items[DR.items.length-1];const cur=it?DR.items.indexOf(it):0;const idx=new Set(DR.items.filter((x,k)=>x.id&&k<=cur).map(x=>x.id)).size,n=new Set(DR.items.filter(x=>x.id).map(x=>x.id)).size;
+  el.textContent=`${it&&it.id?`Phrase ${idx} of ${n}`:it&&it.kind==="start"?"Starting":"Finishing"} · ${Math.max(0,Math.ceil(driveLeftMs()/60000))} min left${DR.state==="paused"?" · paused":""}`}
+function renderDrive(msg){
+  const el=$("drive");if(!el)return;const cfg=driveCfg();const native=!!(NATIVE&&NATIVE.driveStart);const canListen=!!(NATIVE&&NATIVE.hasRecognizer&&NATIVE.hasRecognizer());
+  if(DR){const s=DR.script[DR.i],it=driveItemOf(DR.i)||(DR.i>=DR.script.length?DR.items[DR.items.length-1]:null),c=it&&it.id?CARDS.find(x=>x.id===it.id):null;const h=it?DR.heard[DR.items.indexOf(it)]:null;const lab=driveLabel(s);
+    el.innerHTML=`<div class="drv"><h2 style="margin-top:0">Driving session</h2><div class="card sum" style="text-align:left">
+      <div class="hint" id="drStat"></div>
+      ${c?`<div class="phr" lang="zh-CN">${esc(zhText(c))}</div><div class="pyl">${esc(drWords(c).map(t=>t.p).join(" "))}</div><div class="enl">${esc(c.en||"")}</div>`:`<div class="phr">${it&&it.kind==="end"?"再见":"HSK Reader"}</div>`}
+      <div class="stage${lab==="Your turn"?" you":""}">${esc(lab)}${it&&it.kind==="intro"&&s&&s.t==="say"&&s.lang==="zh"&&s.text!==zhText(c)?" · build-up":""}</div>
+      <div class="heard">${h?`Heard: ${esc(h.text||"—")} ${h.ok?"✓":"· "+h.speech+"%"}`:DR.err?esc(DR.err):""}</div>
+      <div class="big3"><button class="btn main" data-dr="pause">${DR.state==="paused"?"Resume ▶":"Pause ⏸"}</button><button class="btn" data-dr="repeat">Repeat ↺</button><button class="btn" data-dr="skip">Skip ⏭</button><button class="btn" data-dr="stop">Stop ■</button></div>
+    </div>
+    <p class="hint" style="text-align:left">${native?"You can lock the phone now. Pause, repeat and skip also work from the lock screen and the car's buttons.":NATIVE?"This build of the app plays only while the screen is on — update the app (Settings › Updates) and the session will keep going with the phone locked.":"Keep this tab open and the screen on — the browser stops speaking when the screen is off."}</p></div>`;
+    renderDriveStatus();return}
+  const plan=drivePlan(cfg);const last=S.lastDrive;
+  el.innerHTML=`<div class="drv"><h2 style="margin-top:0">Drive mode</h2>
+    <p class="msg" style="text-align:left">Hands-free listen-and-repeat, the way audio courses do it: you hear a phrase, say it in the pause, hear it again. New phrases are built up from the end, then asked for again at widening gaps; phrases due for review come back once or twice. ${native?"Start it, lock the phone, and use the lock-screen or steering-wheel buttons.":"On the web the tab must stay open."}</p>
+    ${msg?`<p class="msg" style="color:var(--amber)">${esc(msg)}</p>`:""}
+    <div class="card sum" style="text-align:left">
+      <div class="set"><span>Length</span><div class="seg">${[10,15,20,30].map(m=>`<button class="chip sm${cfg.min===m?" on":""}" data-drmin="${m}">${m} min</button>`).join("")}</div></div>
+      <div class="set"><span>English prompts<br><small class="hint" style="display:block;text-align:left">"How do you say …" before each phrase; off = Chinese only, listen and repeat</small></span><button class="chip${cfg.en?" on":""}" data-drtog="en">${cfg.en?"On":"Off"}</button></div>
+      <div class="set"><span>Listen to me<br><small class="hint" style="display:block;text-align:left">${canListen?"The recognizer hears each pause; a good attempt counts as a review":"Needs this phone's speech recognizer"}</small></span><button class="chip${cfg.listen&&canListen?" on":""}" data-drtog="listen"${canListen?"":" disabled"}>${cfg.listen&&canListen?"On":"Off"}</button></div>
+      <div class="set"><span>New phrases<br><small class="hint" style="display:block;text-align:left">Introduce phrases you haven't heard yet (${plan.fresh} ready)</small></span><button class="chip${cfg.fresh?" on":""}" data-drtog="fresh">${cfg.fresh?"On":"Off"}</button></div>
+      <div class="set"><span>Speed</span><div class="seg"><button class="chip sm${cfg.slow?"":" on"}" data-drslow="0">Normal</button><button class="chip sm${cfg.slow?" on":""}" data-drslow="1">Slower</button></div></div>
+      <p class="hint" style="text-align:left;margin:10px 0 6px">${plan.items.length?`${plan.phrases} phrases (${plan.revN} of ${plan.due} due for review, ${plan.newN} new) · about ${Math.max(1,Math.round(plan.est/60000))} minutes`:"Nothing to practise at this level yet — read or listen to a few sentences first."}</p>
+      <button class="btn main start" data-dr="start"${plan.items.length?"":" disabled"}>Start driving session</button>
+    </div>
+    ${last?`<p class="hint" style="text-align:left">Last session: ${last.n} phrase${last.n===1?"":"s"} credited${last.listened?`, ${last.ok} said well`:""}${last.stopped?" (stopped early)":""}.</p>`:""}
+    ${S.drive&&S.drive.sessions?`<p class="hint" style="text-align:left">${S.drive.sessions} session${S.drive.sessions===1?"":"s"} · ${S.drive.min} min · ${S.drive.phrases} phrases.</p>`:""}
+  </div>`;
+}
+$("drive").addEventListener("click",e=>{
+  const m=e.target.closest("[data-drmin]");if(m){driveCfg().min=+m.dataset.drmin;save();renderDrive();return}
+  const tg=e.target.closest("[data-drtog]");if(tg){const k=tg.dataset.drtog,cfg=driveCfg();cfg[k]=!cfg[k];save();renderDrive();return}
+  const sl=e.target.closest("[data-drslow]");if(sl){driveCfg().slow=sl.dataset.drslow==="1";save();renderDrive();return}
+  const b=e.target.closest("[data-dr]");if(!b)return;const a=b.dataset.dr;
+  if(a==="start")driveStart();else if(a==="pause")drivePauseToggle();else if(a==="repeat")driveJump(-1);else if(a==="skip")driveJump(1);else if(a==="stop")driveStop();
+});
 /* ---------- Today: one place to start ---------- */
 const dayKey=d=>String(d);
 function streak(){const t=today();let n=0,d=t;if(!S.hist[dayKey(d)])d--;while(S.hist[dayKey(d)]){n++;d--}return n}
@@ -5610,7 +5781,7 @@ function renderToday(){
     <div class="dlist">${(()=>{const row=([k,n,c,sub,h,m,ws,ss])=>`<button class="drow${c?"":" dim"}" data-go="${h}" data-gm="${m}"${ws?` data-wsub="${ws}"`:""}${ss?` data-sub="${ss}"`:""}><span class="dn">${n}<small>${sub}</small></span><span class="dc">${c}</span></button>`;
       const live=rows.filter(r=>r[2]),idle=rows.filter(r=>!r[2]);if(!idle.length||!live.length||showIdle)return rows.map(row).join("")+(idle.length&&live.length?`<button class="drow dim" id="deckFold"><span class="dn">Hide the ${idle.length} deck${idle.length>1?"s":""} with nothing due</span><span class="dc">‹</span></button>`:"");
       return live.map(row).join("")+`<button class="drow dim" id="deckFold"><span class="dn">${idle.length} more deck${idle.length>1?"s":""} with nothing due<small>${idle.map(r=>r[1]).join(" · ")}</small></span><span class="dc">›</span></button>`})()}</div>
-    <div class="dlist" style="margin-top:8px"><button class="drow${d.storiesDue||d.storiesUnread?"":" dim"}" data-go="#listen" data-gm="story"><span class="dn">Listen to a story<small>${d.storiesDue?d.storiesDue+" due for a re-listen":d.storiesUnread?d.storiesUnread+" not yet heard":"all heard"}</small></span><span class="dc">${d.storiesDue||d.storiesUnread||""}</span></button><button class="drow" data-go="#read" data-gm="story"><span class="dn">Read a story<small>silent, or aloud with grading</small></span><span class="dc">›</span></button></div>
+    <div class="dlist" style="margin-top:8px"><button class="drow" data-go="#drive"><span class="dn">${DR?"Driving session running":"Drive mode"}<small>${DR?Math.max(0,Math.ceil(driveLeftMs()/60000))+" min left · tap to see or stop it":"hands-free listen &amp; repeat, for the car"}</small></span><span class="dc">›</span></button><button class="drow${d.storiesDue||d.storiesUnread?"":" dim"}" data-go="#listen" data-gm="story"><span class="dn">Listen to a story<small>${d.storiesDue?d.storiesDue+" due for a re-listen":d.storiesUnread?d.storiesUnread+" not yet heard":"all heard"}</small></span><span class="dc">${d.storiesDue||d.storiesUnread||""}</span></button><button class="drow" data-go="#read" data-gm="story"><span class="dn">Read a story<small>silent, or aloud with grading</small></span><span class="dc">›</span></button></div>
     ${(()=>{const t=tgt(),extra=[];if(t.fw==="dlpt"){extra.push(`<button class="drow" data-go="#listen" data-gm="dlpt"><span class="dn">DLPT listening passage<small>one hearing, timed questions · ILR ${t.listen}</small></span><span class="dc">›</span></button>`);extra.push(`<button class="drow" data-go="#read" data-gm="dlpt"><span class="dn">DLPT reading passage<small>timed, no lookups · ILR ${t.read}</small></span><span class="dc">›</span></button>`)}if(t.fw==="opi")extra.push(`<button class="drow" data-go="#words" data-gm="say" data-sub="opi"><span class="dn">OPI speaking prompt<small>talk for ${OPI_LIMIT[t.speak]||60}s · ILR ${t.speak}</small></span><span class="dc">›</span></button>`);const lc=leechList().length;if(lc)extra.push(`<button class="drow dim" data-go="#progress"><span class="dn">Parked after repeated misses<small>relearn them from Progress</small></span><span class="dc">${lc}</span></button>`);return extra.length?`<div class="dlist" style="margin-top:8px">${extra.join("")}</div>`:""})()}
     <div class="tline"><span>${esc(targetText())}</span><span><button class="back" id="plStart">Placement test</button> <button class="back" id="tgtEdit">${showTarget?"Done":"Change"}</button></span></div>
     ${showTarget?targetHTML():""}
@@ -5618,19 +5789,19 @@ function renderToday(){
   </div>`;
 }
 function route(){
-  const h=location.hash,v=h==="#progress"?"prog":h==="#settings"?"settings":h==="#listen"?"listen":h==="#words"||h==="#speak"?"words":h==="#read"?"read":"today";
+  const h=location.hash,v=h==="#progress"?"prog":h==="#settings"?"settings":h==="#drive"?"drive":h==="#listen"?"listen":h==="#words"||h==="#speak"?"words":h==="#read"?"read":"today";
   if(h==="#speak")S.set.ws="say";else if(h==="#words"&&S.set.ws==="say")S.set.ws="read";
   abandonRec();
   if(OP&&OP.phase==="speak"){OP.stopping=true;opiFinish()}
   rpAbort();if(typeof cadStop==="function")cadStop(true);
   stopSpeech();cancelAuto();
-  $("todayS").hidden=v!=="today";$("read").hidden=v!=="read";$("listen").hidden=v!=="listen";$("words").hidden=v!=="words";$("prog").hidden=v!=="prog";$("settings").hidden=v!=="settings";$("lvChips").hidden=v==="prog"||v==="settings"||v==="words"||v==="today";
+  $("todayS").hidden=v!=="today";$("read").hidden=v!=="read";$("listen").hidden=v!=="listen";$("words").hidden=v!=="words";$("prog").hidden=v!=="prog";$("settings").hidden=v!=="settings";$("drive").hidden=v!=="drive";$("lvChips").hidden=v==="prog"||v==="settings"||v==="words"||v==="today"||v==="drive";
   $("tToday").classList.toggle("on",v==="today");$("tRead").classList.toggle("on",v==="read");$("tListen").classList.toggle("on",v==="listen");$("tWords").classList.toggle("on",v==="words"&&h!=="#speak");$("tSpeak").classList.toggle("on",h==="#speak");$("tProg").classList.toggle("on",v==="prog");$("tSet").classList.toggle("on",v==="settings");
-  closeSheet();renderSessBar();if(v==="today")renderToday();if(v==="prog"||v==="settings")renderProg();if(v==="settings")window.scrollTo(0,0);if(v==="listen")renderL();if(v==="read")renderRead();if(v==="words"){enterSkill(S.set.ws||"read");renderWordsTab()}
+  closeSheet();renderSessBar();if(v==="today")renderToday();if(v==="prog"||v==="settings")renderProg();if(v==="settings")window.scrollTo(0,0);if(v==="drive")renderDrive();if(v!=="drive"&&DR&&!DR.native)driveStop();if(v==="listen")renderL();if(v==="read")renderRead();if(v==="words"){enterSkill(S.set.ws||"read");renderWordsTab()}
 }
 window.addEventListener("hashchange",route);
 try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{if((S.set.theme||"system")==="system")applyTheme()})}catch(e){}
-applyTheme();build();buildL();buildW();render();route();
+applyTheme();build();buildL();buildW();render();route();try{driveAttach()}catch(e){}
 pageOK=true;if(NATIVE){try{NATIVE.pageReady()}catch(e){}}
 }
 </script>
