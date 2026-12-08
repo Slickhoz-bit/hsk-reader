@@ -86,6 +86,47 @@ Status: COMPLETE (2026-12-08).
   2. **Only if (1) plateaus**: replace `anRelDist` + thresholds with a tiny learned model (logistic regression or a 2-layer MLP, a few KB of weights inlined in the page) over the existing `rel[0..9]` + `dlog` features, trained on native syllables with TTS-swapped negatives, outputting pitch-target (onset/mid/offset) estimates that map onto the current ok / unclear / fail bands. Keep the synthetic gates in `tests/tone_harness.js` as the regression test and re-derive the ear fusion rules afterwards (`--dump` + cell table). — **low**
 - What no corpus gives is **learner errors**: native data teaches what a right tone looks like, not what a learner's wrong one looks like. The owner's `missed` / `right` notes stay the only source of that, which is why they remain in the mix despite low weight. — **high**
 
+## 4b. What was tried (2026-12-08, same day, in the cloud session)
+
+Native corpora were unreachable from the cloud, so the comparison ran on the offline bench regenerated at 1,200 clips
+(40 sentence pairs × 10 aishell3 voices + 5 zh-ll voices) plus the 50-clip phone export: 1,250 clips, 9,015 syllables, 550
+swapped, 18 voices, leave-one-voice-out throughout (`tools/bench/learn.js`). All numbers are held-out voices.
+
+| pitch judge alone | correct → ok / wrong / unclear | swapped → caught / let through / unclear | 5-way |
+|---|---|---|---|
+| page templates as shipped | 81 / 2 / 17 | 6 / 41 / 53 | – |
+| templates refit per fold | 86 / 0.2 / 14 | 0.4 / 51 / 49 | 39 % |
+| LR, 11 features | 60 / 1 / 39 | 3 / 19 / 78 | 49 % |
+| LR, pitch-target descriptor (onset/mid/offset) | 59 / 1 / 40 | 5 / 21 / 75 | 49 % |
+| LR + neighbours + position | 59 / 2 / 39 | 6 / 14 / 80 | 53 % |
+| MLP-32 + neighbours + position | 65 / 2 / 33 | 24 / 14 / 62 | 59 % |
+| MLP-32 + neighbours + template distances | 65 / 2 / 33 | 24 / 14 / 62 | 59 % |
+
+- **Context is the gain, pitch-targets are not.** Neighbour contours and position lift five-way tone identification from
+  39 % to 59 %; the pitch-target descriptor on its own is no better than the raw contour (it is a lossy summary of it). This
+  matches the research reading: what helps is seeing the utterance, not the output encoding. — **high**
+- **A discriminative reader is a worse acceptor.** Trained to tell tones apart, it accepts only 65 % of correct syllables
+  where the templates accept 86 %, because in connected TTS speech the classes overlap (contrasts ≈ 1–2 st) and the
+  posteriors stay flat. — **high**
+
+| through the page's real fusion (ear + pitch) | correct → ok / wrong / unclear | swapped → caught / let through / unclear | cost / 100 syl |
+|---|---|---|---|
+| page as shipped | 91.8 / 1.8 / 6.4 | 28.8 / 41.8 / 29.3 | 7.8 |
+| MLP as the pitch verdict | 91.2 / 3.2 / 5.6 | 42.5 / 40.4 / 17.2 | 8.4 |
+| MLP as tiebreaker on ear rejections only (shipped) | 91.8 / 1.8 / 6.3 | 32.7 / 41.8 / 25.4 | 7.7 |
+
+- As the primary pitch verdict the reader catches 17 points more swapped tones but doubles false alarms (1.8 → 3.2 %),
+  and under the calibration cost (false alarm 1, miss 1.5) that is a loss. Confined to syllables the ear already rejects
+  (confirm the rejection when its log-odds ≤ `mNo`, vouch when ≥ `mOk`), it adds 4 points of catches at equal false
+  alarms: a small, consistent gain, so that is what ships, with bands the daily calibration can move or switch off. — **high**
+- **The ceiling is the ear, not the pitch.** On the bench the ear outright accepts 36 % of swapped syllables, and the fusion
+  passes whatever the ear accepts (197:5 right on the phone). No pitch judge changes those under the current rule; the
+  remaining 54 % that the ear rejects are split against the 11 % of correct syllables it also rejects, which is the dispute
+  the tiebreaker works on. Raising the catch rate further means either a better ear (the phone's tone model) or evidence
+  from real recordings that a confident pitch reader may overrule an ear acceptance. — **medium**
+- Also landed: `calibrate.js --mono DIR` (isolated-syllable corpora such as Tone Perfect, converted to wav) and `mOk`/`mNo`
+  in the sweep grid; the bench regenerated at 1,200 clips is the new baseline for `TONE_P`.
+
 ## 5. What I could not verify
 - Li et al. 2019 soft-target mechanism and training data (page empty).
 - `sequoia-hope/mandarin-practice` training corpus, aligner method and accuracy (docs folder not opened).
