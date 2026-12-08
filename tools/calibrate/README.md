@@ -36,8 +36,14 @@ node tools/calibrate/calibrate.js --sweep --corpus /data/thchs30/data --max 600 
     2nd line `ni3 hao3 …`; or `X.txt` the same way); every syllable must pass, and one syllable per utterance is told the
     wrong tone and must be rejected. `--max N` caps the utterances (default 400). THCHS-30 and AISHELL are free to
     download on the bench PC; the script needs only Node, so run it there.
+    `--mono DIR`: isolated native syllables, one per 16 kHz wav named `<pinyin><tone>[_<speaker>…].wav` (MSU's Tone
+    Perfect set once its mp3s are converted: `ba1_FV1_MP3.mp3` → `ba1_FV1.wav`, e.g. `ffmpeg -i in.mp3 -ar 16000 -ac 1 out.wav`);
+    the speaker's range is pooled over that speaker's files; scored like `--corpus` (citation shapes, since a lone syllable
+    has no sentence to detrend against). Neither corpus is reachable from the scheduled cloud run — run these on the PC.
   - **right / missed / auto** — the owner's notes and the sampled readings (weakest; `auto` weight 0.5).
   - `split` / `pace` / `other` are listed, not scored.
+- `mOk` / `mNo` are the learned tone reader's bands (`TONE_M`, see `tools/bench/README.md`): the fusion lets it confirm an ear
+  rejection (log-odds ≤ `mNo`) or vouch for a syllable the pitch judge was unsure about (≥ `mOk`); the sweep covers them.
 - Cost = false alarms + 1.5 × misses + 0.25 × abstentions on syllables that should pass + 0.5 × abstentions on syllables that should fail. `--sweep` is a coordinate
   descent over a grid for each `TONE_P` field, two passes; a candidate must also keep the synthetic gates
   (`TONE_P='{"okMargin":0.4}' node tests/tone_harness.js`), else the page values stand.

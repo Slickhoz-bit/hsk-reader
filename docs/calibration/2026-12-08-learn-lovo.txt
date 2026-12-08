@@ -1,0 +1,27 @@
+clips 1200 · syllables 8732 (526 swapped) · voices 15: aishell3-0 aishell3-15 aishell3-33 aishell3-50 aishell3-66 aishell3-88 aishell3-101 aishell3-120 aishell3-140 aishell3-160 zhll-0 zhll-1 zhll-2 zhll-3 zhll-4
+page as shipped        correct → ok 81.2% wrong 1.9% unclear 16.9% | swapped → caught 6.1% let through 40.9% unclear 53.0% | cost/100 syl 11.0
+                       per tone ok/wrong/unclear: 0:86/2/12 1:86/1/13 2:72/2/26 3:86/3/11 4:79/1/20
+templates (refit)      correct → ok 85.8% wrong 0.2% unclear 14.1% | swapped → caught 0.4% let through 51.1% unclear 48.5% | cost/100 syl 9.5 | 5-way 39.0%
+                       per tone ok/wrong/unclear: 0:86/0/14 1:85/1/14 2:82/0/18 3:92/0/8 4:85/0/15
+LR 11 feats            correct → ok 60.1% wrong 1.1% unclear 38.8% | swapped → caught 3.2% let through 19.0% unclear 77.8% | cost/100 syl 14.2 | 5-way 49.3%
+                       per tone ok/wrong/unclear: 0:58/1/41 1:68/1/31 2:50/2/48 3:81/1/17 4:49/1/50
+LR pitch-targets       correct → ok 58.7% wrong 1.0% unclear 40.3% | swapped → caught 4.9% let through 20.5% unclear 74.5% | cost/100 syl 14.5 | 5-way 49.0%
+                       per tone ok/wrong/unclear: 0:56/1/44 1:74/1/25 2:43/1/56 3:79/1/20 4:47/1/52
+LR + context           correct → ok 59.2% wrong 1.8% unclear 39.0% | swapped → caught 5.7% let through 13.9% unclear 80.4% | cost/100 syl 14.5 | 5-way 52.9%
+                       per tone ok/wrong/unclear: 0:60/1/39 1:66/1/33 2:49/3/48 3:72/2/26 4:52/1/46
+LR pitch-targets+ctx   correct → ok 59.5% wrong 1.6% unclear 38.8% | swapped → caught 7.2% let through 12.7% unclear 80.0% | cost/100 syl 14.2 | 5-way 53.6%
+                       per tone ok/wrong/unclear: 0:61/1/38 1:72/2/26 2:47/2/50 3:72/2/26 4:50/1/48
+MLP16 + context        correct → ok 63.4% wrong 1.2% unclear 35.4% | swapped → caught 16.0% let through 12.0% unclear 72.1% | cost/100 syl 12.7 | 5-way 57.5%
+                       per tone ok/wrong/unclear: 0:64/1/35 1:72/2/27 2:53/1/46 3:74/1/25 4:58/1/41
+MLP16 pt+ctx           correct → ok 63.5% wrong 1.1% unclear 35.4% | swapped → caught 16.0% let through 14.3% unclear 69.8% | cost/100 syl 12.7 | 5-way 57.2%
+                       per tone ok/wrong/unclear: 0:63/1/37 1:71/2/27 2:53/1/46 3:73/1/26 4:59/1/40
+clips 1250 · syllables 9015 (550 swapped) · voices 18: aishell3-0 aishell3-15 aishell3-33 aishell3-50 aishell3-66 aishell3-88 aishell3-101 aishell3-120 aishell3-140 aishell3-160 zhll-0 zhll-1 zhll-2 zhll-3 zhll-4 zh-TW-language-1-1 cmn-cn-x-cce-local-0.85-0.9 cmn-cn-x-ssa-local-1.18-1.1
+FUSED page as shipped  correct → ok 92.0% wrong 1.6% unclear 6.4% | swapped → caught 25.1% let through 43.1% unclear 31.8% | cost/100 syl 7.8
+FUSED LR + context     correct → ok 91.1% wrong 3.2% unclear 5.7% | swapped → caught 39.9% let through 40.5% unclear 19.6% | cost/100 syl 8.6
+FUSED MLP + context    correct → ok 91.2% wrong 3.2% unclear 5.6% | swapped → caught 42.5% let through 40.4% unclear 17.2% | cost/100 syl 8.4
+FUSED MLP ctx+template dists correct → ok 91.1% wrong 3.3% unclear 5.7% | swapped → caught 44.1% let through 40.0% unclear 15.9% | cost/100 syl 8.5
+clips 1250 · syllables 9015 (550 swapped) · voices 18: aishell3-0 aishell3-15 aishell3-33 aishell3-50 aishell3-66 aishell3-88 aishell3-101 aishell3-120 aishell3-140 aishell3-160 zhll-0 zhll-1 zhll-2 zhll-3 zhll-4 zh-TW-language-1-1 cmn-cn-x-cce-local-0.85-0.9 cmn-cn-x-ssa-local-1.18-1.1
+FUSED page as shipped  correct → ok 91.8% wrong 1.8% unclear 6.4% | swapped → caught 28.8% let through 41.8% unclear 29.3% | cost/100 syl 7.8
+FUSED LR + context     correct → ok 91.8% wrong 1.8% unclear 6.3% | swapped → caught 29.8% let through 41.8% unclear 28.4% | cost/100 syl 7.8
+FUSED MLP + context    correct → ok 91.8% wrong 1.8% unclear 6.4% | swapped → caught 32.4% let through 41.8% unclear 25.8% | cost/100 syl 7.7
+FUSED MLP ctx+template dists correct → ok 92.1% wrong 1.6% unclear 6.3% | swapped → caught 29.2% let through 43.8% unclear 27.1% | cost/100 syl 7.7

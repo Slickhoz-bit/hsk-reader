@@ -15,6 +15,9 @@
  *   tts-right   the phone's own native voice reading a sentence         → every syllable must pass
  *   tts-wrong   the same with one character swapped for another tone  → that syllable must be rejected, the rest pass
  *   corpus      --corpus: native recordings with pinyin (THCHS-30 layout) → as tts-right, plus one shifted syllable each
+ *               --mono: isolated native syllables, one per 16 kHz wav named <pinyin><tone>[_<speaker>…].wav (MSU Tone Perfect
+ *               layout once its mp3s are converted: ba1_FV1_MP3.mp3 → ba1_FV1.wav); the speaker's range is pooled over
+ *               that speaker's files, and every file also gets one shifted tone that must be rejected
  *   right       owner: "My tone was right"            → every false verdict is a false alarm
  *   missed      owner: "A wrong tone wasn't flagged"  → the clip must get at least one false verdict
  *   auto        sampled, unflagged                    → the phone's verdicts presumed right (weight 0.5)
@@ -22,11 +25,11 @@
  * Cost = false alarms + 1.5 × misses + 0.25 × abstentions on syllables that should pass (weights per source).
  */
 const fs=require('fs'),path=require('path'),vm=require('vm'),cp=require('child_process');
-const args=process.argv.slice(2);const opt={page:null,report:null,json:null,dump:null,sweep:false,apply:false,bump:false,corpus:[],max:400,files:[]};
-for(let i=0;i<args.length;i++){const a=args[i];if(a==='--page')opt.page=args[++i];else if(a==='--report')opt.report=args[++i];else if(a==='--json')opt.json=args[++i];else if(a==='--dump')opt.dump=args[++i];else if(a==='--sweep')opt.sweep=true;else if(a==='--apply')opt.apply=true;else if(a==='--bump')opt.bump=true;else if(a==='--corpus')opt.corpus.push(args[++i]);else if(a==='--max')opt.max=+args[++i];else opt.files.push(a)}
+const args=process.argv.slice(2);const opt={page:null,report:null,json:null,dump:null,sweep:false,apply:false,bump:false,corpus:[],mono:[],max:400,files:[]};
+for(let i=0;i<args.length;i++){const a=args[i];if(a==='--page')opt.page=args[++i];else if(a==='--report')opt.report=args[++i];else if(a==='--json')opt.json=args[++i];else if(a==='--dump')opt.dump=args[++i];else if(a==='--sweep')opt.sweep=true;else if(a==='--apply')opt.apply=true;else if(a==='--bump')opt.bump=true;else if(a==='--corpus')opt.corpus.push(args[++i]);else if(a==='--mono')opt.mono.push(args[++i]);else if(a==='--max')opt.max=+args[++i];else opt.files.push(a)}
 const here=path.resolve(__dirname,'..','..');
 opt.page=opt.page||process.env.HSK_PAGE||path.join(here,'app','src','main','assets','index.html');
-if(!opt.files.length&&!opt.corpus.length){console.error('usage: calibrate.js [--sweep] [--apply] [--report out.md] [--corpus dir] lab/*.json');process.exit(2)}
+if(!opt.files.length&&!opt.corpus.length&&!opt.mono.length){console.error('usage: calibrate.js [--sweep] [--apply] [--report out.md] [--corpus dir] [--mono dir] lab/*.json');process.exit(2)}
 const html=fs.readFileSync(opt.page,'utf8');
 const cut=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b));
 const src=cut('const AN={','/* ---------- Cadence:').replace(/^const AU=/m,'var AU=').replace(/^let auResult/m,'var auResult');
@@ -61,6 +64,13 @@ for(const dir of opt.corpus){let names=[];try{names=fs.readdirSync(dir).filter(f
     const tones=py.map(x=>{const t=+x.slice(-1);return t===5?0:t});if([...chars].length!==tones.length)continue;
     const pcm=readWav(base);if(!pcm)continue;const surf=E.anSurface(tones).map(x=>x.s);
     corpusUtts.push({id:'corpus:'+f,file:dir,text:chars,chars:[...chars],surf,pcmF32:pcm,reason:'corpus',wav:'',dur:+(pcm.length/SR).toFixed(2)})}}
+/* isolated syllables (Tone Perfect layout): <pinyin><tone>[_<speaker>[_…]].wav; tone 5 = neutral */
+for(const dir of opt.mono){let names=[];try{names=fs.readdirSync(dir).filter(f=>/\.wav$/i.test(f)).sort()}catch(e){console.error('mono: cannot read',dir);continue}
+  const bySpk={};let n=0;
+  for(const f of names){if(n>=opt.max)break;const m=f.match(/^([a-zü]+)([1-5])(?:[_-]([^_.\-]+))?/i);if(!m)continue;const pcm=readWav(path.join(dir,f));if(!pcm)continue;const t=+m[2]===5?0:+m[2];const spk=m[3]||'one';
+    const u={id:'mono:'+f,file:dir,text:m[1]+m[2],chars:['?'],surf:[String(t)],pcmF32:pcm,reason:'corpus',wav:'',dur:+(pcm.length/SR).toFixed(2),mono:true,spk};(bySpk[spk]=bySpk[spk]||[]).push(u);corpusUtts.push(u);n++}
+  // one isolated syllable is too little to place a voice: pool the speaker's range over all their files (as the app does over recordings)
+  for(const spk of Object.keys(bySpk)){const f0=[];bySpk[spk].forEach(u=>{const fr=E.anFrames(u.pcmF32,SR),vc=E.anVoice(fr);for(let i=0;i<fr.n;i++)if(vc.f0[i])f0.push(vc.f0[i])});const sp=E.anSpeaker(f0);if(sp)bySpk[spk].forEach(u=>u.sp=sp)}}
 corpusUtts.forEach(u=>uniq.push(u));
 
 /* the phone's acoustic model, where confident: the syllable's actual tone (1–4, 0 neutral) as the label */
@@ -103,7 +113,7 @@ function prepare(c){
 }
 /* the verdicts a reading gets: the pitch judge, then — when the clip carries the ear's own-final posteriors — the fusion */
 let judge=function(p,surf,noEar){const v=p.syls.map((s,k)=>E.anTone(s,surf[k],p.sp));
-  if(!noEar&&p.ear&&E.acousticFuse){const tones=v.map((r,k)=>({k,exp:surf[k],ok:r.ok,closest:r.closest,margin:r.margin}));try{E.acousticFuse(null,{syl:p.lex.map(t=>({tone:t,py:''}))},tones,p.ear);return tones.map((t,k)=>({ok:t.ok,closest:t.closest,margin:v[k].margin,note:t.note}))}catch(e){}}
+  if(!noEar&&p.ear&&E.acousticFuse){const tones=v.map((r,k)=>({k,exp:surf[k],ok:r.ok,closest:r.closest,margin:r.margin,mlo:r.mlo}));try{E.acousticFuse(null,{syl:p.lex.map(t=>({tone:t,py:''}))},tones,p.ear);return tones.map((t,k)=>({ok:t.ok,closest:t.closest,margin:v[k].margin,note:t.note}))}catch(e){}}
   return v}
 
 
@@ -129,7 +139,7 @@ function score(P){
 function fmtP(P){return JSON.stringify(P)}
 
 /* ---- coordinate descent over a grid, two passes; a candidate must keep the synthetic gates ---- */
-const GRID={okMargin:[0.25,0.3,0.35,0.4,0.45,0.5],falseMargin:[0.6,0.7,0.8,0.9,1.0,1.2],minCov:[0.35,0.45,0.55],minMs:[50,60,80],shortRatio:[0.6,0.7,0.8],t1Span:[0.6,0.8,1.0,1.2],t1Mean:[2.8,3.0,3.2,3.4],t1Margin:[0.2,0.3,0.35],relOk:[0.3,0.4,0.5,0.6],relFalse:[0.8,1.0,1.2,1.5],relStrong:[1.0,1.3,1.6,2.0],relDur:[0.25,0.5,1.0],earOk:[0.3,0.35,0.4,0.5],earTie:[0.15,0.25,0.35],earNo:[0.5,0.6,0.7],earLow:[0.2,0.3,0.4],earSure:[0.85,0.9,0.95,0.99]};
+const GRID={okMargin:[0.25,0.3,0.35,0.4,0.45,0.5],falseMargin:[0.6,0.7,0.8,0.9,1.0,1.2],minCov:[0.35,0.45,0.55],minMs:[50,60,80],shortRatio:[0.6,0.7,0.8],t1Span:[0.6,0.8,1.0,1.2],t1Mean:[2.8,3.0,3.2,3.4],t1Margin:[0.2,0.3,0.35],relOk:[0.3,0.4,0.5,0.6],relFalse:[0.8,1.0,1.2,1.5],relStrong:[1.0,1.3,1.6,2.0],relDur:[0.25,0.5,1.0],mOk:[0,0.3,0.6,1,1.5,2],mNo:[-0.5,-1,-1.5,-2,-3,-4],earOk:[0.3,0.35,0.4,0.5],earTie:[0.15,0.25,0.35],earNo:[0.5,0.6,0.7],earLow:[0.2,0.3,0.4],earSure:[0.85,0.9,0.95,0.99]};
 function gates(P){const r=cp.spawnSync(process.execPath,[path.join(here,'tests','tone_harness.js')],{env:Object.assign({},process.env,{HSK_PAGE:opt.page,TONE_P:JSON.stringify(P)}),encoding:'utf8',timeout:600000});const last=(r.stdout||'').trim().split('\n').pop()||'';return{ok:r.status===0,line:last}}
 
 const base=score(PAGE_P);
@@ -160,7 +170,7 @@ L.push('# Tone-judge calibration','',`Page: \`${path.relative(here,opt.page)}\` 
  `False alarms **${base.fa.toFixed(1)}**, misses **${base.miss.toFixed(1)}**, abstentions on good syllables **${base.abst.toFixed(1)}**, on wrong syllables **${base.abstBad.toFixed(1)}** over ${base.n} clips (weighted ${base.weightN}) → cost **${base.cost.toFixed(2)}**`+(basePitch?` (ear + pitch fused; pitch alone: false alarms ${basePitch.fa.toFixed(1)}, misses ${basePitch.miss.toFixed(1)}, abstentions ${basePitch.abst.toFixed(1)}/${basePitch.abstBad.toFixed(1)}, cost ${basePitch.cost.toFixed(2)})`:''),'',
  '| expected tone | syllables (should pass) | ok | wrong | unclear |','|---|---|---|---|---|',...Object.entries(base.perTone).sort().map(([t,x])=>`| ${t} | ${x.n} | ${pct(x.ok,x.n)} | ${pct(x.no,x.n)} | ${pct(x.unclear,x.n)} |`),'',
  '| truth source | clips | false alarms | misses | abstentions (good / wrong) |','|---|---|---|---|---|',...Object.entries(base.bySrc).sort().map(([k,x])=>`| ${k} | ${x.n} | ${x.fa} | ${x.miss} | ${x.abst} / ${x.abstBad||0} |`),'',
- base.shiftN?`Corpus: ${corpusUtts.length} native utterances; one syllable per utterance told the wrong tone → ${base.shiftCaught} of ${base.shiftN} caught (${pct(base.shiftCaught,base.shiftN)}).`:'','');
+ base.shiftN?`Corpus: ${corpusUtts.length} native utterances (${corpusUtts.filter(u=>u.mono).length} isolated syllables); one syllable per utterance told the wrong tone → ${base.shiftCaught} of ${base.shiftN} caught (${pct(base.shiftCaught,base.shiftN)}).`:'','');
 if(opt.sweep){L.push('## Sweep','',usable.length?(trail.length?trail.map(t=>t.note?`- ${t.note}`:`- ${t.param}: ${t.from} → ${t.to} (cost ${t.cost})`).join('\n'):'- no change lowers the cost'):'- nothing replayable','',
   '### Recommended thresholds','','```json',fmtP(best.P),'```','',changed?`False alarms **${best.s.fa.toFixed(1)}**, misses **${best.s.miss.toFixed(1)}**, abstentions **${best.s.abst.toFixed(1)}** / **${best.s.abstBad.toFixed(1)}** → cost **${best.s.cost.toFixed(2)}** (was ${base.cost.toFixed(2)})`:'Same as the page.','',gate?`Synthetic gates: ${gate.ok?'pass':'FAIL'} — ${gate.line}`:'','')}
 L.push('## Clips','','| id | text | note | truth | verdicts (expected) | fa | miss | unclear |','|---|---|---|---|---|---|---|---|',...base.rows.filter(r=>r.reason!=='corpus').map(r=>`| ${r.id} | ${r.text} | ${r.reason} | ${r.src} | ${r.verdicts.map((v,k)=>(v===true?'✓':v===false?'✗':'?')+r.surf[k]+(r.truth[k]===false?'!':'')).join(' ')} | ${r.fa} | ${r.miss} | ${r.abst} |`),'');
