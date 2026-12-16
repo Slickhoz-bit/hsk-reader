@@ -28,7 +28,22 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));const fail=m=>{console.log('FAIL
   // jump to the tchars step directly and let the round start
   for(let i=0;i<10&&!/Character tones/.test(txt('#sessbar'));i++){click('#sessSkip');await wait(60)}await wait(200);console.log('bar:',txt('#sessbar').slice(0,50),'| view:',txt('#rPractice .meta').slice(0,60));
   if(!/Which tone\?/.test(txt('#rPractice .meta')))fail('tchars step should start the character round');
+  // quitting the character round inside a session moves the session on (here: to the end)
+  click('#tfQuit');await wait(1600);console.log('after quit:',txt('#sessbar')||'(bar hidden)','| complete card:',/Session complete/.test(txt('#todayS')));
+  if(d.querySelector('#sessbar:not([hidden])')&&/Character tones/.test(txt('#sessbar')))fail('quit SRS round should advance the session');
   w.stopSession();
+  // the Fix chip on an error row passes the picked tone as pinyin
+  w.tcLog('tap','时',2,3,'时间');w.save();w.location.hash='#speak';await wait(40);click('[data-saysub="map"]');await wait(40);
+  const fx=d.querySelector('#rPractice .mlist [data-fxword="时间"]');console.log('fix chip got:',fx&&fx.dataset.fxgot);if(!fx||!/^sh/.test(fx.dataset.fxgot)||/tone/.test(fx.dataset.fxgot))fail('Fix chip fxgot should be pinyin');
+  // after New words, sentences that unlock join the session even if none were eligible at the start
+  {const steps=[{k:'learn',label:'New words',n:4,block:'Words first',bi:0},{k:'gram',label:'Grammar drill',n:5,block:'Read & listen',bi:1},{k:'tones',label:'Tones',n:10,block:'Speak',bi:2}];
+   w.startSessionWith(steps);await wait(60);w.sessionAdvance();await wait(60);const ks=w.sessionStepKinds();console.log('after learn step:',ks.join(' > '));
+   if(ks.indexOf('sent')<0||ks.indexOf('sent')>ks.indexOf('gram'))fail('sent should be spliced into block 2 after learn');w.stopSession()}
   if(errs.length)fail('page errors '+errs.join(';'));
+  // ---- nothing due at all: Today still offers the folded deck list
+  {const dom2=new JSDOM(html,{runScripts:'dangerously',url:'https://x.test/',beforeParse(w2){w2.localStorage.setItem('hsk-reader-v1',JSON.stringify({v:1,t:1,cards:{},words:{},set:{lv:[],hskv:"3",per:10,tour:true,newWords:0}}));w2.scrollTo=()=>{};w2.requestAnimationFrame=f=>setTimeout(f,0);w2.Android={hasRecognizer:()=>false,ttsReady:()=>false,speak(){},stopSpeak(){},systemDark:()=>false,setDark(){}}}});
+   const w2=dom2.window,d2=w2.document;await wait(120);w2.location.hash='';await wait(80);
+   const fold=d2.querySelector('#todayS #deckFold');console.log('nothing due → fold row:',fold?fold.textContent.replace(/\s+/g,' ').trim().slice(0,60):'(none)');if(!fold)fail('fold row must exist when nothing is due');
+   fold.dispatchEvent(new w2.MouseEvent('click',{bubbles:true}));await wait(40);console.log('unfolded rows:',d2.querySelectorAll('#todayS .drow.dim').length,'| headings:',d2.querySelectorAll('#todayS .blk').length);if(d2.querySelectorAll('#todayS .blk').length<5)fail('unfolded list should show all blocks')}
   console.log(process.exitCode?'FAILED':'all good');
 })();

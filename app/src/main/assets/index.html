@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="hsk-page-version" content="38">
+<meta name="hsk-page-version" content="39">
 <title>HSK Reading SRS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Manrope:wght@400;600;700&display=swap">
@@ -1772,7 +1772,7 @@ function validState(o){
 /* Replace the live state with a validated one; rebuild; roll back if rendering throws. */
 function adoptState(o){
   const v=validState(o);if(!v)return false;
-  const prev=S;S=v;
+  const prev=S;S=v;knownCache.n=-1;
   try{if(typeof FX!=="undefined"){FX=null;TPD=null;CD=null;TD=null}build();buildL();buildW();if(!$("read").hidden)renderRead();if(!$("prog").hidden)renderProg();if(!$("todayS").hidden)renderToday();if(!$("listen").hidden)renderL()}
   catch(e){S=prev;try{build();buildL();buildW()}catch(e2){}return false}
   save();return true;
@@ -2220,7 +2220,7 @@ function render(){
   if(!cur){
     deckEmpty("sent");
     const any=gatedNew(S.cards).length>0,waiting=gateWaiting(S.cards);
-    $("stage").innerHTML=`<div class="card done"><div class="zh">${waiting&&!any?"先学词":"好了！"}</div><p>${!S.set.lv.length?"Pick at least one HSK level above.":waiting&&!any?`${waiting} sentence${waiting>1?"s are":" is"} waiting for words you haven't met yet. Learn a few words and they unlock — each new sentence has at most ${gateMax()} new word${gateMax()>1?"s":""}.`:"You're done for today. Come back tomorrow for your reviews."+(waiting?` ${waiting} more sentence${waiting>1?"s":""} unlock as you learn words.`:"")}</p>${S.set.lv.length?(any?`<button class="btn" id="more">Learn 5 more new sentences</button>`:waiting?`<button class="btn main" data-go="#words" data-gm="learn">Learn words ›</button>`:""):""}</div>`;
+    $("stage").innerHTML=`<div class="card done"><div class="zh">${waiting&&!any?"先学词":"好了！"}</div><p>${!S.set.lv.length?"Pick at least one HSK level above.":waiting&&!any?`${waiting} sentence${waiting>1?"s are":" is"} waiting for words you haven't met yet. ${newWordsPerDay()?`Learn a few words and they unlock — each new sentence has at most ${gateMax()} new word${gateMax()>1?"s":""}.`:"New words are switched off (Settings › New words per day); turn them on, or turn off Sentences wait for known words."}`:"You're done for today. Come back tomorrow for your reviews."+(waiting?` ${waiting} more sentence${waiting>1?"s":""} unlock as you learn words.`:"")}</p>${S.set.lv.length?(any?`<button class="btn" id="more">Learn 5 more new sentences</button>`:waiting?`<button class="btn main" data-go="#words" data-gm="learn">Learn words ›</button>`:""):""}</div>`;
     return;
   }
   const st=S.cards[cur.id];
@@ -3588,7 +3588,7 @@ function finishLStory(){
   Object.keys(lsMiss).forEach(si=>lsMiss[si].forEach(i=>missed.add(lstory.sens[si].toks[i].h)));
   const seen=new Set();lstory.sens.forEach(x=>x.toks.forEach(t=>{if(!t.p||seen.has(t.h))return;seen.add(t.h);if(missed.has(t.h))listenLapse(t.h);else listenCredit(t.h)}));
   const g=lsGrade();S.lst[lstory.id]=Object.assign(next(S.lst[lstory.id]||blank(),g),{last:right+"/"+lstory.qs.length,tx:lsTx,day:today()});
-  lsPhase="done";save();closeSheet();renderLStory();window.scrollTo({top:0});
+  lsPhase="done";save();closeSheet();renderLStory();window.scrollTo({top:0});deckEmpty("story");
 }
 function renderLStory(){
   const el=$("lStory");
@@ -3638,8 +3638,8 @@ function renderL(){
   $("lToday").textContent="";
   if(!lcur){
     deckEmpty("lis");
-    const any=CARDS.some(c=>inLv(c)&&!S.lc[c.id]);
-    $("lstage").innerHTML=`<div class="card done"><div class="zh">听完了！</div><p>${S.set.lv.length?"No more listening for today.":"Pick at least one HSK level above."}</p>${any&&S.set.lv.length?`<button class="btn" id="lmore">Listen to 5 more new sentences</button>`:""}</div>`;
+    const any=gatedNew(S.lc).length>0,waiting=gateWaiting(S.lc);
+    $("lstage").innerHTML=`<div class="card done"><div class="zh">${waiting&&!any?"先学词":"听完了！"}</div><p>${!S.set.lv.length?"Pick at least one HSK level above.":waiting&&!any?`${waiting} sentence${waiting>1?"s are":" is"} waiting for words you haven't met yet — learn a few and they unlock.`:"No more listening for today."+(waiting?` ${waiting} more unlock as you learn words.`:"")}</p>${S.set.lv.length?(any?`<button class="btn" id="lmore">Listen to 5 more new sentences</button>`:waiting?`<button class="btn main" data-go="#words" data-gm="learn">Learn words ›</button>`:""):""}</div>`;
     return;
   }
   if(!canSpeak()){$("lstage").innerHTML=`<div class="card done"><p>This device can't play speech, so listening practice isn't available here.</p></div>`;return}
@@ -5305,7 +5305,7 @@ function renderToneMap(){
     <div class="tools">${miss.length?`<button class="btn main" id="tfRedo">Drill the ${miss.length} missed</button>`:""}${done.kind==="story"?`<button class="btn" id="tfStoryAgain">Another story</button>`:""}<button class="btn" id="tfClose">Done</button></div></div>`:"";
   const errs=tcErr(),errAll=tcErr(true);
   const errHTML=`<div class="card"><div class="cmph">Error-prone characters</div>${errs.length?`<p class="msg" style="text-align:left;margin-top:4px">Characters whose tone slipped — when you heard, said or typed it — most-missed first. Three right in a row clears one. Drilling here does not touch the review schedule.</p>
-      <div class="mlist">${errs.slice(0,12).map(({ch,c})=>`<div class="mrow"><b lang="zh-CN">${ch}</b><span class="mi">${esc(c.py||pyOf(ch))} · tone ${pyTone(c.py||pyOf(ch))}${c.w?" · in "+esc(c.w):""} · taken for ${esc(Object.entries(c.p).sort((a,b)=>b[1]-a[1]).map(([t,n])=>t+" ×"+n).join(", "))}</span><span style="color:var(--red)">${+c.m||0}</span>${(()=>{if(!c.w||!WORDS[c.w])return"";const k=[...c.w].indexOf(ch),exp=(sylSplit(WORDS[c.w].p,[...c.w].length,c.w)||[])[k]||"",top=Object.entries(c.p).sort((a,b)=>b[1]-a[1])[0];if(k<0||!exp||!top)return"";const type=fxType(exp,+top[0],{});return type?`<button class="chip sm fxchip" data-fxword="${esc(c.w)}" data-fxk="${k}" data-fxexp="${esc(exp)}" data-fxgot="tone ${+top[0]}">Fix</button>`:""})()}</div>`).join("")}${errs.length>12?`<div class="hint">and ${errs.length-12} more</div>`:""}</div>
+      <div class="mlist">${errs.slice(0,12).map(({ch,c})=>`<div class="mrow"><b lang="zh-CN">${ch}</b><span class="mi">${esc(c.py||pyOf(ch))} · tone ${pyTone(c.py||pyOf(ch))}${c.w?" · in "+esc(c.w):""} · taken for ${esc(Object.entries(c.p).sort((a,b)=>b[1]-a[1]).map(([t,n])=>t+" ×"+n).join(", "))}</span><span style="color:var(--red)">${+c.m||0}</span>${(()=>{if(!c.w||!WORDS[c.w])return"";const k=[...c.w].indexOf(ch),exp=(sylSplit(WORDS[c.w].p,[...c.w].length,c.w)||[])[k]||"",top=Object.entries(c.p).sort((a,b)=>b[1]-a[1])[0];if(k<0||!exp||!top)return"";const type=fxType(exp,+top[0],{});return type?`<button class="chip sm fxchip" data-fxword="${esc(c.w)}" data-fxk="${k}" data-fxexp="${esc(exp)}" data-fxgot="${esc(pyWithTone(exp,+top[0]))}">Fix</button>`:""})()}</div>`).join("")}${errs.length>12?`<div class="hint">and ${errs.length-12} more</div>`:""}</div>
       <div class="tools" style="justify-content:flex-start"><button class="btn main" id="tfErr">Drill · ${Math.min(20,errs.length)}</button>${canSpeak()?`<button class="btn" id="tfErrHear">${SPK}Hear · ${Math.min(20,errs.length)}</button>`:""}</div>`
     :`<p class="msg" style="text-align:left;margin-top:4px">${errAll.length?"All clear — every slipped character has had three right answers in a row.":"No slips recorded yet. Tone misses from Hear & pick, Say, read-aloud grading and the drills here collect in this list."}</p>`}</div>`;
   const groups=phonGroups();
@@ -5434,7 +5434,7 @@ function plFinishSkill(){
 function plApply(read,listen){
   S.place={day:today(),read,listen};
   const lv=new Set([read,listen].filter(Boolean));if(lv.size){S.set.lv=[...lv].sort()}
-  {const below=Math.max(0,(read||0)-1);if(below)Object.keys(WORDS).forEach(h=>{const L=wordLv(h);if(L&&L<=below&&!S.words[h])S.words[h]={s:1,k:1,l:0,last:1}});knownCache.n=-1}
+  {const below=Math.max(0,(read||0)-1);if(below)Object.keys(WORDS).forEach(h=>{const L=wordLv(h);if(L&&L<=below&&!S.words[h])S.words[h]={s:1,k:2,l:0,last:1}});knownCache.n=-1}
   const t=Object.assign({},tgt());if(t.fw==="dlpt"){if(read)t.read=ILR_OF_HSK[read];if(listen)t.listen=ILR_OF_HSK[listen];S.set.target=t}
   save();build();buildL();renderToday();window.scrollTo({top:0});
 }
@@ -5540,7 +5540,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#tfPlay")){tfPlay(false);return}
   if(e.target.closest("#tfSlow")){tfPlay(true);return}
   if(e.target.closest("#tfSay")){const it=tfCur();if(it)speak(it.word&&it.word!==it.ch?it.word:it.ch,true);return}
-  if(e.target.closest("#tfQuit")||e.target.closest("#tfClose")){TF=null;renderToneMap();return}
+  if(e.target.closest("#tfQuit")||e.target.closest("#tfClose")){const wasSrs=TF&&TF.kind==="srs"&&!TF.done;TF=null;renderToneMap();if(wasSrs)deckEmpty("tchars");return}
   if(e.target.closest("#tfRedo")){tfRedoMisses();return}
   if(e.target.closest("#tfErr")){tfErrStart(false);return}
   if(e.target.closest("#tfErrHear")){tfErrStart(true);return}
@@ -5727,7 +5727,7 @@ document.addEventListener("click",e=>{
   const g=e.target.closest("[data-g]");if(g){rate(+g.dataset.g);return}
   const lv=e.target.closest("[data-lv]");if(lv){abandonRec();const l=+lv.dataset.lv;S.set.lv=S.set.lv.includes(l)?S.set.lv.filter(x=>x!==l):[...S.set.lv,l].sort();save();build();buildL();renderRead();renderL();return}
   if(e.target.closest("#more")){S.nd.n=Math.max(-50,(S.nd.day===today()?S.nd.n:0)-5);S.nd.day=today();save();build();render();return}
-  const gt=e.target.closest("[data-gate]");if(gt){S.set.gate=gt.dataset.gate==="true";knownCache.n=-1;save();LN=null;build();buildL();render();renderModes();return}
+  const gt=e.target.closest("[data-gate]");if(gt){S.set.gate=gt.dataset.gate==="true";knownCache.n=-1;save();LN=null;build();buildL();render();renderProg();return}
   const p=e.target.closest("[data-per]");if(p){S.set.per=+p.dataset.per;save();renderProg();build();buildL();render();return}
   const nw=e.target.closest("[data-nw]");if(nw){S.set.newWords=+nw.dataset.nw;save();renderProg();return}
   if(e.target.closest("#hvptT")){S.set.hvpt=!varOn();save();renderVoice();return}
@@ -5963,6 +5963,9 @@ function sessionSteps(d){
   SESSION_BLOCKS.forEach(([block],bi)=>SESSION_BLOCKS[bi][2].forEach(([k,label])=>{const n=stepCount(d,k);if(n)st.push({k,label,n,block,bi})}));
   return st;
 }
+/* test hooks */
+function startSessionWith(steps){session={steps,i:-1};sessionAdvance()}
+function sessionStepKinds(){return session?session.steps.map(x=>x.k):[]}
 function startSession(){const st=sessionSteps(dueSummary());if(!st.length)return;session={steps:st,i:-1};sessionAdvance()}
 function sessionGo(step){
   const k=step.k;
@@ -5970,14 +5973,16 @@ function sessionGo(step){
   else if(k==="lis"){S.set.lmode="sent";buildL();location.hash==="#listen"?renderL():location.hash="#listen"}
   else if(k==="hand"){S.set.ws="write";S.set.wrsub="hand";enterSkill("write");location.hash==="#words"?renderWordsTab():location.hash="#words"}
   else if(k==="cad"||k==="fix"||k==="say"){S.set.ws="say";if(k!=="say")S.set.saysub=k;else S.set.saysub="drill";enterSkill("say");location.hash==="#speak"?renderWordsTab():location.hash="#speak"}
-  else if(k==="tchars"){S.set.ws="say";S.set.saysub="chars";enterSkill("say");location.hash==="#speak"?renderWordsTab():location.hash="#speak";setTimeout(()=>{if(session&&session.steps[session.i]&&session.steps[session.i].k==="tchars"&&(!TF||TF.done))tnStart()},80)}
-  else if(k==="story"){S.set.lmode="story";location.hash==="#listen"?renderL():location.hash="#listen"}
+  else if(k==="tchars"){S.set.ws="say";S.set.saysub="chars";enterSkill("say");location.hash==="#speak"?renderWordsTab():location.hash="#speak";setTimeout(()=>{if(session&&session.steps[session.i]&&session.steps[session.i].k==="tchars"&&(!TF||TF.done||TF.kind!=="srs")){TF=null;tnStart()}},80)}
+  else if(k==="story"){S.set.lmode="story";const t=today(),due=STORIES.filter(st=>inLv(st)&&S.lst[st.id]&&S.lst[st.id].due<=t).sort((a,b)=>S.lst[a.id].due-S.lst[b.id].due)[0];location.hash==="#listen"?renderL():location.hash="#listen";if(due)setTimeout(()=>{if(session&&session.steps[session.i]&&session.steps[session.i].k==="story"&&!lstory)openLStory(due.id)},80)}
   else if(k==="tones"){S.set.ws="say";S.set.saysub="tones";location.hash==="#speak"?renderWordsTab():location.hash="#speak";setTimeout(()=>{if(session&&session.steps[session.i]&&session.steps[session.i].k==="tones"&&(!TD||TD.done)){tdNew("hear");renderTones();setTimeout(()=>tdPlay(false),300)}},80)}
   else{S.set.ws=k;if(k==="write")S.set.wrsub="py";if(k==="gram")S.set.grsub="drill";enterSkill(k);location.hash==="#words"?renderWordsTab():location.hash="#words"}
   save();renderSessBar();
 }
 function sessionAdvance(){
   if(!session)return;
+  const left=session.steps[session.i];
+  if(left&&left.k==="learn"){const d=dueSummary();[["sent","Sentences to read"],["lis","Sentences to hear"]].forEach(([k,label])=>{if(d[k]&&!session.steps.some(x=>x.k===k)){const rank=kk=>{let r=0;for(const b of SESSION_BLOCKS)for(const row of b[2]){if(row[0]===kk)return r;r++}return 99};const at=session.steps.findIndex((x,i)=>i>session.i&&rank(x.k)>rank(k));const step={k,label,n:d[k],block:"Read & listen",bi:1};session.steps.splice(at<0?session.steps.length:at,0,step)}})}
   session.i++;
   if(session.i>=session.steps.length){const done=session.steps.length;session=null;renderSessBar();wkLog("ses:done");save();location.hash="";setTimeout(()=>{const el=$("todayS");if(el)el.insertAdjacentHTML("afterbegin",`<div class="card sum" style="margin-bottom:12px"><div class="verdict">Session complete</div><p class="msg">${done} deck${done>1?"s":""} cleared. ${todayCount()} reviews today · streak ${streak()} day${streak()===1?"":"s"}.</p>${sessionSpeechHTML()}</div>`)},50);return}
   sessionGo(session.steps[session.i]);
@@ -6017,7 +6022,7 @@ function renderToday(){
     ${weeklyHTML()}
     <div class="dlist">${(()=>{const row=([k,n,sub,h,m,ws,ss])=>{const c=stepCount(d,k);return`<button class="drow${c?"":" dim"}" data-go="${h}" data-gm="${m}"${ws?` data-wsub="${ws}"`:""}${ss?` data-sub="${ss}"`:""}><span class="dn">${n}<small>${stepSub(d,k,sub)}</small></span><span class="dc">${c||""}</span></button>`};
       const idle=[];let out="";SESSION_BLOCKS.forEach(([block,blurb,rows],bi)=>{const live=rows.filter(r=>stepCount(d,r[0]));rows.filter(r=>!stepCount(d,r[0])).forEach(r=>idle.push(r));const shown=showIdle?rows:live;if(!shown.length)return;out+=`<div class="blk"><span class="bn">${bi+1}</span><span>${block}<small>${blurb}</small></span></div>`+shown.map(row).join("")});
-      if(idle.length&&idle.length<SESSION_BLOCKS.reduce((a,b)=>a+b[2].length,0))out+=`<button class="drow dim" id="deckFold"><span class="dn">${showIdle?"Hide the "+idle.length+" deck"+(idle.length>1?"s":"")+" with nothing due":idle.length+" more deck"+(idle.length>1?"s":"")+" with nothing due"}${showIdle?"":`<small>${idle.map(r=>r[1]).join(" · ")}</small>`}</span><span class="dc">${showIdle?"‹":"›"}</span></button>`;
+      if(idle.length)out+=`<button class="drow dim" id="deckFold"><span class="dn">${showIdle?"Hide the "+idle.length+" deck"+(idle.length>1?"s":"")+" with nothing due":idle.length+" more deck"+(idle.length>1?"s":"")+" with nothing due"}${showIdle?"":`<small>${idle.map(r=>r[1]).join(" · ")}</small>`}</span><span class="dc">${showIdle?"‹":"›"}</span></button>`;
       return out})()}</div>
     <div class="dlist" style="margin-top:8px"><button class="drow" data-go="#drive"><span class="dn">${DR?"Driving session running":"Drive mode"}<small>${DR?Math.max(0,Math.ceil(driveLeftMs()/60000))+" min left · tap to see or stop it":"hands-free listen &amp; repeat, for the car"}</small></span><span class="dc">›</span></button><button class="drow${d.storiesDue||d.storiesUnread?"":" dim"}" data-go="#listen" data-gm="story"><span class="dn">Listen to a story<small>${d.storiesDue?d.storiesDue+" due for a re-listen":d.storiesUnread?d.storiesUnread+" not yet heard":"all heard"}</small></span><span class="dc">${d.storiesDue||d.storiesUnread||""}</span></button><button class="drow" data-go="#read" data-gm="story"><span class="dn">Read a story<small>silent, or aloud with grading</small></span><span class="dc">›</span></button></div>
     ${(()=>{const t=tgt(),extra=[];if(t.fw==="dlpt"){extra.push(`<button class="drow" data-go="#listen" data-gm="dlpt"><span class="dn">DLPT listening passage<small>one hearing, timed questions · ILR ${t.listen}</small></span><span class="dc">›</span></button>`);extra.push(`<button class="drow" data-go="#read" data-gm="dlpt"><span class="dn">DLPT reading passage<small>timed, no lookups · ILR ${t.read}</small></span><span class="dc">›</span></button>`)}if(t.fw==="opi")extra.push(`<button class="drow" data-go="#words" data-gm="say" data-sub="opi"><span class="dn">OPI speaking prompt<small>talk for ${OPI_LIMIT[t.speak]||60}s · ILR ${t.speak}</small></span><span class="dc">›</span></button>`);const lc=leechList().length;if(lc)extra.push(`<button class="drow dim" data-go="#progress"><span class="dn">Parked after repeated misses<small>relearn them from Progress</small></span><span class="dc">${lc}</span></button>`);return extra.length?`<div class="dlist" style="margin-top:8px">${extra.join("")}</div>`:""})()}
