@@ -69,6 +69,7 @@ function boot(state){
   for(let i=0;i<40&&!B.d.querySelector('[data-ostf]');i++)await wait(200);
   if(!B.d.querySelector('[data-ostf]'))fail('no time-frame check before answering');
   if(B.calls.includes('listen'))fail('listening started before the time-frame check');
+  if(B.d.querySelector('.osq.open .osw'))fail('the wordings are visible during the listening check');
   const truth=B.w.osTF(B.w.osQuestions().find(q=>q.id===qid),B.w.osPracState?0:0);
   B.click('[data-ostf="past"]');await wait(50);console.log('time frame picked past; feedback:',B.txt('.osprac').slice(0,90));
   if(!/✓ Yes|✗ No/.test(B.txt('.osprac')))fail('no feedback on the time-frame pick');
@@ -84,6 +85,15 @@ function boot(state){
   if(!(B.state().os.tf&&B.state().os.tf.n===1))fail('time-frame check not recorded');
   const m=res.match(/(\d+) of (\d+)/);if(m&&+m[1]<3)fail('too few key points matched: '+m[0]);
   if(!(B.state().os.prac[qid]&&B.state().os.prac[qid].n===1))fail('practise result not saved');
+  // Done is final: no mic restart after the learner stops it
+  B.click(`[data-ospr="${qid}"]`);for(let i=0;i<150&&!B.d.querySelector('[data-ostf]');i++)await wait(100);
+  const l0=B.calls.filter(c=>c==='listen').length;B.click('[data-ostf="past"]');for(let i=0;i<80&&B.calls.filter(c=>c==='listen').length<=l0;i++)await wait(100);
+  B.click('[data-osstop]');B.w.__nativeEvent('final','去年去了上海');B.w.__nativeEvent('end','');await wait(700);
+  console.log('after Done: listens',B.calls.filter(c=>c==='listen').length-l0,'| result shown',!!B.d.querySelector('.osprac .heard'));
+  if(B.calls.filter(c=>c==='listen').length>l0+1||!B.d.querySelector('.osprac .heard'))fail('Done did not end the practise');
+  // leaving the view aborts a practise: start one, go to Read, come back — nothing live
+  B.click(`[data-ospr="${qid}"]`);await wait(80);B.w.location.hash='#read';await wait(60);B.w.location.hash='#speak';await wait(80);
+  if(B.d.querySelector('.osprac'))fail('a practise survived navigation');
   // copy script
   B.click('[data-oscopy]');await wait(20);console.log('copied:',(B.w.__copied||'').split('\n').slice(0,3).join(' | '));
   if(!B.calls.includes('copy')||!/OPI script · ILR 2/.test(B.w.__copied||'')||!(B.w.__copied||'').includes(answer))fail('Copy script missing');
@@ -93,9 +103,10 @@ function boot(state){
   if(!B.d.querySelector('[data-osay="请您再说一遍，好吗？"]'))fail('interview moves missing');
   B.click('[data-osintro]');await wait(30);if(B.d.querySelector('.osphases'))fail('interview card did not fold away');
   // mock interview: warm-up → level checks → probes → wind-down, each through the practise flow
-  B.click('[data-osclose]');await wait(20);B.calls.length=0;
+  if(B.d.querySelector('[data-osclose]'))B.click('[data-osclose]');await wait(20);B.calls.length=0;
   B.click('[data-osmock]');await wait(80);
-  const seqN=B.d.querySelectorAll('[data-osq]').length;console.log('mock interview:',B.txt('#osMock .cmph'),'| questions in sequence',seqN);
+  const seqN=+((B.txt('#osMock .cmph').match(/of (\d+)/)||[])[1]||0);console.log('mock interview:',B.txt('#osMock .cmph'),'| questions in sequence',seqN,'| cards shown',B.d.querySelectorAll('[data-osq]').length);
+  if(B.d.querySelectorAll('[data-osq]').length!==1)fail('a running mock should show only the current question');
   if(!/Mock interview · 1 of \d+ · Warm-up/.test(B.txt('#osMock .cmph')))fail('mock interview did not start with the warm-up');
   if(seqN<6||seqN>9)fail('mock sequence has an odd length: '+seqN);
   const until=async(f,ms)=>{for(let i=0;i<ms/100;i++){if(f())return true;await wait(100)}return f()};
@@ -117,8 +128,15 @@ function boot(state){
   if(!kept||kept.lv!=='2'||!kept.topics.includes('travel')||!kept.resp[qid]||!kept.prac[qid]||!(kept.tf&&kept.tf.n>=1))fail('script state lost on reload');
   if(!/2$/.test(C.txt('[data-oslv].on').replace(/[^0-9+]/g,'')))fail('script view not restored');
   // the jc / drive blocks are kept too
-  st.jc={day:1,ta:0.9,fa:0.05,n:100,nw:20,bias:[]};st.drive={sessions:2,min:30,phrases:12,ok:8};let D=boot(st);await wait(120);
+  st.jc={day:1,ta:0.9,fa:0.05,n:100,nw:20,bias:[]};st.drive={sessions:2,min:30,phrases:12,ok:8};st.learn={day:Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5),n:7,skip:["你好"],bonus:4};let D=boot(st);await wait(120);
   if(!D.state().jc||!D.state().drive||D.state().drive.sessions!==2)fail('jc/drive dropped by validState');
+  if(!D.state().learn||D.state().learn.n!==7||D.state().learn.skip[0]!=='你好')fail('S.learn dropped by validState');
+  // Prompts & role-plays is gated too: a fresh account sees the higher prompt levels locked
+  let P=boot();await wait(120);if(P.d.getElementById('tourSkip'))P.click('#tourSkip');P.w.location.hash='#speak';await wait(60);P.click('[data-saysub="opi"]');await wait(40);
+  if(P.d.querySelector('[data-opview="prompts"]'))P.click('[data-opview="prompts"]');await wait(40);
+  const lv2=P.d.querySelector('[data-olv="2"]');console.log('prompts view: level 2 chip',lv2&&lv2.className,'| selected',P.txt('[data-olv].on'));
+  if(!lv2||!lv2.classList.contains('dim'))fail('prompt level 2 not locked for a new account');
+  P.click('[data-olv="2"]');await wait(30);if(!/Opens when/.test(P.txt('#opMsg'))||P.d.querySelector('[data-olv="2"].on'))fail('locked prompt level opened or gave no gate text');
   if(C.errs.length||D.errs.length)fail('errors(reload) '+C.errs.concat(D.errs).join('; '));
   console.log(process.exitCode?'FAILED':'all good');process.exit(process.exitCode||0);
 })();
