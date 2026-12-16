@@ -12,7 +12,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));const fail=m=>{console.log('FAIL
   await wait(100);w.location.hash='';await wait(80);
   const steps=w.sessionSteps(w.dueSummary());console.log('steps:',steps.map(s=>s.bi+':'+s.k+'('+s.n+')').join(' '));
   const ks=steps.map(s=>s.k);
-  const order=['read','hear','learn','sent','lis','gram','tones','say','fix','cad','tchars','write','hand','story'];
+  const order=['read','hear','learn','gram','sent','lis','tones','say','fix','cad','tchars','write','hand','story'];
   const idx=ks.map(k=>order.indexOf(k));if(idx.some((v,i)=>i&&v<idx[i-1]))fail('steps out of block order');
   if(!ks.includes('tchars'))fail('character-tone deck with a due card should be a step');
   if(ks.indexOf('read')>ks.indexOf('sent')||ks.indexOf('learn')>ks.indexOf('sent'))fail('words before sentences');
@@ -38,7 +38,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));const fail=m=>{console.log('FAIL
   // after New words, sentences that unlock join the session even if none were eligible at the start
   {const steps=[{k:'learn',label:'New words',n:4,block:'Words first',bi:0},{k:'gram',label:'Grammar drill',n:5,block:'Read & listen',bi:1},{k:'tones',label:'Tones',n:10,block:'Speak',bi:2}];
    w.startSessionWith(steps);await wait(60);w.sessionAdvance();await wait(60);const ks=w.sessionStepKinds();console.log('after learn step:',ks.join(' > '));
-   if(ks.indexOf('sent')<0||ks.indexOf('sent')>ks.indexOf('gram'))fail('sent should be spliced into block 2 after learn');w.stopSession()}
+   if(ks.indexOf('sent')<0||ks.indexOf('sent')<ks.indexOf('gram')||ks.indexOf('sent')>ks.indexOf('tones'))fail('sent should be spliced into block 2 after grammar');w.stopSession()}
   if(errs.length)fail('page errors '+errs.join(';'));
   // ---- nothing due at all: Today still offers the folded deck list
   {const dom2=new JSDOM(html,{runScripts:'dangerously',url:'https://x.test/',beforeParse(w2){w2.localStorage.setItem('hsk-reader-v1',JSON.stringify({v:1,t:1,cards:{},words:{},set:{lv:[],hskv:"3",per:10,tour:true,newWords:0}}));w2.scrollTo=()=>{};w2.requestAnimationFrame=f=>setTimeout(f,0);w2.Android={hasRecognizer:()=>false,ttsReady:()=>false,speak(){},stopSpeak(){},systemDark:()=>false,setDark(){}}}});
