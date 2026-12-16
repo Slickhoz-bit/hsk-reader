@@ -404,7 +404,10 @@ public class MainActivity extends Activity {
 
     /** CI self-test (adb shell am start ... --ez selftest true --ez models true): loads the native libraries, optionally
      *  downloads the model pack, loads the engines and aligns a synthetic two seconds of audio; one JSON line on logcat tag HSK-SELFTEST. */
+    /** The activity can be recreated while the self-test runs (CI saw two results from one process); only the first instance runs it. */
+    private static final java.util.concurrent.atomic.AtomicBoolean SELFTEST_STARTED = new java.util.concurrent.atomic.AtomicBoolean(false);
     private void runSelfTest(boolean withModels) {
+        if (!SELFTEST_STARTED.compareAndSet(false, true)) { Log.i("HSK-SELFTEST", "already running in this process"); return; }
         new Thread(() -> {
             JSONObject o = new JSONObject();
             try {

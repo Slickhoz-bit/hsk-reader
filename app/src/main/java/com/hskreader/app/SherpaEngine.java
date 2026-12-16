@@ -114,6 +114,9 @@ class SherpaEngine {
     /* ---------- install: download zip from the models release, verify sha256 from models.json, unzip ---------- */
     void install(String[] ids) {
         if (!INSTALLING.compareAndSet(false, true)) return;
+        try { startInstall(ids); } catch (Throwable e) { INSTALLING.set(false); throw e; }
+    }
+    private void startInstall(String[] ids) {
         new Thread(() -> {
             try {
                 JSONObject manifest = new JSONObject(fetchText(MODELS_URL + "models.json?t=" + System.currentTimeMillis()));
