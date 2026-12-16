@@ -1,7 +1,7 @@
 // Speak › Tone map (page 33): per-character tone record, confusion matrix, error-prone characters, same-phonetic groups, story tone fill-in
 const {JSDOM}=require('jsdom');const fs=require('fs');
 const html=fs.readFileSync(process.env.HSK_PAGE||'/home/claude/hsk-reader.html','utf8');const calls=[];
-const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://x.test/',beforeParse(w){w.localStorage.setItem('hsk-reader-v1',JSON.stringify({v:1,t:1,cards:{},words:{"买":{due:1,n:2}},tc:{m:{say:{"1>1":3,"1>4":2}},c:{"妈":{n:2,m:2,s:0,p:{4:2},w:"妈妈",d:1}}},set:{lv:[1,2],hskv:"3",per:10,tour:true,py:true,ws:"say",saysub:"map"}}));w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=function(){};w.requestAnimationFrame=f=>setTimeout(f,0);
+const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://x.test/',beforeParse(w){w.localStorage.setItem('hsk-reader-v1',JSON.stringify({v:1,t:1,cards:{},words:{"买":{due:1,n:2}},tc:{m:{say:{"1>1":3,"1>4":2,"9>9":4,"1>2":"<b id=pwn1>"},junk:{"1>1":1}},c:{"妈":{n:2,m:2,s:0,p:{4:2,"<b id=pwn3>":"<b id=pwn4>"},w:"<b id=pwn2>妈妈</b>",d:1},"<b>":{n:1,m:1,p:{}},"时":{n:3,m:1,s:1,p:{3:1},w:"时间",py:"shí"}}},set:{lv:[1,2],hskv:"3",per:10,tour:true,py:true,ws:"say",saysub:"map"}}));w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=function(){};w.requestAnimationFrame=f=>setTimeout(f,0);
   w.HTMLCanvasElement.prototype.getContext=()=>({setTransform(){},clearRect(){},beginPath(){},moveTo(){},lineTo(){},stroke(){},fillText(){},fillRect(){},arc(){},fill(){},measureText:()=>({width:10})});
   w.Android={hasRecognizer:()=>true,ttsReady:()=>true,startListen(){},stopListen(){},speak(t){calls.push('speak:'+t)},speakAs(t,r,p,v){calls.push('as:'+t)},stopSpeak(){},installVoice(){},copy(){},speechCheck(){},systemDark:()=>false,setDark(){}}}});
 const w=dom.window,d=w.document,errs=[];w.addEventListener('error',e=>errs.push(e.message));
@@ -14,8 +14,11 @@ const state=()=>JSON.parse(w.localStorage.getItem('hsk-reader-v1'));
   const subs=[...d.querySelectorAll('[data-saysub]')].map(b=>b.textContent.trim());console.log('sub-tabs:',subs.join(' / '));
   if(!subs.includes('Tone map'))fail('Tone map sub-tab missing');
   // state kept through validState
-  const st0=state();console.log('tc kept:',JSON.stringify(st0.tc).slice(0,120));
+  w.save();const st0=state();console.log('tc kept:',JSON.stringify(st0.tc).slice(0,120));
   if(!st0.tc||!st0.tc.c['妈']||st0.tc.c['妈'].m!==2)fail('S.tc must survive load');
+  if(st0.tc.c['<b>']||st0.tc.m.junk||st0.tc.m.say['9>9']||st0.tc.m.say['1>2']||st0.tc.c['妈'].w||st0.tc.c['妈'].p['<b id=pwn3>'])fail('validState must drop malformed tc entries');
+  if(st0.tc.c['时'].py!=='shí'||st0.tc.c['时'].w!=='时间')fail('validState must keep py and a sane word');
+  if(d.querySelector('#pwn1,#pwn2,#pwn3,#pwn4'))fail('stored strings rendered as markup');
   // cards present
   const heads=[...d.querySelectorAll('#rPractice .cmph')].map(x=>x.textContent.trim());console.log('cards:',heads.join(' | '));
   ['Tone confusion','Error-prone characters','Same phonetic','Story tone fill-in'].forEach(h=>{if(!heads.some(x=>x.startsWith(h)))fail('card missing: '+h)});
@@ -41,6 +44,13 @@ const state=()=>JSON.parse(w.localStorage.getItem('hsk-reader-v1'));
   // stop via Done/Stop
   if(d.querySelector('#tfNext')){click('#tfNext');await wait(20)}
   click('#tfQuit');await wait(20);if(d.querySelector('#tfNext'))fail('Stop should leave the drill');
+  // Known (tap) matrix cell drills by typing; neutral row has items from the word list
+  w.tcLog("tap","好",3,5,"你好");click('[data-tcmode="tap"]');await wait(20);click('[data-tcell="3>5"]');await wait(50);
+  console.log('neutral pair drill:',txt('#rPractice .meta'),'| face:',txt('#rPractice .big'));
+  if(!/Which tone\? · 1 of \d+ · tone 3 \/ 5/.test(txt('#rPractice .meta')))fail('Known cell should start a typed drill');
+  const neutralItems=w.TF?null:null;let sawNeutral=false,sawCtx=false;for(let i=0;i<12&&w.tfCur();i++){const it=w.tfCur();if(it.exp===5)sawNeutral=true;if(it.ki!=null&&/？|<span class="t">/.test(d.querySelector('#rPractice .big').innerHTML)||d.querySelector('.tfw .t'))sawCtx=true;click(`[data-tft="${it.exp}"]`);await wait(5);if(d.querySelector('#tfNext'))click('#tfNext');await wait(5)}
+  console.log('neutral items seen:',sawNeutral,'| word context shown:',sawCtx);if(!sawNeutral||!sawCtx)fail('neutral drill should include neutral syllables shown in their word');
+  if(d.querySelector('#tfClose'))click('#tfClose');else if(d.querySelector('#tfQuit'))click('#tfQuit');await wait(20);
   // ---- story short round
   click('#tfStoryShort');await wait(50);
   const n=+((txt('#rPractice .meta').match(/of (\d+)/)||[])[1]||0);console.log('story items:',n,'| title:',txt('#rPractice .meta'));
@@ -56,6 +66,7 @@ const state=()=>JSON.parse(w.localStorage.getItem('hsk-reader-v1'));
   if(tapAfter-tapBefore!==n)fail('every story answer should log tap:n');
   if(!after.tc.m.tap||Object.keys(after.tc.c).length<3)fail('story answers should feed S.tc');
   if(wrong&&!d.querySelector('#tfRedo'))fail('redo button after misses');
+  if(wrong){click(d.querySelector('.tfmiss span'));await wait(10);if(errs.length)fail('tapping a missed character threw: '+errs.join(';'))}
   click('#tfClose');await wait(20);
   if(wrong&&!/Error-prone/.test(txt('#rPractice')))fail('error list present');
   // ---- phonetic group round
@@ -70,7 +81,7 @@ const state=()=>JSON.parse(w.localStorage.getItem('hsk-reader-v1'));
   if(!/Which tone\?/.test(txt('#rPractice .meta')))fail('error drill should start');
   click('#tfQuit');await wait(20);
   calls.length=0;click('#tfErrHear');await wait(350);console.log('err hear drill:',txt('#rPractice .meta'),'| spoke:',calls.length,'| big:',txt('#rPractice .big'));
-  if(!/Which tone did you hear/.test(txt('#rPractice .meta'))||!calls.length||txt('#rPractice .big')!=='?')fail('Hear variant should play and hide the character');
+  if(!/Which tone did you hear/.test(txt('#rPractice .meta'))||!calls.length||!txt('#rPractice .big').includes('？')||txt('#rPractice .big').includes(w.tfCur().ch))fail('Hear variant should play and hide the character');
   click('#tfQuit');await wait(20);click('[data-tcmode="tap"]');await wait(20);
   if(!d.querySelector('.tcc:not(.nil)'))fail('Known matrix should have counts after the story');
   // ---- Tones › Hear & pick feeds per-character records too
@@ -78,6 +89,9 @@ const state=()=>JSON.parse(w.localStorage.getItem('hsk-reader-v1'));
   const nc=Object.keys(state().tc.c).length;click(d.querySelector('[data-tdo]'));await wait(20);
   console.log('tc chars after a Hear pick:',Object.keys(state().tc.c).length,'(was',nc+')','| hear matrix:',JSON.stringify(state().tc.m.hear));
   if(!state().tc.m.hear)fail('hear-and-pick should log into S.tc.m.hear');
+  // say hooks record lexical tones: a wrong-tone closest equal to the lexical tone is not a miss
+  const c0=JSON.parse(JSON.stringify(state().tc));w.tcLog("say","你",3,3,"你好");w.tcLog("say","你","3h","2","你好");w.save();
+  const c1=state().tc.c['你'];console.log('你 record:',JSON.stringify(c1));const p0=c0.c['你']||{n:0,m:0};if(!c1||c1.n-p0.n!==2||c1.m-p0.m!==1||!c1.p[2])fail('tcLog lexical bookkeeping');
   if(errs.length)fail('page errors '+errs.join(';'));
   console.log(process.exitCode?'FAILED':'all good');
 })();
