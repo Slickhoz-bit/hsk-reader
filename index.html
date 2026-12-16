@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="hsk-page-version" content="39">
+<meta name="hsk-page-version" content="40">
 <title>HSK Reading SRS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Manrope:wght@400;600;700&display=swap">
@@ -5944,14 +5944,14 @@ let session=null; // {steps:[{k,label}],i}
 let showTarget=false,showIdle=false;
 /* The day in five blocks, each feeding the next (page 38):
    1 Words first — yesterday's words by eye and ear, then today's new ones (the ones that unlock the next sentences)
-   2 Read & listen — sentences built from those words, and the patterns they use
+   2 Read & listen — the grammar drill first (the pattern), then sentences built from those words
    3 Speak — hear the contrast, then produce it: hear & pick, say, Fix it, cadence, the character-tone deck
    4 Write — pinyin from meaning, characters by hand
    5 Story — a scheduled re-listen, if one is due
    One table drives the guided session, Today's list and the session bar. */
 const SESSION_BLOCKS=[
   ["Words first","yesterday's words, then today's new ones",[["read","Words: read","see it, recall it","#words","read"],["hear","Words: hear","hear it, pick the meaning","#words","hear"],["learn","New words","the ones that unlock the next sentences","#words","learn"]]],
-  ["Read & listen","sentences built from words you know",[["sent","Sentences to read",null,"#read","sent"],["lis","Sentences to hear",null,"#listen","sent"],["gram","Grammar drill","fill the blank · 2025 syllabus points","#words","gram"]]],
+  ["Read & listen","the pattern first, then sentences built from words you know",[["gram","Grammar drill","fill the blank · 2025 syllabus points","#words","gram"],["sent","Sentences to read",null,"#read","sent"],["lis","Sentences to hear",null,"#listen","sent"]]],
   ["Speak","hear the contrast, then produce it",[["tones","Tones: hear & pick","minimal pairs by ear","#words","say",null,"tones"],["say","Words: say","pronunciation drills","#words","say"],["fix","Fix it","one error, six steps","#words","say",null,"fix"],["cad","Cadence practice","read in natural groups, at pace","#words","say",null,"cad"],["tchars","Character tones","type the tone · spaced repetition","#words","say",null,"chars"]]],
   ["Write","from meaning to the page",[["write","Words: write","meaning → pinyin","#words","write","py"],["hand","Characters: write","by hand, stroke by stroke","#words","write","hand"]]],
   ["Story","extended listening",[["story","Listen to a story","a scheduled re-listen","#listen","story"]]]

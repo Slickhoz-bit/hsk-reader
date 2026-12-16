@@ -1,7 +1,7 @@
-{"pageVersion": 39,
+{"pageVersion": 40,
  "apkVersionCode": 25,
  "apkVersionName": "2.13",
  "apkUrl": "https://github.com/Slickhoz-bit/hsk-reader/releases/download/latest/HSK-Reader.apk",
- "apkBytes": 23136713,
+ "apkBytes": 23136717,
  "pageUrl": "https://raw.githubusercontent.com/Slickhoz-bit/hsk-reader/release/index.html",
- "notes": "Built from deab9cc"}
+ "notes": "Built from 2d3c55c"}
