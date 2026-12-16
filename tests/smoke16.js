@@ -1,7 +1,7 @@
 // Grammar: data integrity, Today row, cloze drill (answer, rating, ledger), browse (levels, search, expand, word tap), sentence chips, restore
 const {JSDOM}=require('jsdom');const fs=require('fs');
 const html=fs.readFileSync(process.env.HSK_PAGE||'/home/claude/hsk-reader.html','utf8');
-const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://x.test/',pretendToBeVisual:true,beforeParse(w){w.HSK_DOW=2;w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=function(){};w.HTMLCanvasElement.prototype.getContext=()=>null;
+const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://x.test/',pretendToBeVisual:true,beforeParse(w){w.HSK_UNLOCK=true;w.HSK_DOW=2;w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=function(){};w.HTMLCanvasElement.prototype.getContext=()=>null;
   w.localStorage.setItem('hsk-reader-v1',JSON.stringify({v:1,t:1,cards:{},words:{},set:{lv:[1,2],hskv:"3",per:10,tour:true,ws:"gram",grsub:"drill",auto:false,gate:false}}));}});
 const w=dom.window,d=w.document,errs=[];w.addEventListener('error',e=>errs.push(e.message));
 const click=el=>{const x=typeof el==='string'?d.querySelector(el):el;if(!x)throw new Error('missing '+el);x.dispatchEvent(new w.MouseEvent('click',{bubbles:true}))};
@@ -19,7 +19,7 @@ const vm=require('vm');const cut=(a,b)=>html.slice(html.indexOf(a),html.indexOf(
   // Today row
   w.location.hash='#today';await wait(80);const row=[...d.querySelectorAll('.drow')].map(r=>r.textContent.replace(/\s+/g,' ').trim()).find(r=>r.startsWith('Grammar drill'));console.log('Today:',row);if(!row||!(+row.match(/(\d+)$/)[1]>0))fail('no grammar row with a count');
   // drill
-  w.location.hash='#words';await wait(80);
+  w.location.hash='#words/gram';await wait(80);
   console.log('chips:',[...d.querySelectorAll('#wModes .chip')].map(b=>b.textContent.trim()).join(' | '));
   const q=txt('#wGram .gex');console.log('cloze:',q,'| options:',[...d.querySelectorAll('[data-gro]')].map(b=>b.textContent.trim()).join(' / '));
   if(!d.querySelector('.gblank'))fail('no blank');if(d.querySelectorAll('[data-gro]').length!==4)fail('need 4 options');
@@ -32,7 +32,7 @@ const vm=require('vm');const cut=(a,b)=>html.slice(html.indexOf(a),html.indexOf(
   click(d.querySelector('#wGram [data-grg="2"]'));await wait(30);
   w.location.hash='#progress';await wait(50);click('#bk');const st=JSON.parse(d.getElementById('bkTxt').value);console.log('gr ledger:',JSON.stringify(st.gr),'grnd:',JSON.stringify(st.grnd));if(Object.keys(st.gr).length!==1)fail('ledger');
   // browse
-  w.location.hash='#words';await wait(50);click('[data-grsub="browse"]');await wait(50);
+  w.location.hash='#words/gram';await wait(50);click('[data-grsub="browse"]');await wait(50);
   console.log('browse count:',txt('#wGram .hint'));const n1=d.querySelectorAll('#wGram .gp').length;if(!n1)fail('no points listed');
   click('[data-glv="3"]');await wait(50);const n2=d.querySelectorAll('#wGram .gp').length;console.log('points L1-2:',n1,'L1-3:',n2);if(n2<=n1)fail('level filter');
   d.getElementById('gsIn').value='把';d.getElementById('gsForm').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));await wait(50);
@@ -45,7 +45,7 @@ const vm=require('vm');const cut=(a,b)=>html.slice(html.indexOf(a),html.indexOf(
   w.location.hash='#read';await wait(80);click('#show');await wait(50);const chips=[...d.querySelectorAll('#stage .gchips .chip')].map(c=>c.textContent);console.log('sentence chips:',chips.join(' | ')||'(none for this sentence)');
   // find a sentence with chips: cycle up to 6 cards
   let found=chips.length>0,tries=0;while(!found&&tries<8){click(d.querySelector('#stage [data-g="2"]'));await wait(30);click('#show');await wait(30);found=!!d.querySelector('#stage .gchips .chip');tries++}
-  if(found){click(d.querySelector('#stage .gchips .chip'));await wait(80);console.log('chip → hash',w.location.hash,'open point:',txt('#wGram .gp.open .gph b'));if(w.location.hash!=='#words'||!d.querySelector('#wGram .gp.open'))fail('chip navigation')}else fail('no sentence with grammar chips in 8 cards');
+  if(found){click(d.querySelector('#stage .gchips .chip'));await wait(80);console.log('chip → hash',w.location.hash,'open point:',txt('#wGram .gp.open .gph b'));if(w.location.hash!=='#words/gram'||!d.querySelector('#wGram .gp.open'))fail('chip navigation')}else fail('no sentence with grammar chips in 8 cards');
   // restore validation
   w.location.hash='#progress';await wait(50);click('#rsT');d.getElementById('bkTxt').value=JSON.stringify(Object.assign({},st,{gr:{"5":{due:"x"},"6":{ivl:2,ease:2.5,reps:1,lapses:0,due:1}}}));click('#bkGo');await wait(50);click('#bk');const st2=JSON.parse(d.getElementById('bkTxt').value);console.log('restored gr:',Object.keys(st2.gr).join(','));if(st2.gr['5']||!st2.gr['6'])fail('gr validation');
   console.log('errors:',JSON.stringify(errs));if(errs.length)process.exitCode=1;

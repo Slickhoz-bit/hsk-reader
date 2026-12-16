@@ -20,7 +20,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   d.getElementById('wwIn').value=txt('#wWrite .q')==='I'?'wo3':'xx';d.getElementById('wwform').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
   console.log('write answered:',txt('#wWrite .verdict'),'|',txt('#wWrite .auto'));click('#wwNext');
   console.log('write next:',txt('#wWrite .q'));click('#wwIdk');console.log('idk:',txt('#wWrite .verdict'),'|',txt('#wWrite .auto'));click('#wwNext');
-  click('[data-ws="say"]');console.log('say deck:',txt('#rPractice .big')||txt('#rPractice p').slice(0,50));
+  w.location.hash='#speak/drill';await wait(60);console.log('say deck:',txt('#rPractice .big')||txt('#rPractice p').slice(0,50));
   click('[data-ws="master"]');console.log('mastery:',txt('#wMaster .stats'),'| rows:',d.querySelectorAll('.mrow').length,'| first row:',txt('.mrow'));
   // Listen tab stories
   w.location.hash='#listen';await wait(50);console.log('listen modes:',txt('#lModes'));

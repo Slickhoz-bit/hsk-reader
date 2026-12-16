@@ -1,6 +1,6 @@
 const {JSDOM}=require('jsdom');const fs=require('fs');
 const html=fs.readFileSync(process.env.HSK_PAGE||'/home/claude/hsk-reader.html','utf8');const calls=[];let darkSet=null;
-const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://x.test/',beforeParse(w){w.HSK_DOW=2;w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=function(){};
+const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://x.test/',beforeParse(w){w.HSK_UNLOCK=true;w.HSK_DOW=2;w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=function(){};
   w.Android={hasRecognizer:()=>true,ttsReady:()=>true,startListen(){calls.push('listen')},stopListen(){},speak(t,r){calls.push('speak:'+t)},stopSpeak(){},installVoice(){},copy(t){},speechCheck(){},systemDark:()=>true,setDark(d){darkSet=d}};}});
 const w=dom.window,d=w.document,errs=[];w.addEventListener('error',e=>errs.push(e.message));
 const click=el=>{if(typeof el==='string'){const x=d.querySelector(el);if(!x)throw new Error('missing '+el);el=x}el.dispatchEvent(new w.MouseEvent('click',{bubbles:true}))};
@@ -26,7 +26,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));const zh=el=>el.textContent.repl
   click('#lwPlay');const opts=[...d.querySelectorAll('#lWords .opt')];click(opts[0]);console.log('lw answered:',txt('#lWords .verdict'),'|',txt('#lWords .auto'),'| reveal:',txt('#lWords .reveal'));
   click('#lwNext');console.log('lw after next:',txt('#lWords .meta')||txt('#lWords p'));
   // ---- practice SRS: words slipped in story should be due
-  w.location.hash='#speak';await wait(60);console.log('practice:',txt('#rPractice .big'),txt('#rPractice .meta'));
+  w.location.hash='#speak/drill';await wait(60);console.log('practice:',txt('#rPractice .big'),txt('#rPractice .meta'));
   click('#dFix');console.log('after fix:',txt('#rPractice .card p')||txt('#rPractice .big'));
   // ---- theme buttons
   w.location.hash='#progress';await wait(50);click('[data-theme-pick="light"]');console.log('theme light:',d.documentElement.dataset.theme,darkSet);click('[data-theme-pick="dark"]');console.log('theme dark:',d.documentElement.dataset.theme,darkSet);

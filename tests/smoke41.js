@@ -31,7 +31,11 @@ function boot(state){
   B.click('[data-oslv="2"]');await wait(30);console.log('locked tap:',B.txt('#osMsg').slice(0,80));
   if(!/Opens when ILR 1\+ is 60% answered/.test(B.txt('#osMsg'))||B.d.querySelectorAll('[data-osq]').length!==n0)fail('locked level opened or gave no gate text');
   // every wording names what it tests and the time frame it asks about
-  const openCard=B.d.querySelector('.osq.open');if(!openCard)fail('no question card open by default');
+  // accordion: nothing opens by itself; the next unanswered card is outlined, a tap opens it
+  if(B.d.querySelector('.osq.open'))fail('a question card opened by itself');
+  const nextCard=B.d.querySelector('.osq.next');if(!nextCard)fail('the next unanswered card is not marked');
+  B.click('.osq.next .osqh');await wait(30);
+  const openCard=B.d.querySelector('.osq.open');if(!openCard)fail('tapping the row did not open the card');
   const tagEls=openCard?openCard.querySelectorAll('.osw .ostags'):[];if(tagEls.length!==3)fail('tags missing on some wordings of the open card');
   if(!openCard||!openCard.querySelector('em.tf'))fail('time-frame tag missing');
   console.log('tags on first wording:',tagEls.length?tagEls[0].textContent.trim().slice(0,100):'(none)');
@@ -53,6 +57,7 @@ function boot(state){
   B.click('[data-ostop="travel"]');await wait(30);const nt=B.d.querySelectorAll('[data-osq]').length;
   console.log('level 2:',n2,'· travel only:',nt,'|',B.txt('[data-osq] .lv'));
   if(!(n2>0&&nt>0&&nt<n2))fail('level/topic filter did not narrow the list');
+  if(!B.d.querySelector('.osq.open'))B.click('.osq .osqh');await wait(30);
   if(!/2$/.test(B.txt('[data-oslv].on').replace(/[^0-9+]/g,''))||!/ILR 2|Explain how|Describe|Narrate/.test(B.txt('.osq.open')||''))fail('level chip did not change the questions');
   // write an answer: meter ticks, state saved
   const ta=B.d.querySelector('textarea[data-osresp]');const qid=ta.dataset.osresp;
@@ -92,7 +97,7 @@ function boot(state){
   console.log('after Done: listens',B.calls.filter(c=>c==='listen').length-l0,'| result shown',!!B.d.querySelector('.osprac .heard'));
   if(B.calls.filter(c=>c==='listen').length>l0+1||!B.d.querySelector('.osprac .heard'))fail('Done did not end the practise');
   // leaving the view aborts a practise: start one, go to Read, come back — nothing live
-  B.click(`[data-ospr="${qid}"]`);await wait(80);B.w.location.hash='#read';await wait(60);B.w.location.hash='#speak';await wait(80);
+  B.click(`[data-ospr="${qid}"]`);await wait(80);B.w.location.hash='#read';await wait(60);B.w.location.hash='#speak/opi';await wait(80);
   if(B.d.querySelector('.osprac'))fail('a practise survived navigation');
   // copy script
   B.click('[data-oscopy]');await wait(20);console.log('copied:',(B.w.__copied||'').split('\n').slice(0,3).join(' | '));

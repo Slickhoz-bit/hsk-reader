@@ -1,7 +1,7 @@
 // Speech coach: homophone grading + N-best near miss, chunker, Fix-it registry/loop (recognizer path), tone-pair ladder data, Today rows, restore
 const {JSDOM}=require('jsdom');const fs=require('fs');
 const html=fs.readFileSync(process.env.HSK_PAGE||'/home/claude/hsk-reader.html','utf8');const calls=[];
-const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://x.test/',pretendToBeVisual:true,beforeParse(w){w.HSK_DOW=2;w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=function(){};w.HTMLCanvasElement.prototype.getContext=()=>null;
+const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://x.test/',pretendToBeVisual:true,beforeParse(w){w.HSK_UNLOCK=true;w.HSK_DOW=2;w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=function(){};w.HTMLCanvasElement.prototype.getContext=()=>null;
   w.localStorage.setItem('hsk-reader-v1',JSON.stringify({v:1,t:1,cards:{},words:{},set:{lv:[1,2],hskv:"3",per:10,tour:true,ws:"say",saysub:"drill",auto:false,target:{fw:"opi",listen:"2",read:"2",speak:"1+"}}}));
   w.Android={hasRecognizer:()=>true,ttsReady:()=>true,startListen(){calls.push('listen')},stopListen(){calls.push('stop')},speak(t){calls.push('speak:'+t)},stopSpeak(){},installVoice(){},copy(){},speechCheck(){},systemDark:()=>false,setDark(){},
     pageReady(){},checkUpdates(){},versionInfo:()=>'{"app":"2.2","page":11,"usingDownloaded":true}',restart(){},openUrl(){},persist(){},loadPersisted:()=>'',exportBackup(){},importBackup(){},discardPage(){},pageFailed(){},voices:()=>'[]',setVoice(){},recognitionSupport(){calls.push('support')},downloadModel(){calls.push('download')}};}});
@@ -39,7 +39,7 @@ const ev=(n,v)=>w.__nativeEvent(n,v);const fail=m=>{console.log('FAIL',m);proces
   w.location.hash='#progress';await wait(50);click('#bk');const st=JSON.parse(d.getElementById('bkTxt').value);
   st.fx={items:{"是:0":{h:"是",k:0,type:"retro",exp:"shì",got:"sì",step:0,due:0,n:1,pass:[]}},seen:{}};st.set.saysub="fix";
   click('#rsT');d.getElementById('bkTxt').value=JSON.stringify(st);click('#bkGo');await wait(80);
-  w.location.hash='#speak';await wait(80);console.log('fix list:',txt('#rPractice .dlist'));if(!d.querySelector('[data-fx="是:0"]'))fail('fix item not listed');
+  w.location.hash='#speak/fix';await wait(80);console.log('fix list:',txt('#rPractice .dlist'));if(!d.querySelector('[data-fx="是:0"]'))fail('fix item not listed');
   click('[data-fx="是:0"]');await wait(60);console.log('step1:',txt('#rPractice .fxsteps'),'|',txt('#rPractice .cue b'));if(!/Hear/.test(txt('#rPractice .fxsteps span.now')))fail('step 1');
   click('#fxNext');await wait(40);console.log('step2 options:',[...d.querySelectorAll('[data-fxo]')].map(b=>b.textContent.trim()).join(' / '));if(d.querySelectorAll('[data-fxo]').length!==2)fail('pick options');
   for(let i=0;i<6;i++){click(d.querySelector('[data-fxo="0"]'));await wait(20);click('#fxPickNext');await wait(20)}

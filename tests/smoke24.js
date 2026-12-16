@@ -3,7 +3,7 @@
 const {JSDOM}=require('jsdom');const fs=require('fs');
 const html=fs.readFileSync(process.env.HSK_PAGE||'/home/claude/hsk-reader.html','utf8');const calls=[];
 const st={lib:true,ready:false,fa:false,loading:false,installing:false,models:{},bytes:0};let engine="auto";const aligns=[];
-const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://x.test/',beforeParse(w){w.HSK_DOW=2;w.localStorage.setItem('hsk-reader-v1',JSON.stringify({v:1,t:1,cards:{},words:{},set:{lv:[1,2],hskv:"3",per:10,tour:true,py:true,ws:"say",saysub:"fix",auto:true,target:{fw:"opi",listen:"2",read:"2",speak:"1"}},fx:{items:{"是:0":{h:"是",k:0,type:"retro",exp:"shì",got:"sì",step:0,due:0,n:1,pass:[]}},seen:{}}}));w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=function(){};w.requestAnimationFrame=f=>setTimeout(f,0);
+const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://x.test/',beforeParse(w){w.HSK_UNLOCK=true;w.HSK_DOW=2;w.localStorage.setItem('hsk-reader-v1',JSON.stringify({v:1,t:1,cards:{},words:{},set:{lv:[1,2],hskv:"3",per:10,tour:true,py:true,ws:"say",saysub:"fix",auto:true,target:{fw:"opi",listen:"2",read:"2",speak:"1"}},fx:{items:{"是:0":{h:"是",k:0,type:"retro",exp:"shì",got:"sì",step:0,due:0,n:1,pass:[]}},seen:{}}}));w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=function(){};w.requestAnimationFrame=f=>setTimeout(f,0);
   w.HTMLCanvasElement.prototype.getContext=()=>({setTransform(){},clearRect(){},beginPath(){},moveTo(){},lineTo(){},stroke(){},fillText(){},fillRect(){},arc(){},fill(){},measureText:()=>({width:10})});
   w.Android={hasRecognizer:()=>true,ttsReady:()=>true,startListen(){calls.push('listen')},stopListen(){calls.push('stop')},speak(t,r){calls.push('speak:'+t)},stopSpeak(){},installVoice(){},copy(t){},speechCheck(){},systemDark:()=>false,setDark(){},
     asrStatus:()=>JSON.stringify(st),asrInstall(){calls.push('asrInstall');st.installing=true},asrRemove(){calls.push('asrRemove');st.models={};st.ready=false;st.fa=false},asrEngine(p){engine=p;calls.push('engine:'+p)},align(t){aligns.push(t)},speakAs(t,r,p,v){calls.push('as:'+v+'/'+p+'/'+r)}}}});
@@ -49,7 +49,7 @@ const fail=m=>{console.log('FAIL',m);process.exitCode=1};
   w.location.hash='#listen';await wait(60);const n0=calls.length;click('#playB');await wait(30);const a1=calls.slice(n0).find(c=>c.startsWith('as:'));click('#playB');await wait(30);const a2=calls.slice(n0).filter(c=>c.startsWith('as:'));
   console.log('listen talker:',a1,'| replay same:',a2.length===2&&a2[0]===a2[1]);if(!a1)fail('listen deck did not use speakAs');
   // ---- Fix-it A/B on the on-device engine (pcm available)
-  w.location.hash='#speak';await wait(80);click('[data-fx="是:0"]');await wait(60);click('#fxNext');await wait(40);
+  w.location.hash='#speak/fix';await wait(80);click('[data-fx="是:0"]');await wait(60);click('#fxNext');await wait(40);
   for(let i=0;i<6;i++){click(d.querySelector('[data-fxo="0"]'));await wait(20);click('#fxPickNext');await wait(20)}
   console.log('step3:',txt('#rPractice .fxsteps span.now'));
   click('#fxMic');await wait(30);const u=utter(["4"],{chars:["是"]});ev('asrx',JSON.stringify({text:'是',tokens:['是'],timestamps:[],probs:[],conf:0.9}));ev('pcm',u.b64);ev('final','是');ev('end','');await wait(60);

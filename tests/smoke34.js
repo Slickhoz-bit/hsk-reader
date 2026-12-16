@@ -1,7 +1,7 @@
 // Speak › Tone map: Tonal content — character SRS by frequency, word tone rounds, sandhi round (spoken tones), listening rounds
 const {JSDOM}=require('jsdom');const fs=require('fs');
 const html=fs.readFileSync(process.env.HSK_PAGE||'/home/claude/hsk-reader.html','utf8');const calls=[];
-const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://x.test/',beforeParse(w){w.HSK_DOW=2;w.localStorage.setItem('hsk-reader-v1',JSON.stringify({v:1,t:1,cards:{},words:{},tn:{cards:{"是":{r:2,i:3,e:2.5,d:0,n:2,m:0},"的":{r:9,i:40,e:2.8,d:99999,n:9,m:0},"<x>":{r:1},"一":{r:1,i:1,e:"bad",d:1,n:1,m:0,k:1},"人":{r:6,i:30,e:2.6,d:5,n:6,m:0}},nd:{day:0,n:7},set:{pool:777,per:7},extra:-3},set:{lv:[1,2],hskv:"3",per:10,tour:true,py:true,ws:"say",saysub:"chars"}}));w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=function(){};w.requestAnimationFrame=f=>setTimeout(f,0);
+const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://x.test/',beforeParse(w){w.HSK_UNLOCK=true;w.HSK_DOW=2;w.localStorage.setItem('hsk-reader-v1',JSON.stringify({v:1,t:1,cards:{},words:{},tn:{cards:{"是":{r:2,i:3,e:2.5,d:0,n:2,m:0},"的":{r:9,i:40,e:2.8,d:99999,n:9,m:0},"<x>":{r:1},"一":{r:1,i:1,e:"bad",d:1,n:1,m:0,k:1},"人":{r:6,i:30,e:2.6,d:5,n:6,m:0}},nd:{day:0,n:7},set:{pool:777,per:7},extra:-3},set:{lv:[1,2],hskv:"3",per:10,tour:true,py:true,ws:"say",saysub:"chars"}}));w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=function(){};w.requestAnimationFrame=f=>setTimeout(f,0);
   w.HTMLCanvasElement.prototype.getContext=()=>({setTransform(){},clearRect(){},beginPath(){},moveTo(){},lineTo(){},stroke(){},fillText(){},fillRect(){},arc(){},fill(){},measureText:()=>({width:10})});
   w.Android={hasRecognizer:()=>true,ttsReady:()=>true,startListen(){},stopListen(){},speak(t){calls.push('speak:'+t)},speakAs(t,r,p,v){calls.push('as:'+t)},stopSpeak(){},installVoice(){},copy(){},speechCheck(){},systemDark:()=>false,setDark(){}}}});
 const w=dom.window,d=w.document,errs=[];w.addEventListener('error',e=>errs.push(e.message));
@@ -10,7 +10,7 @@ const txt=sel=>(d.querySelector(sel)||{textContent:'(none)'}).textContent.replac
 const wait=ms=>new Promise(r=>setTimeout(r,ms));const fail=m=>{console.log('FAIL',m);process.exitCode=1};
 const state=()=>JSON.parse(w.localStorage.getItem('hsk-reader-v1'));
 (async()=>{
-  await wait(100);w.location.hash='#speak';await wait(80);w.save();
+  await wait(100);w.location.hash='#speak/chars';await wait(80);w.save();
   // ---- data
   const D=w.tnData();console.log('data: chars',D.chars.length,'words',D.words.length,'sandhi',D.sandhi.yi.length,D.sandhi.bu.length,D.sandhi.t33.length);
   if(D.chars.length!==3000||D.words.length<2190||D.sandhi.yi.length!==90||D.sandhi.bu.length!==65||D.sandhi.t33.length!==160)fail('data counts');
