@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="hsk-page-version" content="40">
+<meta name="hsk-page-version" content="41">
 <title>HSK Reading SRS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Manrope:wght@400;600;700&display=swap">
@@ -36,10 +36,10 @@ nav{max-width:640px;margin:8px auto 0;display:flex;gap:2px}
 nav a{color:#fff;text-decoration:none;padding:9px 10px;border-radius:10px 10px 0 0;font-weight:600;opacity:.75;flex:1;text-align:center;font-size:15px}
 nav a.on{background:var(--bg);color:var(--ink);opacity:1}@media(max-width:440px){nav{gap:1px}nav a{flex:1 1 auto;padding:9px 5px;font-size:14px}}
 main{max-width:640px;margin:0 auto;padding:10px max(3vw,10px) 40px}
-.chips{display:flex;gap:5px;flex-wrap:nowrap;align-items:center;margin-bottom:8px}
+.chips{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.chips .wl{white-space:nowrap}
 .chips .wl{font-size:12px;font-weight:700;color:var(--mute);margin-right:2px}
 .chip{min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--line);background:none;font-weight:600;font-size:14px}
-.chip.lvl{min-height:36px;min-width:40px;padding:0;flex:1 1 0;font-size:14px}
+.chip.lvl{min-height:36px;min-width:40px;padding:0;flex:1 1 40px;font-size:14px}
 .modes.rm{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 0 8px;padding-bottom:2px}.modes.rm::-webkit-scrollbar{display:none}.modes.rm .chip{flex:none;min-height:36px;font-size:13px;padding:0 12px}
 .chip.on{background:var(--chipon);border-color:var(--chipon);color:#fff}
 .meta{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-bottom:6px;gap:8px;flex-wrap:wrap}
@@ -214,7 +214,7 @@ select#voiceSel,input#remTime{max-width:200px;font:inherit;padding:8px 10px;bord
 .fxsteps{display:flex;gap:6px;margin:0 0 8px;flex-wrap:wrap}.fxsteps span{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--mute)}.fxsteps span.now{background:var(--red);color:#fff}.fxsteps span.done{background:var(--teal);color:#fff}.cue{background:var(--soft);border-radius:12px;padding:10px 12px;margin:10px 0;text-align:start}.cue p{margin:4px 0 0;font-size:15px;line-height:1.5}.cue.one{display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:15px}.fxchip{margin-left:6px}.big mark{background:none;color:var(--red)}
 .zh.cad{font-size:clamp(22px,6vw,30px);line-height:1.7}.cad .cs.nt{color:var(--mute)}.cad .cs.bad{text-decoration:underline wavy var(--red);text-underline-offset:4px}.cad .fb{color:var(--mute);font-size:.7em;margin:0 .15em;vertical-align:middle}.cad .fb.soft{opacity:.6}.cad .fb.ft{margin:0 .18em}.cad .pm{font-size:.75em;margin:0 .15em;vertical-align:middle;font-weight:700}.cad .pm.ok{color:var(--teal)}.cad .pm.wrong{color:var(--red)}.cad .pm.tol{color:var(--mute)}canvas.strip{width:100%;height:90px;display:block;margin:8px 0 4px}.tips.cadl{text-align:left}.beatbar{display:flex;gap:8px;align-items:center;justify-content:center;margin:8px 0}.beatbar .dot{width:14px;height:14px;border-radius:50%;background:var(--line);transition:background .05s}.beatbar .dot.on{background:var(--teal)}.beatbar .btn{min-width:0;padding:6px 12px}
 .rpchat{display:flex;flex-direction:column;gap:6px;margin:10px 0}.rpl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:8px 12px;border-radius:14px;background:var(--soft);max-width:92%;text-align:start}.rpl.y{background:var(--paper);border:1px solid var(--line);margin-left:auto}.rpl.now{box-shadow:inset 0 0 0 2px var(--red)}.rpl .who{grid-row:1/3;font-size:12px;color:var(--mute);align-self:start;padding-top:3px}.rpl .zh{font-size:18px;line-height:1.5;text-align:start}.rpl .en{font-size:13px;color:var(--mute);grid-column:2}.rpl.miss .en{color:var(--red)}.rpl .back{grid-column:2;justify-self:start;font-size:12px}
-.gex{font-size:18px;line-height:1.75;text-align:start;margin:6px 0}.gex.big2x{font-size:22px;text-align:center;margin:10px 0 14px}.gex.small{font-size:15px;margin:4px 0}.gex .w{border-bottom:1px dotted var(--mute);cursor:pointer}.gblank{display:inline-block;min-width:2.2em;border-bottom:2px solid var(--red);color:transparent}.gfill{color:var(--teal)}.gopts{grid-template-columns:1fr 1fr}.gopts .opt{text-align:center;font-size:20px;min-height:48px}.gans{text-align:start;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.gans b{font-size:19px}.gen{color:var(--mute);font-size:14px;display:block;margin-top:2px}.gcat{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin:14px 0 4px}.gp{border-bottom:1px solid var(--line)}.gph{display:block;width:100%;text-align:start;padding:10px 4px;background:none;border:0;color:var(--ink);font:inherit;cursor:pointer}.gph b{font-size:17px}.gp.open .gph{background:var(--soft)}.gpb{padding:4px 6px 12px}.gchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;justify-content:center}.vtag{display:inline-block;margin-left:8px;font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:1px 8px;vertical-align:middle}.tcm{display:grid;grid-template-columns:auto repeat(5,minmax(0,1fr));gap:4px;margin-top:4px}.tcm i{display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--mute);font-style:normal;min-height:36px}.tcc{min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:600 14px system-ui,sans-serif;cursor:pointer}.tcc.nil{color:var(--mute);font-weight:400}.tcc.diag{border-style:dashed}.tfb{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px}.tfb .opt{text-align:center;padding:8px 4px;min-height:56px}.tfb .opt b{display:block;font-size:20px}.tfb .opt small{display:block;font-size:12px;color:var(--mute)}.tfb .opt small svg{display:block;margin:0 auto 2px;color:var(--ink)}.tfs{font-size:22px;line-height:2;text-align:start;margin:4px 0 6px}.tfs .c{display:inline-block;min-width:1.1em;text-align:center;border-bottom:2px solid var(--line);margin:0 1px;vertical-align:bottom}.tfs .c small{display:block;font-size:11px;line-height:1;color:var(--mute);font-family:system-ui,sans-serif}.tfs .c.cur{border-color:var(--red);background:var(--redfaint)}.tfs .c.ok{color:var(--teal);border-color:var(--teal)}.tfs .c.miss{color:var(--red);border-color:var(--red)}.sc.locked{opacity:.6}.sc.locked .r{color:var(--amber)}.blk{display:flex;gap:10px;align-items:center;margin:14px 0 6px;font-weight:600;font-size:14.5px}.blk:first-child{margin-top:4px}.blk small{display:block;font-weight:400;font-size:12.5px;color:var(--mute)}.blk .bn{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font-size:12px;flex:none}.tfg{display:grid;gap:6px;margin-top:8px}.lbl{font-size:13px;color:var(--mute);margin-right:4px}.tfmiss{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.tfmiss span{border:1px solid var(--red);border-radius:999px;padding:2px 10px;font-size:14px;color:var(--red)}.tfmiss b{font:700 18px "Noto Serif SC","Noto Serif CJK SC",serif}.tfw{display:inline-block}.tfw .t{color:var(--red);border-bottom:3px solid var(--red)}.tfg .mrow.miss{border-color:var(--red)}.hub{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:13.5px;color:var(--mute);margin:0 0 10px;text-align:left}.hub b{color:var(--ink)}.gest{margin:8px auto 2px;text-align:center}.gestc{width:100%;height:auto;display:block;margin:0 auto}.labq{margin-top:6px}.labq .gchips{justify-content:flex-start;margin-top:4px}.chip.ghost{background:none;border-style:dashed;color:var(--mute)}.coach{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);text-align:left}.coach .cmph{margin-bottom:2px}.coach .tips{margin:0;padding-left:18px}.coach canvas.strip{height:80px;margin:6px 0 2px}
+.gex{font-size:18px;line-height:1.75;text-align:start;margin:6px 0}.gex.big2x{font-size:22px;text-align:center;margin:10px 0 14px}.gex.small{font-size:15px;margin:4px 0}.gex .w{border-bottom:1px dotted var(--mute);cursor:pointer}.gblank{display:inline-block;min-width:2.2em;border-bottom:2px solid var(--red);color:transparent}.gfill{color:var(--teal)}.gopts{grid-template-columns:1fr 1fr}.gopts .opt{text-align:center;font-size:20px;min-height:48px}.gans{text-align:start;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.gans b{font-size:19px}.gen{color:var(--mute);font-size:14px;display:block;margin-top:2px}.gcat{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin:14px 0 4px}.gp{border-bottom:1px solid var(--line)}.gph{display:block;width:100%;text-align:start;padding:10px 4px;background:none;border:0;color:var(--ink);font:inherit;cursor:pointer}.gph b{font-size:17px}.gp.open .gph{background:var(--soft)}.gpb{padding:4px 6px 12px}.gchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;justify-content:center}.vtag{display:inline-block;margin-left:8px;font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:1px 8px;vertical-align:middle}.tcm{display:grid;grid-template-columns:auto repeat(5,minmax(0,1fr));gap:4px;margin-top:4px}.tcm i{display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--mute);font-style:normal;min-height:36px}.tcc{min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:600 14px system-ui,sans-serif;cursor:pointer}.tcc.nil{color:var(--mute);font-weight:400}.tcc.diag{border-style:dashed}.tfb{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px}.tfb .opt{text-align:center;padding:8px 4px;min-height:56px}.tfb .opt b{display:block;font-size:20px}.tfb .opt small{display:block;font-size:12px;color:var(--mute)}.tfb .opt small svg{display:block;margin:0 auto 2px;color:var(--ink)}.tfs{font-size:22px;line-height:2;text-align:start;margin:4px 0 6px}.tfs .c{display:inline-block;min-width:1.1em;text-align:center;border-bottom:2px solid var(--line);margin:0 1px;vertical-align:bottom}.tfs .c small{display:block;font-size:11px;line-height:1;color:var(--mute);font-family:system-ui,sans-serif}.tfs .c.cur{border-color:var(--red);background:var(--redfaint)}.tfs .c.ok{color:var(--teal);border-color:var(--teal)}.tfs .c.miss{color:var(--red);border-color:var(--red)}.sc.locked{opacity:.6}.sc.locked .r{color:var(--amber)}.phbars{display:grid;gap:4px;margin:4px 0 8px}.phb{display:grid;grid-template-columns:56px 1fr 44px;gap:8px;align-items:center;font-size:12.5px;color:var(--mute)}.phb i{display:block;height:8px;border-radius:4px;background:var(--soft);overflow:hidden}.phb b{display:block;height:100%}.blk{display:flex;gap:10px;align-items:center;margin:14px 0 6px;font-weight:600;font-size:14.5px}.blk:first-child{margin-top:4px}.blk small{display:block;font-weight:400;font-size:12.5px;color:var(--mute)}.blk .bn{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font-size:12px;flex:none}.tfg{display:grid;gap:6px;margin-top:8px}.lbl{font-size:13px;color:var(--mute);margin-right:4px}.tfmiss{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.tfmiss span{border:1px solid var(--red);border-radius:999px;padding:2px 10px;font-size:14px;color:var(--red)}.tfmiss b{font:700 18px "Noto Serif SC","Noto Serif CJK SC",serif}.tfw{display:inline-block}.tfw .t{color:var(--red);border-bottom:3px solid var(--red)}.tfg .mrow.miss{border-color:var(--red)}.hub{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:13.5px;color:var(--mute);margin:0 0 10px;text-align:left}.hub b{color:var(--ink)}.gest{margin:8px auto 2px;text-align:center}.gestc{width:100%;height:auto;display:block;margin:0 auto}.labq{margin-top:6px}.labq .gchips{justify-content:flex-start;margin-top:4px}.chip.ghost{background:none;border-style:dashed;color:var(--mute)}.coach{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);text-align:left}.coach .cmph{margin-bottom:2px}.coach .tips{margin:0;padding-left:18px}.coach canvas.strip{height:80px;margin:6px 0 2px}
 .hwbox{position:relative;width:min(100%,320px);aspect-ratio:1;margin:10px auto 6px;border:1px solid var(--line);border-radius:12px;background:var(--paper);overflow:hidden}.hwbox canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}.hwbig{position:absolute;top:6px;right:10px;font:700 40px/1 "Noto Serif SC","Noto Serif CJK SC",serif;color:var(--teal);pointer-events:none}.hwprompt{margin-top:10px}.hwcard .hint{min-height:20px}
 .wcard .big{font:700 clamp(48px,15vw,72px)/1.1 "Noto Serif SC","Noto Serif CJK SC",serif;margin:14px 0 6px}
 .wcard .py{color:var(--red);font-weight:700;font-size:22px}
@@ -227,7 +227,7 @@ select#voiceSel,input#remTime{max-width:200px;font:inherit;padding:8px 10px;bord
 .play svg{width:36px;height:36px;margin-left:4px}
 .play.on{animation:pulse 1.2s ease-in-out infinite}
 .pc{text-align:center;font-size:13px;color:var(--mute)}
-.modes{display:flex;justify-content:center;gap:6px;margin:16px 0 4px}
+.modes{display:flex;justify-content:center;gap:6px;margin:16px 0 4px;flex-wrap:wrap}.modes .chip{flex:none;white-space:nowrap}
 .q{font-weight:700;text-align:center;margin:12px 0 8px}
 .opts{display:grid;gap:8px}
 .opt{text-align:start;min-height:52px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);font-size:16px;line-height:1.35}
@@ -286,6 +286,7 @@ select#voiceSel,input#remTime{max-width:200px;font:inherit;padding:8px 10px;bord
   <section id="settings" hidden>
     <h2 style="margin-top:0">Settings</h2>
     <div class="set"><span>New sentences per day</span><div class="seg" id="perSeg"></div></div>
+    <div class="set"><span>Sounds first<br><small class="hint" style="display:block;text-align:left">Two weeks of ear training before the vocabulary opens; Today shows the gate.</small></span><div class="seg" id="phSeg"></div></div>
     <div class="set"><span>Sentences wait for known words<br><small class="hint" style="display:block;text-align:left">A new sentence has at most 1–3 words you haven't met; the Learn deck teaches the ones that unlock the next sentences.</small></span><div class="seg" id="gateSeg"></div></div>
     <div class="set"><span>New words per day<br><small class="hint" style="display:block;text-align:left">Words › Learn introduces them in order of level; each one then joins the Read, Hear and Write decks.</small></span><div class="seg" id="nwSeg"></div></div>
     <div class="set"><span>Show pinyin above words</span><button class="chip" id="pyT"></button></div>
@@ -1740,7 +1741,7 @@ function charInfo(word){
 const $=id=>document.getElementById(id);
 const today=()=>{const d=new Date();return Math.floor((d-d.getTimezoneOffset()*6e4)/864e5)};
 const KEY="hsk-reader-v1";
-const fresh=()=>({v:1,t:0,cards:{},nd:{day:0,n:0},rv:{day:0,n:0},words:{},sp:{n:0,sum:0},lc:{},lnd:{day:0,n:0},ls:{n:0,sum:0},wc:{},st:{},pr:{words:{},sounds:{}},wl:{},ww:{},wwnd:{day:0,n:0},lwnd:{day:0,n:0},hw:{},hwnd:{day:0,n:0},gr:{},grnd:{day:0,n:0},lst:{},hist:{},dl:{},opi:[],tones:{hear:{},say:{},n:0,ok:0},place:null,cad:{hist:[],n:0,day:0,bpm:110,shadow:0.7},fx:{items:{},seen:{}},tp:{tier:1,stats:{},met:{}},tc:{m:{},c:{}},tn:{cards:{},nd:{day:0,n:0},set:{pool:1000,per:10},extra:0},wk:{},set:{lv:[1],per:10,py:false,lm:"mc",rm:"sent",tr:false,auto:true,sm:"read",lmode:"sent",ws:"read",saysub:"drill",wrsub:"py",grsub:"drill",engine:"auto",theme:"system",goal:30,target:{fw:"hsk",listen:"2",read:"2",speak:"2"}}});
+const fresh=()=>({v:1,t:0,cards:{},nd:{day:0,n:0},rv:{day:0,n:0},words:{},sp:{n:0,sum:0},lc:{},lnd:{day:0,n:0},ls:{n:0,sum:0},wc:{},st:{},pr:{words:{},sounds:{}},wl:{},ww:{},wwnd:{day:0,n:0},lwnd:{day:0,n:0},hw:{},hwnd:{day:0,n:0},gr:{},grnd:{day:0,n:0},lst:{},hist:{},dl:{},opi:[],tones:{hear:{},say:{},n:0,ok:0},place:null,cad:{hist:[],n:0,day:0,bpm:110,shadow:0.7},fx:{items:{},seen:{}},tp:{tier:1,stats:{},met:{}},tc:{m:{},c:{}},tn:{cards:{},nd:{day:0,n:0},set:{pool:1000,per:10},extra:0},ph:{phase:"words",start:0,sess:0,h:[],s:[]},wk:{},set:{lv:[1],per:10,py:false,lm:"mc",rm:"sent",tr:false,auto:true,sm:"read",lmode:"sent",ws:"read",saysub:"drill",wrsub:"py",grsub:"drill",engine:"auto",theme:"system",goal:30,target:{fw:"hsk",listen:"2",read:"2",speak:"2"}}});
 let S=fresh();
 /* Accept only a sane backup: plain-object ledgers, numeric schedules, a sensible settings block. Returns a merged state or null. */
 function validState(o){
@@ -1762,6 +1763,7 @@ function validState(o){
     Object.entries(obj(t.c)||{}).forEach(([ch,v])=>{if(!obj(v)||!/^[一-鿿]$/.test(ch))return;const pp={};Object.entries(obj(v.p)||{}).forEach(([k,n])=>{if(/^[1-5]$/.test(k)&&cnt(n))pp[k]=cnt(n)});const r={n:cnt(v.n),m:cnt(v.m),s:cnt(v.s),p:pp};if(typeof v.d==="number"&&isFinite(v.d))r.d=v.d;if(typeof v.w==="string"&&/^[一-鿿]{2,4}$/.test(v.w))r.w=v.w;if(typeof v.py==="string"&&/^[a-züA-Z\u0300-\u036f\u00C0-\u024F]{1,8}$/.test(v.py.normalize("NFD")))r.py=v.py;c[ch]=r})}out.tc={m,c}}
   {const t=obj(o.tn),cnt=v=>typeof v==="number"&&isFinite(v)&&v>=0?Math.round(v):0,cards={};if(t&&obj(t.cards))Object.entries(t.cards).forEach(([h,c])=>{if(!obj(c)||!/^[一-鿿]$/.test(h))return;const r={r:cnt(c.r),i:cnt(c.i),e:Math.min(2.8,Math.max(1.3,num(c.e,2.5))),d:Math.min(num(c.d,0),today()+3650),n:cnt(c.n),m:cnt(c.m)};if(c.k===true||c.k===1)r.k=true;cards[h]=r});
     const nd=t&&obj(t.nd)?{day:num(t.nd.day,0),n:cnt(t.nd.n)}:{day:0,n:0},st=(t&&obj(t.set))||{};out.tn={cards,nd,set:{pool:[500,1000,1500,2000,3000].includes(st.pool)?st.pool:1000,per:[5,10,20].includes(st.per)?st.per:10},extra:cnt(t&&t.extra)}}
+  {const t=obj(o.ph),cnt=v=>typeof v==="number"&&isFinite(v)&&v>=0?Math.round(v):0;out.ph={phase:t&&t.phase==="sounds"?"sounds":"words",start:cnt(t&&t.start),sess:cnt(t&&t.sess),h:(t&&Array.isArray(t.h)?t.h:[]).filter(x=>/^[1-5]>[1-5]$/.test(x)).slice(-100),s:(t&&Array.isArray(t.s)?t.s:[]).map(x=>x?1:0).slice(-40),done:cnt(t&&t.done),skipped:!!(t&&t.skipped)}}
   {const w=obj(o.wk)||{};out.wk={};Object.entries(w).forEach(([d,v])=>{if(/^\d+$/.test(d)&&obj(v))out.wk[d]=v})}
   out.opi=Array.isArray(o.opi)?o.opi.filter(obj):[];out.tones=obj(o.tones)&&obj(o.tones.hear)&&obj(o.tones.say)?o.tones:base.tones;out.place=obj(o.place)||null;
   out.t=num(o.t,0);out.v=1;
@@ -2125,7 +2127,7 @@ function unknownIn(c){const out=[],seen=new Set();c.toks.forEach(t=>{if(!t.p||!W
 function gateOK(c){return !gateOn()||unknownIn(c).length<=gateMax()}
 /* new sentences in gate order: fewest unknown words first, then the ones whose words you learned most recently, then file order */
 function gateSort(cards){if(!gateOn())return cards;const lk=c=>Math.max(0,...c.toks.filter(t=>t.p&&S.wc[t.h]).map(t=>S.wc[t.h].lk||0));return cards.map((c,i)=>({c,i,u:unknownIn(c).length,lk:lk(c)})).sort((a,b)=>a.u-b.u||b.lk-a.lk||a.i-b.i).map(x=>x.c)}
-function gatedNew(sched){return CARDS.filter(c=>inLv(c)&&!sched[c.id]).filter(gateOK)}
+function gatedNew(sched){if(phSounds())return[];return CARDS.filter(c=>inLv(c)&&!sched[c.id]).filter(gateOK)}
 function gateWaiting(sched){return gateOn()?CARDS.filter(c=>inLv(c)&&!sched[c.id]&&!gateOK(c)).length:0}
 /* which unknown words unlock the most nearly-readable sentences: score = Σ 1/(unknowns) over unseen in-level sentences containing the word */
 function gateWordScores(){const sc={};if(!gateOn())return sc;CARDS.forEach(c=>{if(!inLv(c)||S.cards[c.id])return;const u=unknownIn(c);if(!u.length||u.length>gateMax()+2)return;u.forEach(h=>sc[h]=(sc[h]||0)+1/u.length)});return sc}
@@ -2220,7 +2222,7 @@ function render(){
   if(!cur){
     deckEmpty("sent");
     const any=gatedNew(S.cards).length>0,waiting=gateWaiting(S.cards);
-    $("stage").innerHTML=`<div class="card done"><div class="zh">${waiting&&!any?"先学词":"好了！"}</div><p>${!S.set.lv.length?"Pick at least one HSK level above.":waiting&&!any?`${waiting} sentence${waiting>1?"s are":" is"} waiting for words you haven't met yet. ${newWordsPerDay()?`Learn a few words and they unlock — each new sentence has at most ${gateMax()} new word${gateMax()>1?"s":""}.`:"New words are switched off (Settings › New words per day); turn them on, or turn off Sentences wait for known words."}`:"You're done for today. Come back tomorrow for your reviews."+(waiting?` ${waiting} more sentence${waiting>1?"s":""} unlock as you learn words.`:"")}</p>${S.set.lv.length?(any?`<button class="btn" id="more">Learn 5 more new sentences</button>`:waiting?`<button class="btn main" data-go="#words" data-gm="learn">Learn words ›</button>`:""):""}</div>`;
+    $("stage").innerHTML=`<div class="card done"><div class="zh">${phSounds()?"先听":waiting&&!any?"先学词":"好了！"}</div><p>${phSounds()?`Sounds first: day ${phDay()} of 14. Sentences open when your ear passes the gate (or skip it on Today).`:!S.set.lv.length?"Pick at least one HSK level above.":waiting&&!any?`${waiting} sentence${waiting>1?"s are":" is"} waiting for words you haven't met yet. ${newWordsPerDay()?`Learn a few words and they unlock — each new sentence has at most ${gateMax()} new word${gateMax()>1?"s":""}.`:"New words are switched off (Settings › New words per day); turn them on, or turn off Sentences wait for known words."}`:"You're done for today. Come back tomorrow for your reviews."+(waiting?` ${waiting} more sentence${waiting>1?"s":""} unlock as you learn words.`:"")}</p>${S.set.lv.length?(any?`<button class="btn" id="more">Learn 5 more new sentences</button>`:waiting?`<button class="btn main" data-go="#words" data-gm="learn">Learn words ›</button>`:""):""}</div>`;
     return;
   }
   const st=S.cards[cur.id];
@@ -2272,6 +2274,7 @@ function renderProg(){
   const weak=Object.entries(S.words).filter(([h,w])=>WORDS[h]&&w.last===0).sort((a,b)=>b[1].l-a[1].l).slice(0,16);
   $("weak").innerHTML=weak.length?weak.map(([h,w])=>`<span class="wd"><b lang="zh-CN">${h}</b>${WORDS[h].p} · ${WORDS[h].m}</span>`).join(""):`<span class="wd">Words you look up or miss when speaking will show here.</span>`;
   $("perSeg").innerHTML=[5,10,20].map(n=>`<button class="chip${S.set.per===n?" on":""}" data-per="${n}">${n}</button>`).join("");
+  if($("phSeg"))$("phSeg").innerHTML=phSounds()?`<span class="hint">day ${phDay()}</span><button class="chip" id="phSkip">Skip</button>`:`<span class="hint">${phS().done?(phS().skipped?"skipped":"passed"):"not started"}</span><button class="chip" id="phRestart">${phS().done?"Restart":"Start"}</button>`;
   if($("gateSeg"))$("gateSeg").innerHTML=[[true,"On"],[false,"Off"]].map(([v,n])=>`<button class="chip${gateOn()===v?" on":""}" data-gate="${v}">${n}</button>`).join("");
   $("nwSeg").innerHTML=[0,4,8,12,20].map(n=>`<button class="chip${newWordsPerDay()===n?" on":""}" data-nw="${n}">${n||"Off"}</button>`).join("");
   $("pyT").textContent=S.set.py?"On":"Off";$("pyT").classList.toggle("on",S.set.py);
@@ -2585,6 +2588,7 @@ function learnState(){if(!S.learn||typeof S.learn!=="object")S.learn={day:0,n:0,
 function learnLeft(){const l=learnState();return Math.max(0,newWordsPerDay()+(l.bonus||0)-l.n)}
 function learnPool(){
   const lv=S.set.lv||[],seen=h=>S.wc[h]||(S.words[h]&&S.words[h].k>=2),skip=new Set(learnState().skip||[]);
+  if(phSounds())return[];
   const sc=gateWordScores();
   return Object.keys(WORDS).filter(h=>{const w=WORDS[h];if(!w.p||!w.m||!lv.includes(wordLv(h))||seen(h)||skip.has(h))return false;return /^[\u4e00-\u9fff]{1,4}$/.test(h)}).sort((a,b)=>(sc[b]||0)-(sc[a]||0)||wordLv(a)-wordLv(b));
 }
@@ -4544,8 +4548,8 @@ function tpRecord(pr,mode,ok){if(!S.tp)S.tp={tier:1,stats:{},met:{}};const st=S.
   if(done){const m=S.tp.met[tier]=S.tp.met[tier]||[];if(!m.includes(today()))m.push(today());if(m.length>=2&&tier<TP_TIERS.length){S.tp.tier=tier+1;S.tp.unlocked=today()}}
   save()}
 let TPD=null;
-function tpNew(){const tier=tpTier(),pairs=TP_TIERS[tier-1],idx=tpIndex();const items=[];const avail=pairs.filter(p=>idx[p]&&idx[p].length);if(!avail.length){TPD={none:true};return}
-  for(let i=0;i<25;i++){const pr=avail[Math.floor(Math.random()*avail.length)],h=idx[pr][Math.floor(Math.random()*idx[pr].length)];const say=i%5===4&&cadAvailable();
+function tpNew(hearOnly,count){const tier=tpTier(),pairs=TP_TIERS[tier-1],idx=tpIndex();const items=[];const avail=pairs.filter(p=>idx[p]&&idx[p].length);if(!avail.length){TPD={none:true};return}
+  for(let i=0;i<(count||25);i++){const pr=avail[Math.floor(Math.random()*avail.length)],h=idx[pr][Math.floor(Math.random()*idx[pr].length)];const say=!hearOnly&&i%5===4&&cadAvailable();
     const ps=WORDS[h].p.trim().split(/\s+/),bases=ps.map(pyBase);const opts=[pr];const pool=TP_TIERS.flat().filter(x=>x!==pr);while(opts.length<4&&pool.length){const j=Math.floor(Math.random()*pool.length);opts.push(pool.splice(j,1)[0])}
     const shown=shuffle(opts).map(p=>({pr:p,py:pyWithTone(bases[0],+p[0])+pyWithTone(bases[1],+p[1])}));items.push({h,pr,say,opts:shown,ans:shown.findIndex(o=>o.pr===pr),got:null,res:null})}
   TPD={items,i:0,ok:0,tier,done:false}}
@@ -4565,7 +4569,7 @@ function tpStopSay(){const it=tpCur();if(!it||!TPD.rec)return;const a=auStop();T
   if(!ok&&!unclear){const bad=v.findIndex(r=>r.ok===false);if(bad>=0){const type=fxType(WORDS[it.h].p.trim().split(/\s+/)[bad],v[bad].closest?+v[bad].closest:0,{half:surf[bad]==="3h"});if(type)it.fix={type,k:bad,exp:WORDS[it.h].p.trim().split(/\s+/)[bad],got:"tone "+v[bad].closest}}}
   if(canSpeak())setTimeout(()=>speak(it.h,false),300);
   renderTones();requestAnimationFrame(()=>{const cv=$("tpStrip");if(cv)anDrawStrip(cv,syls.slice(0,2),surf,sp,[...it.h])})}
-function tpNext(){if(!TPD)return;msg="";if(TPD.i<TPD.items.length-1){TPD.i++;renderTones();const it=tpCur();if(it&&!it.say)setTimeout(()=>speakVar(it.h,false,it),300)}else{TPD.done=true;renderTones()}}
+function tpNext(){if(!TPD)return;msg="";if(TPD.i<TPD.items.length-1){TPD.i++;renderTones();const it=tpCur();if(it&&!it.say)setTimeout(()=>speakVar(it.h,false,it),300)}else{TPD.done=true;renderTones();deckEmpty("tpair")}}
 function tpHTML(){
   const tier=tpTier(),pairs=TP_TIERS[tier-1],idx=tpIndex();
   const prog=pairs.map(p=>{const st=tpStat(p);const hp=st.h[1]?Math.round(100*st.h[0]/st.h[1]):null,spc=st.s[1]?Math.round(100*st.s[0]/st.s[1]):null;return`<span class="chip sm${hp!=null&&hp>=90&&spc!=null&&spc>=75?" on":""}">${p[0]}-${p[1]}${hp!=null?" · "+hp+"%":""}${spc!=null?" / "+spc+"%":""}${idx[p]?"":" (no words)"}</span>`}).join("");
@@ -4593,7 +4597,7 @@ function tdStopAudio(){const it=tdCur();if(!it||!TD.rec)return;const a=auStop();
   const spClip=anSpeaker(vc.f0),sp=anSpeakerMerge(spClip)||spClip;if(spClip)S.sp.f0=anSpeakerMerge(spClip);
   const syls=anSyllables(fr,vc,1),r=anTone(syls[0],String(te),sp);if(syls[0]){syls[0].ok=r.ok;syls[0].contour=r.contour}
   const ok=r.ok===true,unclear=r.ok===null;if(ok)TD.ok++;TD.res={ok,unclear,te,th:r.closest?+r.closest:te,audio:true,syls,sp,heard:h,hp:p,sameBase:true};
-  if(!unclear){tcLog("say",h,te,ok?te:(r.closest||te));tdRecord("say",te,r.closest?+r.closest:te,ok)}
+  if(!unclear){tcLog("say",h,te,ok?te:(r.closest||te));tdRecord("say",te,r.closest?+r.closest:te,ok);if(phSounds())phLogSay(ok)}
   if(!ok&&!unclear&&r.closest){const type=fxType(p,+r.closest,{});if(type)TD.res.fix={type,h,k:0,exp:p,got:"tone "+r.closest}}
   if(canSpeak())setTimeout(()=>speak(h,false),300);
   renderTones();requestAnimationFrame(()=>{const cv=$("tdStrip");if(cv)anDrawStrip(cv,syls.slice(0,1),[String(te)],sp,[h])})}
@@ -5162,27 +5166,31 @@ function mpDiff(a,b){
   for(let i=0;i<Math.min(sa.length,sb.length);i++){const te=pyTone(sa[i]||""),th=pyTone(sb[i]||"");if(te!==th)return{i,te,th,n}}
   return{i:0,te:pyTone(a[1]),th:pyTone(b[1]),n};
 }
-function tdNew(mode){
-  const weakT=new Set(tdWeak().map(([k])=>+k.split(">")[0]));const items=[];
+function tdNew(mode,count){
+  if(mode==="snd"){TD={mode:"hear",snd:true,items:sndItems(count||10),i:0,ok:0,pick:-1,res:null,done:false};msg="";return}
+  const N=count||10;const weakT=new Set(tdWeak().map(([k])=>+k.split(">")[0]));const items=[];
   const groups=(mode==="hear"||mode==="word")&&canSpeak()?mpGroups():[];
-  const nWord=mode==="word"?10:(mode==="hear"&&groups.length>=6?4:0);
-  for(let i=0;i<10-nWord;i++){const set=TONESETS[Math.floor(Math.random()*TONESETS.length)];const opts=shuffle(set).slice(0,4);let ti=Math.floor(Math.random()*opts.length);
+  const nWord=mode==="word"?N:(mode==="hear"&&groups.length>=6?Math.round(N*0.4):0);
+  for(let i=0;i<N-nWord;i++){const set=TONESETS[Math.floor(Math.random()*TONESETS.length)];const opts=shuffle(set).slice(0,4);let ti=Math.floor(Math.random()*opts.length);
     if(weakT.size&&Math.random()<.6){const w=opts.map((o,j)=>weakT.has(pyTone(o[1]))?j:-1).filter(j=>j>=0);if(w.length)ti=w[Math.floor(Math.random()*w.length)]}
     items.push({opts,ti})}
   const used=new Set();for(let i=0;i<nWord&&groups.length;i++){let it=mpItem(groups,weakT),tries=0;while(used.has(it.opts[it.ti][0])&&tries++<8)it=mpItem(groups,weakT);used.add(it.opts[it.ti][0]);items.push(it)}
   TD={mode:mode==="word"?"hear":mode,word:mode==="word",items:mode==="hear"&&nWord?shuffle(items):items,i:0,ok:0,pick:-1,res:null,done:false};msg="";
 }
 const tdCur=()=>TD&&TD.items[TD.i];
+function tdCurItem(){return tdCur()}
 function tdPlay(slow){const it=tdCur();if(!it)return;if(TD.mode==="hear")speakVar(it.opts[it.ti][0],!!slow,it);else speak(it.opts[it.ti][0],!!slow)}
 function tdRecord(mode,te,th,ok){const T=S.tones||(S.tones={hear:{},say:{},n:0,ok:0});T.n++;if(ok)T.ok++;wkLog(mode+":n");if(ok)wkLog(mode+":ok");if(!ok){const k=te+">"+th;T[mode][k]=(T[mode][k]||0)+1;wkLog("tone:"+mode+":"+k);if(mode==="say")S.pr.sounds["tone:"+te]=(S.pr.sounds["tone:"+te]||0)+1}logReview();save()}
 function tdAnswer(oi){const it=tdCur();if(!it||TD.res)return;TD.pick=oi;const ok=oi===it.ti;if(ok)TD.ok++;TD.res={ok};
+  if(it.kind==="snd"){wkLog("snds:n");if(ok)wkLog("snds:ok");else wkLog("snd:"+it.pair);logReview();save();renderTones();return}
+  if(phSounds()&&TD.mode==="hear"){const te=it.kind==="word"?mpDiff(it.opts[it.ti],it.opts[oi]).te:pyTone(it.opts[it.ti][1]),tp=it.kind==="word"?(ok?te:mpDiff(it.opts[it.ti],it.opts[oi]).th):pyTone(it.opts[oi][1]);phLogHear(te,tp)}
   if(it.kind==="word"){const d=mpDiff(it.opts[it.ti],it.opts[oi]);TD.res.d=d;wkLog("mp:n");if(ok)wkLog("mp:ok");tcLog("hear",[...it.opts[it.ti][0]][d.i],d.te,ok?d.te:d.th,it.opts[it.ti][0]);tdRecord("hear",d.te,ok?d.te:d.th,ok)}
   else{tcLog("hear",it.opts[it.ti][0],pyTone(it.opts[it.ti][1]),pyTone(it.opts[oi][1]));tdRecord("hear",pyTone(it.opts[it.ti][1]),pyTone(it.opts[oi][1]),ok)}renderTones()}
 function tdCtx(){const it=tdCur(),[h,p,m]=it.opts[it.ti];return{card:{id:"tone:"+h,toks:[{h,p,m}],en:m},root:"#rPractice",render:renderTones,done:g=>{
   if(!TD||TD.res)return;if(!g){renderTones();return}
   const heard=((g.heard||"").match(CJK)||[])[0]||"",hp=heard?pyOf(heard):"",te=pyTone(p),th=hp?pyTone(hp):0,sameBase=!!hp&&pyBase(hp)===pyBase(p),ok=heard===h||(sameBase&&te===th);
-  if(ok)TD.ok++;TD.res={ok,heard,hp,sameBase,th,te};if(hp&&(heard===h||sameBase))tcLog("say",h,te,ok?te:th);tdRecord("say",te,th||te,ok);renderTones()}}}
-function tdNext(){if(!TD)return;TD.pick=-1;TD.res=null;msg="";if(TD.i<TD.items.length-1){TD.i++;renderTones();if(TD.mode==="hear")setTimeout(()=>tdPlay(false),300)}else{TD.done=true;renderTones();if(TD.mode==="hear")deckEmpty("tones")}}
+  if(ok)TD.ok++;TD.res={ok,heard,hp,sameBase,th,te};if(hp&&(heard===h||sameBase))tcLog("say",h,te,ok?te:th);if(phSounds()&&heard)phLogSay(ok);tdRecord("say",te,th||te,ok);renderTones()}}}
+function tdNext(){if(!TD)return;TD.pick=-1;TD.res=null;msg="";if(TD.i<TD.items.length-1){TD.i++;renderTones();if(TD.mode==="hear")setTimeout(()=>tdPlay(false),300)}else{TD.done=true;renderTones();if(TD.snd)deckEmpty("snd");else if(TD.mode==="hear")deckEmpty("tones");else deckEmpty("tsay")}}
 function tdPct(){const T=S.tones||{n:0,ok:0};return T.n?Math.round(100*T.ok/T.n):null}
 function renderTones(){
   const el=$("rPractice"),weak=tdWeak();
@@ -5192,13 +5200,13 @@ function renderTones(){
   if(!TD||TD.done){
     const pct=tdPct();
     el.innerHTML=sub+weakHTML+`<div class="card"><div class="cmph">Tone drills</div>${TD&&TD.done?`<div class="verdict">${TD.ok} of ${TD.items.length}</div>`:""}<p class="msg" style="text-align:left;margin-top:4px">Minimal pairs: the same syllable with different tones. <b>Hear</b> plays one and you pick the tone; <b>Say</b> shows one and checks the tone you produce; <b>Which word</b> plays a word from your vocabulary and you pick it by meaning (买 or 卖, 练习 or 联系) — the tone decides.${pct!=null?" Overall "+pct+"% over "+S.tones.n+" items.":""}</p>
-      <div class="tools" style="justify-content:flex-start"><button class="btn main" id="tdHear" ${canSpeak()?"":"disabled"}>${SPK}Hear · 10</button><button class="btn mic main" id="tdSay" ${(rec||cadAvailable())?"":"disabled"}>${MIC}Say · 10</button><button class="btn main" id="tdWord" ${canSpeak()?"":"disabled"}>${SPK}Which word · 10</button></div>
+      <div class="tools" style="justify-content:flex-start"><button class="btn main" id="tdHear" ${canSpeak()?"":"disabled"}>${SPK}Hear · 10</button><button class="btn mic main" id="tdSay" ${(rec||cadAvailable())?"":"disabled"}>${MIC}Say · 10</button><button class="btn main" id="tdWord" ${canSpeak()?"":"disabled"}>${SPK}Which word · 10</button><button class="btn" id="tdSnd" ${canSpeak()?"":"disabled"}>${SPK}Sounds · 10</button></div>
       ${cadAvailable()?`<p class="hint" style="text-align:left">Say checks the pitch shape of what you say against the tone's contour — no speech recognizer involved.</p>`:""}
       ${weak.length?`<p class="tip" style="margin-top:10px">${esc("Tone "+weak[0][0].split(">")[0]+" is "+(TONES[+weak[0][0].split(">")[0]]||"")+". Tone "+weak[0][0].split(">")[1]+" is "+(TONES[+weak[0][0].split(">")[1]]||"")+".")}</p>`:""}</div>`+tpHTML();
     return;
   }
   const it=tdCur(),tgtO=it.opts[it.ti],lst=listening&&LC&&LC.root==="#rPractice"&&LC.card&&String(LC.card.id).startsWith("tone:");
-  const head=`<div class="meta"><span>${TD.mode==="hear"?(it.kind==="word"?"Which word did you hear?":"Which tone did you hear?"):"Say this one"} · <b>${TD.i+1}</b> of ${TD.items.length}${TD.mode==="hear"?varTag(tdCur()):""}</span><span>${TD.ok} right</span></div>`;
+  const head=`<div class="meta"><span>${TD.mode==="hear"?(it.kind==="word"?"Which word did you hear?":it.kind==="snd"?"Which sound did you hear?":"Which tone did you hear?"):"Say this one"} · <b>${TD.i+1}</b> of ${TD.items.length}${TD.mode==="hear"?varTag(tdCur()):""}</span><span>${TD.ok} right</span></div>`;
   let body="";
   if(TD.mode==="hear"&&it.kind==="word"){
     const r=TD.res,d=r&&r.d,pk=r?it.opts[TD.pick]:null;
@@ -5208,7 +5216,7 @@ function renderTones(){
   }else if(TD.mode==="hear"){
     body=`<div class="plays"><button class="play${speaking?" on":""}" id="tdPlay" aria-label="Play">${PLAY}</button><button class="btn" id="tdSlow">Slow</button></div>
       <div class="opts" style="margin-top:12px">${it.opts.map((o,oi)=>`<button class="opt${TD.res?(oi===it.ti?" right":oi===TD.pick?" wrong":""):""}" data-tdo="${oi}" ${TD.res?"disabled":""} style="font-size:22px;text-align:center">${o[1]}${TD.res?`<small style="display:block;font-size:14px;color:var(--mute)"><span lang="zh-CN">${o[0]}</span> · ${esc(o[2])}</small>`:""}</button>`).join("")}</div>
-      ${TD.res?`<div class="verdict" style="color:${TD.res.ok?"var(--teal)":"var(--red)"}">${TD.res.ok?"Right":"It was "+tgtO[1]+" — tone "+pyTone(tgtO[1])}</div>${TD.res.ok?"":`<p class="tip">${esc("Tone "+pyTone(tgtO[1])+": "+TONES[pyTone(tgtO[1])]+" You picked tone "+pyTone(it.opts[TD.pick][1])+": "+TONES[pyTone(it.opts[TD.pick][1])]+".")}</p>${bothHTML(tgtO[0],it.opts[TD.pick][0])}`}<div class="tools"><button class="btn main" id="tdNext">${TD.i<TD.items.length-1?"Next":"Finish"}</button></div>`:""}`;
+      ${TD.res?`<div class="verdict" style="color:${TD.res.ok?"var(--teal)":"var(--red)"}">${TD.res.ok?"Right":it.kind==="snd"?"It was "+tgtO[1]+" "+tgtO[0]:"It was "+tgtO[1]+" — tone "+pyTone(tgtO[1])}</div>${TD.res.ok?"":it.kind==="snd"?`<p class="tip">${esc(tgtO[1]+" ("+tgtO[2]+") against "+it.opts[TD.pick][1]+" ("+it.opts[TD.pick][2]+"): the difference is "+soundLabel(it.pair)+". "+soundTip(it.pair))}</p>${bothHTML(tgtO[0],it.opts[TD.pick][0])}`:`<p class="tip">${esc("Tone "+pyTone(tgtO[1])+": "+TONES[pyTone(tgtO[1])]+" You picked tone "+pyTone(it.opts[TD.pick][1])+": "+TONES[pyTone(it.opts[TD.pick][1])]+".")}</p>${bothHTML(tgtO[0],it.opts[TD.pick][0])}`}<div class="tools"><button class="btn main" id="tdNext">${TD.i<TD.items.length-1?"Next":"Finish"}</button></div>`:""}`;
   }else{
     const r=TD.res;
     const au=cadAvailable(),busy=lst||TD.rec;
@@ -5389,6 +5397,53 @@ function tnCardsHTML(){const c=tnCounts(),T=tnS();
     <div class="tools" style="justify-content:flex-start"><button class="btn main" data-tnsandhi="yi">一</button><button class="btn main" data-tnsandhi="bu">不</button><button class="btn main" data-tnsandhi="t33">3 + 3</button><button class="btn" data-tnsandhi="mix">Mixed</button></div></div>
   <div class="card"><div class="cmph">Listening</div><p class="msg" style="text-align:left;margin-top:4px">Audio only, with the phone's Chinese voice: the character or word is hidden until you answer.${canSpeak()?"":" Needs a Chinese voice installed."}</p>
     <div class="tools" style="justify-content:flex-start"><button class="btn main" data-tnlisten="chars" ${canSpeak()?"":"disabled"}>${SPK}30 characters</button><button class="btn main" data-tnlisten="words" ${canSpeak()?"":"disabled"}>${SPK}20 words</button></div></div>`}
+/* ---------- Phase 0 · Sounds (page 41): two weeks of ear training before the vocabulary opens.
+   Perception-only tone training (eight 40-minute sessions over two weeks, four voices, feedback on every trial) took identification
+   from 69% to 90% and lifted production from 57% to 75% without any speaking practice (Wang et al. 1999, 2003); tone 3 and the
+   2/3 pair are the slow ones. So the phase is short daily perception blocks with varied voices, say-and-check as the measure,
+   a sounds drill for the initials and finals English speakers merge, and a gate on perception accuracy rather than a date.
+   S.ph={phase:"sounds"|"words", start, sess, h:[…last 100 hear&pick as "exp>pick"], s:[…last 40 say-and-check as 0/1], done, skipped} */
+const PH_GATE={n:100,acc:0.85,each:0.75,min:60};
+function phS(){if(!S.ph||typeof S.ph!=="object")S.ph={phase:"words",start:0,sess:0,h:[],s:[]};if(!Array.isArray(S.ph.h))S.ph.h=[];if(!Array.isArray(S.ph.s))S.ph.s=[];return S.ph}
+function phSounds(){return phS().phase==="sounds"}
+function phStart(){const P=phS();P.phase="sounds";P.start=today();P.sess=0;P.h=[];P.s=[];P.done=0;P.skipped=false;save()}
+function phEnd(skipped){const P=phS();P.phase="words";P.done=today();P.skipped=!!skipped;save()}
+function phDay(){const P=phS();return P.start?today()-P.start+1:1}
+function phLogHear(te,tp){const P=phS();P.h.push(te+">"+tp);if(P.h.length>PH_GATE.n)P.h.splice(0,P.h.length-PH_GATE.n)}
+function phLogSay(ok){const P=phS();P.s.push(ok?1:0);if(P.s.length>40)P.s.splice(0,P.s.length-40)}
+/* the gate: at least 60 items heard, 85% right over the last 100, and no tone under 75% */
+function phStats(){const P=phS(),by={};let n=0,ok=0;P.h.forEach(k=>{const [e,p]=k.split(">");n++;const b=by[e]||(by[e]={n:0,ok:0});b.n++;if(e===p){ok++;b.ok++}});
+  const tones=[1,2,3,4].map(t=>({t,n:by[t]?by[t].n:0,pct:by[t]&&by[t].n?by[t].ok/by[t].n:null}));
+  const say=P.s.length?P.s.reduce((a,b)=>a+b,0)/P.s.length:null;
+  const pass=n>=PH_GATE.min&&ok/n>=PH_GATE.acc&&tones.every(x=>x.n>=8&&x.pct>=PH_GATE.each);
+  return{n,acc:n?ok/n:null,tones,say,sayN:P.s.length,pass,sess:P.sess,day:phDay()}}
+/* sound minimal pairs: single-character words whose pinyin differs only in an initial or final that English speakers tend to merge */
+const SND_INIT=[["zh","z"],["ch","c"],["sh","s"],["j","zh"],["q","ch"],["x","sh"],["z","c"],["j","q"],["l","n"],["r","l"],["b","p"],["d","t"],["g","k"]];
+const SND_FIN=[["an","ang"],["en","eng"],["in","ing"],["ian","iang"],["uan","uang"],["u","ü"],["e","o"],["ie","üe"],["ou","uo"],["ai","ei"]];
+let SNDSETS=null;
+function sndSets(){if(SNDSETS)return SNDSETS;const by={};Object.entries(WORDS).forEach(([h,v])=>{if(!v.p||!v.m||!/^[一-鿿]$/.test(h))return;const p=v.p.normalize("NFC").trim();if(/\s/.test(p))return;const k=pyBase(p).replace(/v/g,"ü")+pyTone(p);if(!by[k])by[k]=[h,p,v.m]});
+  const sets=[],seen=new Set();const add=(a,b,kind)=>{const key=[a,b].sort().join("|");if(seen.has(key)||!by[a]||!by[b])return;seen.add(key);sets.push({kind,opts:[by[a],by[b]]})};
+  Object.keys(by).forEach(k=>{const t=k.slice(-1),base=k.slice(0,-1),ini=pyInitial(base),fin=base.slice(ini.length);
+    SND_INIT.forEach(([x,y])=>{if(ini===x)add(k,y+fin+t,"ini:"+pairKey(x,y));else if(ini===y)add(k,x+fin+t,"ini:"+pairKey(x,y))});
+    SND_FIN.forEach(([x,y])=>{if(fin===x)add(k,ini+y+t,"fin:"+pairKey(x,y));else if(fin===y)add(k,ini+x+t,"fin:"+pairKey(x,y))})});
+  return SNDSETS=sets}
+function sndItems(n){const sets=sndSets();if(!sets.length)return[];const w=wkSum(7),weak={};Object.entries(w).forEach(([k,v])=>{if(k.startsWith("snd:"))weak[k.slice(4)]=v});
+  const pool=shuffle(sets.slice()),pick=[];const weakSets=pool.filter(s=>weak[s.kind]);while(pick.length<n&&(weakSets.length||pool.length)){const src=weakSets.length&&Math.random()<.5?weakSets:pool;const s=src.shift();if(!s)continue;const ti=Math.floor(Math.random()*2);pick.push({opts:s.opts.slice(),ti,kind:"snd",pair:s.kind})}
+  return pick}
+/* Today's Sounds card and the phase session */
+function phCardHTML(){const st=phStats(),pct=x=>x==null?"—":Math.round(100*x)+"%";
+  const bars=st.tones.map(x=>`<div class="phb"><span>tone ${x.t}</span><i><b style="width:${Math.round(100*(x.pct||0))}%;background:${x.pct==null?"var(--line)":x.pct>=PH_GATE.each?"var(--teal)":"var(--red)"}"></b></i><span>${x.n?pct(x.pct):"—"}</span></div>`).join("");
+  return`<div class="card sum" style="text-align:left"><div class="cmph">Sounds first · day ${st.day} of 14</div>
+    <p class="msg" style="text-align:left;margin-top:4px">Two weeks of ear training before the words: hear &amp; pick with different voices, tone pairs, say-and-check, and the sounds English speakers merge (zh/z, x/sh, -n/-ng…). The words open when you pass the gate: <b>${Math.round(100*PH_GATE.acc)}%</b> over the last ${PH_GATE.n} tones heard, no tone under ${Math.round(100*PH_GATE.each)}%.</p>
+    <div class="stats" style="margin:6px 0 8px"><div class="stat"><b>${st.sess}</b><span>sessions</span></div><div class="stat"><b>${st.n?pct(st.acc):"—"}</b><span>heard right · ${st.n}/${PH_GATE.n}</span></div><div class="stat"><b>${st.sayN?pct(st.say):"—"}</b><span>said right</span></div><div class="stat"><b>${st.pass?"open":"closed"}</b><span>gate</span></div></div>
+    <div class="phbars">${bars}</div>
+    ${st.pass?`<p class="msg" style="text-align:left"><b>Gate passed.</b> Your ear tells the four tones apart; the vocabulary deck is ready.</p><div class="tools" style="justify-content:flex-start"><button class="btn main" id="phOpen">Open the words</button></div>`:`<div class="tools" style="justify-content:flex-start"><button class="btn" id="phSkip">Skip to the words</button></div>`}</div>`}
+function phSteps(){const st=[];const say=rec||cadAvailable();
+  st.push({k:"tones",label:"Tones: hear & pick",n:20,block:"Sounds",bi:0});
+  st.push({k:"tpair",label:"Tone pairs by ear",n:10,block:"Sounds",bi:0});
+  if(say)st.push({k:"tsay",label:"Say and check",n:10,block:"Sounds",bi:0});
+  st.push({k:"snd",label:"Sounds: hear & pick",n:10,block:"Sounds",bi:0});
+  return st}
 /* Say tab: drills · tones · OPI */
 const SAYSUBS=[["drill","Drills"],["tones","Tones"],["chars","Characters"],["map","Tone map"],["fix","Fix it"],["cad","Cadence"],["opi","OPI"]];
 /* the Speak tab's one-line hub: this week's tone score, what is due, and where the next minute goes */
@@ -5523,6 +5578,7 @@ document.addEventListener("click",e=>{
   /* tone drills */
   if(e.target.closest("#tdHear")){tdNew("hear");renderTones();setTimeout(()=>tdPlay(false),300);return}
   if(e.target.closest("#tdWord")){tdNew("word");renderTones();setTimeout(()=>tdPlay(false),300);return}
+  if(e.target.closest("#tdSnd")){tdNew("snd");renderTones();setTimeout(()=>tdPlay(false),300);return}
   if(e.target.closest("#tdSay")){tdNew("say");renderTones();return}
   if(e.target.closest("#tdPlay")){tdPlay(false);return}
   if(e.target.closest("#tdSlow")){tdPlay(true);return}
@@ -5591,6 +5647,10 @@ document.addEventListener("click",e=>{
   const gl=e.target.closest("[data-goal]");if(gl){S.set.goal=+gl.dataset.goal;save();renderToday();return}
   if(e.target.closest("#tgtEdit")){showTarget=!showTarget;renderToday();return}
   if(e.target.closest("#tourSkip")){S.set.tour=1;save();renderToday();return}
+  if(e.target.closest("#tourSounds")){S.set.tour=1;phStart();build();buildL();renderToday();return}
+  if(e.target.closest("#phSkip")){phEnd(true);build();buildL();renderToday();return}
+  if(e.target.closest("#phOpen")){phEnd(false);build();buildL();renderToday();return}
+  if(e.target.closest("#phRestart")){phStart();build();buildL();renderProg();renderToday();return}
   if(e.target.closest("#tourTarget")){S.set.tour=1;showTarget=true;save();renderToday();setTimeout(()=>{const t=document.querySelector(".tcard");if(t&&t.scrollIntoView)t.scrollIntoView({block:"start",behavior:"smooth"})},50);return}
   if(e.target.closest("#tourPlace")){S.set.tour=1;save();plStart();return}
   const hv=e.target.closest("[data-hskv]");if(hv){switchScale(hv.dataset.hskv);save();build();buildL();renderToday();return}
@@ -5959,6 +6019,7 @@ const SESSION_BLOCKS=[
 function stepCount(d,k){return k==="tchars"?(S.tn&&Object.keys(S.tn.cards||{}).length?tnDue().length:0):k==="story"?d.storiesDue:(d[k]||0)}
 function stepSub(d,k,sub){return k==="sent"?d.sentDue+" due · "+d.sentNew+" new":k==="lis"?d.lisDue+" due · "+d.lisNew+" new":sub}
 function sessionSteps(d){
+  if(phSounds())return phSteps();
   const st=[];
   SESSION_BLOCKS.forEach(([block],bi)=>SESSION_BLOCKS[bi][2].forEach(([k,label])=>{const n=stepCount(d,k);if(n)st.push({k,label,n,block,bi})}));
   return st;
@@ -5975,7 +6036,10 @@ function sessionGo(step){
   else if(k==="cad"||k==="fix"||k==="say"){S.set.ws="say";if(k!=="say")S.set.saysub=k;else S.set.saysub="drill";enterSkill("say");location.hash==="#speak"?renderWordsTab():location.hash="#speak"}
   else if(k==="tchars"){S.set.ws="say";S.set.saysub="chars";enterSkill("say");location.hash==="#speak"?renderWordsTab():location.hash="#speak";setTimeout(()=>{if(session&&session.steps[session.i]&&session.steps[session.i].k==="tchars"&&(!TF||TF.done||TF.kind!=="srs")){TF=null;tnStart()}},80)}
   else if(k==="story"){S.set.lmode="story";const t=today(),due=STORIES.filter(st=>inLv(st)&&S.lst[st.id]&&S.lst[st.id].due<=t).sort((a,b)=>S.lst[a.id].due-S.lst[b.id].due)[0];location.hash==="#listen"?renderL():location.hash="#listen";if(due)setTimeout(()=>{if(session&&session.steps[session.i]&&session.steps[session.i].k==="story"&&!lstory)openLStory(due.id)},80)}
-  else if(k==="tones"){S.set.ws="say";S.set.saysub="tones";location.hash==="#speak"?renderWordsTab():location.hash="#speak";setTimeout(()=>{if(session&&session.steps[session.i]&&session.steps[session.i].k==="tones"&&(!TD||TD.done)){tdNew("hear");renderTones();setTimeout(()=>tdPlay(false),300)}},80)}
+  else if(k==="tones"||k==="tsay"||k==="snd"||k==="tpair"){S.set.ws="say";S.set.saysub="tones";location.hash==="#speak"?renderWordsTab():location.hash="#speak";setTimeout(()=>{if(!(session&&session.steps[session.i]&&session.steps[session.i].k===k))return;
+      if(k==="tpair"){if(!TPD||TPD.done||TPD.none){tpNew(true,step.n||10);renderTones();const it=tpCur();if(it)setTimeout(()=>speakVar(it.h,false,it),300)}return}
+      const want=k==="tones"?"hear":k==="tsay"?"say":"snd",same=TD&&!TD.done&&(want==="snd"?!!TD.snd:(!TD.snd&&TD.mode===want));
+      if(!same){tdNew(want,step.n||10);renderTones();if(k!=="tsay")setTimeout(()=>tdPlay(false),300)}},80)}
   else{S.set.ws=k;if(k==="write")S.set.wrsub="py";if(k==="gram")S.set.grsub="drill";enterSkill(k);location.hash==="#words"?renderWordsTab():location.hash="#words"}
   save();renderSessBar();
 }
@@ -5984,7 +6048,7 @@ function sessionAdvance(){
   const left=session.steps[session.i];
   if(left&&left.k==="learn"){const d=dueSummary();[["sent","Sentences to read"],["lis","Sentences to hear"]].forEach(([k,label])=>{if(d[k]&&!session.steps.some(x=>x.k===k)){const rank=kk=>{let r=0;for(const b of SESSION_BLOCKS)for(const row of b[2]){if(row[0]===kk)return r;r++}return 99};const at=session.steps.findIndex((x,i)=>i>session.i&&rank(x.k)>rank(k));const step={k,label,n:d[k],block:"Read & listen",bi:1};session.steps.splice(at<0?session.steps.length:at,0,step)}})}
   session.i++;
-  if(session.i>=session.steps.length){const done=session.steps.length;session=null;renderSessBar();wkLog("ses:done");save();location.hash="";setTimeout(()=>{const el=$("todayS");if(el)el.insertAdjacentHTML("afterbegin",`<div class="card sum" style="margin-bottom:12px"><div class="verdict">Session complete</div><p class="msg">${done} deck${done>1?"s":""} cleared. ${todayCount()} reviews today · streak ${streak()} day${streak()===1?"":"s"}.</p>${sessionSpeechHTML()}</div>`)},50);return}
+  if(session.i>=session.steps.length){const done=session.steps.length;if(phSounds())phS().sess++;session=null;renderSessBar();wkLog("ses:done");save();location.hash="";setTimeout(()=>{const el=$("todayS");if(el)el.insertAdjacentHTML("afterbegin",`<div class="card sum" style="margin-bottom:12px"><div class="verdict">Session complete</div><p class="msg">${done} deck${done>1?"s":""} cleared. ${todayCount()} reviews today · streak ${streak()} day${streak()===1?"":"s"}.</p>${sessionSpeechHTML()}</div>`)},50);return}
   sessionGo(session.steps[session.i]);
 }
 function stopSession(){session=null;renderSessBar()}
@@ -6013,14 +6077,15 @@ function renderToday(){
   reminderText();
   if(!S.set.tour&&!Object.keys(S.cards).length&&!Object.keys(S.lc).length&&!Object.keys(S.st).length){el.innerHTML=`<div class="today"><div class="card sum" style="text-align:left"><div class="verdict">Welcome 欢迎</div>
     <p class="msg" style="text-align:left">This app trains four skills on every word — recognising it in print and by ear, saying it, and producing it — with its own spaced-repetition schedule for each. Three things to set up:</p>
-    <ol class="tips" style="font-size:15px"><li><b>Your level.</b> Take the five-minute placement test, or pick HSK levels with the chips in Read and Listen.</li><li><b>Your goal.</b> HSK levels, a DLPT listening/reading target, or an OPI speaking target (ILR scale). Set it under Today › Change.</li><li><b>Daily routine.</b> Tap <i>Start today's session</i>: it runs the sentence decks, word decks and a story in order and rates you as you go. Read and listen to stories any time; what you look up feeds your reviews.</li></ol>
-    <div class="tools" style="justify-content:flex-start"><button class="btn main" id="tourPlace">Take the placement test</button><button class="btn" id="tourTarget">Set my target</button><button class="btn" id="tourSkip">Skip</button></div></div></div>`;return}
+    <ol class="tips" style="font-size:15px"><li><b>Your ear first.</b> Two weeks of tone and sound training before any vocabulary — the research says perception trained first carries into production. Recommended if you are starting from zero.</li><li><b>Your level.</b> Take the five-minute placement test, or pick HSK levels with the chips in Read and Listen.</li><li><b>Your goal.</b> HSK levels, a DLPT listening/reading target, or an OPI speaking target (ILR scale). Set it under Today › Change.</li><li><b>Daily routine.</b> Tap <i>Start today's session</i>: it runs the sentence decks, word decks and a story in order and rates you as you go. Read and listen to stories any time; what you look up feeds your reviews.</li></ol>
+    <div class="tools" style="justify-content:flex-start"><button class="btn main" id="tourSounds">Start with sounds</button><button class="btn" id="tourPlace">Take the placement test</button><button class="btn" id="tourTarget">Set my target</button><button class="btn" id="tourSkip">Skip</button></div></div></div>`;return}
   const pct=Math.min(100,Math.round(100*done/goal));
   el.innerHTML=`<div class="today">
     <div class="tophero"><div><div class="big2">${total}</div><div class="lbl">to do today</div></div><div class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" class="r0"/><circle cx="18" cy="18" r="15.5" class="r1" style="stroke-dasharray:${pct} 100"/></svg><div class="rt"><b>${done}</b><span>of ${goal}</span></div></div><div><div class="big2">${sk}</div><div class="lbl">day streak</div></div></div>
-    ${total?`<button class="btn main start" id="startSess">${session?"Continue session":"Start today's session"}</button><p class="hint" style="margin-top:4px">Words first, then the sentences they unlock, then speaking, writing and a story; it moves on by itself.</p>`:`<div class="card done" style="padding:18px"><div class="zh">今天完成了</div><p>Nothing due right now. Read or listen to a story, or come back tomorrow for the next reviews.</p></div>`}
+    ${total?`<button class="btn main start" id="startSess">${session?"Continue session":"Start today's session"}</button><p class="hint" style="margin-top:4px">${phSounds()?"Hear &amp; pick, tone pairs, say-and-check, then the sounds drill — about fifteen minutes; it moves on by itself.":"Words first, then the sentences they unlock, then speaking, writing and a story; it moves on by itself."}</p>`:`<div class="card done" style="padding:18px"><div class="zh">今天完成了</div><p>Nothing due right now. Read or listen to a story, or come back tomorrow for the next reviews.</p></div>`}
     ${weeklyHTML()}
-    <div class="dlist">${(()=>{const row=([k,n,sub,h,m,ws,ss])=>{const c=stepCount(d,k);return`<button class="drow${c?"":" dim"}" data-go="${h}" data-gm="${m}"${ws?` data-wsub="${ws}"`:""}${ss?` data-sub="${ss}"`:""}><span class="dn">${n}<small>${stepSub(d,k,sub)}</small></span><span class="dc">${c||""}</span></button>`};
+    ${phSounds()?phCardHTML():""}
+    <div class="dlist">${(()=>{if(phSounds())return"";const row=([k,n,sub,h,m,ws,ss])=>{const c=stepCount(d,k);return`<button class="drow${c?"":" dim"}" data-go="${h}" data-gm="${m}"${ws?` data-wsub="${ws}"`:""}${ss?` data-sub="${ss}"`:""}><span class="dn">${n}<small>${stepSub(d,k,sub)}</small></span><span class="dc">${c||""}</span></button>`};
       const idle=[];let out="";SESSION_BLOCKS.forEach(([block,blurb,rows],bi)=>{const live=rows.filter(r=>stepCount(d,r[0]));rows.filter(r=>!stepCount(d,r[0])).forEach(r=>idle.push(r));const shown=showIdle?rows:live;if(!shown.length)return;out+=`<div class="blk"><span class="bn">${bi+1}</span><span>${block}<small>${blurb}</small></span></div>`+shown.map(row).join("")});
       if(idle.length)out+=`<button class="drow dim" id="deckFold"><span class="dn">${showIdle?"Hide the "+idle.length+" deck"+(idle.length>1?"s":"")+" with nothing due":idle.length+" more deck"+(idle.length>1?"s":"")+" with nothing due"}${showIdle?"":`<small>${idle.map(r=>r[1]).join(" · ")}</small>`}</span><span class="dc">${showIdle?"‹":"›"}</span></button>`;
       return out})()}</div>
