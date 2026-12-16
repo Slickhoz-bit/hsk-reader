@@ -1,7 +1,7 @@
 // Speak › Tone map: Tonal content — character SRS by frequency, word tone rounds, sandhi round (spoken tones), listening rounds
 const {JSDOM}=require('jsdom');const fs=require('fs');
 const html=fs.readFileSync(process.env.HSK_PAGE||'/home/claude/hsk-reader.html','utf8');const calls=[];
-const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://x.test/',beforeParse(w){w.localStorage.setItem('hsk-reader-v1',JSON.stringify({v:1,t:1,cards:{},words:{},tn:{cards:{"是":{r:2,i:3,e:2.5,d:0,n:2,m:0},"的":{r:9,i:40,e:2.8,d:99999,n:9,m:0},"<x>":{r:1},"一":{r:1,i:1,e:"bad",d:1,n:1,m:0,k:1},"人":{r:6,i:30,e:2.6,d:5,n:6,m:0}},nd:{day:0,n:7},set:{pool:777,per:7},extra:-3},set:{lv:[1,2],hskv:"3",per:10,tour:true,py:true,ws:"say",saysub:"map"}}));w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=function(){};w.requestAnimationFrame=f=>setTimeout(f,0);
+const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://x.test/',beforeParse(w){w.localStorage.setItem('hsk-reader-v1',JSON.stringify({v:1,t:1,cards:{},words:{},tn:{cards:{"是":{r:2,i:3,e:2.5,d:0,n:2,m:0},"的":{r:9,i:40,e:2.8,d:99999,n:9,m:0},"<x>":{r:1},"一":{r:1,i:1,e:"bad",d:1,n:1,m:0,k:1},"人":{r:6,i:30,e:2.6,d:5,n:6,m:0}},nd:{day:0,n:7},set:{pool:777,per:7},extra:-3},set:{lv:[1,2],hskv:"3",per:10,tour:true,py:true,ws:"say",saysub:"chars"}}));w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=function(){};w.requestAnimationFrame=f=>setTimeout(f,0);
   w.HTMLCanvasElement.prototype.getContext=()=>({setTransform(){},clearRect(){},beginPath(){},moveTo(){},lineTo(){},stroke(){},fillText(){},fillRect(){},arc(){},fill(){},measureText:()=>({width:10})});
   w.Android={hasRecognizer:()=>true,ttsReady:()=>true,startListen(){},stopListen(){},speak(t){calls.push('speak:'+t)},speakAs(t,r,p,v){calls.push('as:'+t)},stopSpeak(){},installVoice(){},copy(){},speechCheck(){},systemDark:()=>false,setDark(){}}}});
 const w=dom.window,d=w.document,errs=[];w.addEventListener('error',e=>errs.push(e.message));
@@ -31,7 +31,7 @@ const state=()=>JSON.parse(w.localStorage.getItem('hsk-reader-v1'));
   if(st.cards['<x>']||st.cards['一'].e!==2.5||st.cards['一'].k!==true||st.set.pool!==1000||st.set.per!==10||st.extra!==0)fail('validState tn');
   // ---- cards + counts (day rolled over, so new today resets to 0)
   const heads=[...d.querySelectorAll('#rPractice .cmph')].map(x=>x.textContent.trim());console.log('cards:',heads.join(' | '));
-  ['Character tones','Word tones','Tone sandhi','Listening','Tone confusion'].forEach(h=>{if(!heads.includes(h))fail('card '+h)});
+  ['Character tones','Word tones','Tone sandhi','Listening'].forEach(h=>{if(!heads.includes(h))fail('card '+h)});
   const stats=[...d.querySelectorAll('#rPractice .stats .stat b')].map(b=>b.textContent);console.log('stats due/new/mastered/studied:',stats.join(' '));
   if(stats[0]!=='2'||stats[1]!=='0/10'||stats[2]!=='3'||stats[3]!=='4')fail('counts (是 and interval-mastered 人 due, 的 一 人 mastered)');
   if(!/Start · 12/.test(txt('#tnStart')))fail('start count = 2 due + 10 new');
@@ -58,7 +58,8 @@ const state=()=>JSON.parse(w.localStorage.getItem('hsk-reader-v1'));
   {const c=state().tn.cards['是'];if(c.r!==1||c.i!==1||c.e!==2.3||c.d!==state().tn.nd.day+1)fail('relearn: 1 day, no ease bonus')}
   click('#tfQuit');await wait(10);
   // multi-reading: 的 accepts dí
-  const it的=w.tnCharItem('的');console.log('的 item:',it的.exp,JSON.stringify(it的.alts));if(it的.exp!==5||!it的.alts.includes(2)||!it的.alts.includes(4))fail('any kept reading counts');
+  // multi-reading characters are asked inside a word
+  {let ctx=0;for(let i=0;i<6;i++){const it=w.tnCharItem('的');if(it.ctx&&it.word!=='的'&&it.ki!=null)ctx++}console.log('的 in context:',ctx,'of 6');if(ctx!==6)fail('multi-reading char should come with a word')}
   // ---- word round: 20 two-character words = 40 syllables, word on screen with target marked
   click('[data-tnword="2"]');await wait(20);console.log('word round:',txt('#rPractice .meta'),'| face:',d.querySelector('#rPractice .big').innerHTML.slice(0,80));
   if(!/of 40/.test(txt('#rPractice .meta'))||!d.querySelector('.tfw .t'))fail('word round shape');
@@ -80,6 +81,9 @@ const state=()=>JSON.parse(w.localStorage.getItem('hsk-reader-v1'));
   const s2=state().tn;console.log('settings:',s2.set.pool,s2.set.per,s2.extra);if(s2.set.pool!==3000||s2.set.per!==20||s2.extra!==10)fail('settings');
   // hub shows due
   w.location.hash='#today';await wait(30);w.location.hash='#speak';await wait(50);console.log('hub:',txt('.hub'));
+  // Progress › Tones
+  w.location.hash='#progress';await wait(60);console.log('prog tones:',txt('#tstats'),'|',txt('#tsum').slice(0,80));
+  if(d.querySelectorAll('#tstats .stat').length!==4||!d.querySelector('#tsum [data-sub="chars"]'))fail('Progress tones panel');
   if(errs.length)fail('page errors '+errs.join(';'));
   console.log(process.exitCode?'FAILED':'all good');
 })();

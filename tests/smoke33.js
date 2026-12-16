@@ -12,7 +12,7 @@ const state=()=>JSON.parse(w.localStorage.getItem('hsk-reader-v1'));
 (async()=>{
   await wait(100);w.location.hash='#speak';await wait(80);
   const subs=[...d.querySelectorAll('[data-saysub]')].map(b=>b.textContent.trim());console.log('sub-tabs:',subs.join(' / '));
-  if(!subs.includes('Tone map'))fail('Tone map sub-tab missing');
+  if(!subs.includes('Tone map')||!subs.includes('Characters'))fail('Tone map / Characters sub-tabs missing');
   // state kept through validState
   w.save();const st0=state();console.log('tc kept:',JSON.stringify(st0.tc).slice(0,120));
   if(!st0.tc||!st0.tc.c['妈']||st0.tc.c['妈'].m!==2)fail('S.tc must survive load');
@@ -23,6 +23,7 @@ const state=()=>JSON.parse(w.localStorage.getItem('hsk-reader-v1'));
   const heads=[...d.querySelectorAll('#rPractice .cmph')].map(x=>x.textContent.trim());console.log('cards:',heads.join(' | '));
   ['Tone confusion','Error-prone characters','Same phonetic','Story tone fill-in'].forEach(h=>{if(!heads.some(x=>x.startsWith(h)))fail('card missing: '+h)});
   if(!/妈/.test(txt('#rPractice .mlist')))fail('error-prone list should show 妈');
+  console.log('fix chips on error rows:',d.querySelectorAll('#rPractice .mlist [data-fxword]').length);if(!d.querySelector('#rPractice .mlist [data-fxword="时间"]'))fail('Fix chip for 时 in 时间');
   // matrix: Said mode shows the seeded counts
   click('[data-tcmode="say"]');await wait(20);
   const cells=[...d.querySelectorAll('.tcc')];console.log('matrix cells:',cells.length,'| 1>1:',txt('[data-tcell="1>1"]'),'1>4:',txt('[data-tcell="1>4"]'));

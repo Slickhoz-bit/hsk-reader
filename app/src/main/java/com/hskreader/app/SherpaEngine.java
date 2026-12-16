@@ -61,13 +61,15 @@ class SherpaEngine {
     private final ToneModel tone = new ToneModel();
     private volatile String faErr = "", asrErr = "";
     private volatile long lastToneMs = -1, lastAlignMs = -1;
-    boolean installing() { return installing; }
+    boolean installing() { return INSTALLING.get(); }
     /** test hook: feed audio as if it had been recorded (16 kHz mono) */
     void setLastPcm(float[] pcm) { lastPcm = pcm == null ? new float[0] : pcm; }
     private volatile boolean loading = false, running = false, stopping = false;
     private Thread worker;
     private float[] lastPcm = new float[0];
-    private volatile boolean installing = false;
+    /** One installer per process, whatever instance asked: a recreated activity (or the CI self-test racing a page request)
+     *  used to start a second download of the same zip into the same .part file, and one of the two then failed the checksum. */
+    private static final java.util.concurrent.atomic.AtomicBoolean INSTALLING = new java.util.concurrent.atomic.AtomicBoolean(false);
     private static Boolean libOk = null;
     private static String libErr = "";
 
@@ -98,7 +100,7 @@ class SherpaEngine {
     String status() {
         JSONObject o = new JSONObject();
         try {
-            o.put("lib", libAvailable()); o.put("libError", libError()); o.put("faError", faErr); o.put("toneError", tone.error()); o.put("asrError", asrErr); o.put("toneMs", lastToneMs); o.put("alignMs", lastAlignMs); o.put("abi", android.os.Build.SUPPORTED_ABIS.length > 0 ? android.os.Build.SUPPORTED_ABIS[0] : ""); o.put("ready", ready()); o.put("fa", faReady()); o.put("tone", toneReady()); o.put("loading", loading); o.put("installing", installing);
+            o.put("lib", libAvailable()); o.put("libError", libError()); o.put("faError", faErr); o.put("toneError", tone.error()); o.put("asrError", asrErr); o.put("toneMs", lastToneMs); o.put("alignMs", lastAlignMs); o.put("abi", android.os.Build.SUPPORTED_ABIS.length > 0 ? android.os.Build.SUPPORTED_ABIS[0] : ""); o.put("ready", ready()); o.put("fa", faReady()); o.put("tone", toneReady()); o.put("loading", loading); o.put("installing", INSTALLING.get());
             JSONObject m = new JSONObject();
             m.put(ASR_ID, installed(ASR_ID)); m.put(FA_ID, installed(FA_ID)); m.put(TONE_ID, installed(TONE_ID));
             o.put("models", m);
@@ -111,8 +113,7 @@ class SherpaEngine {
 
     /* ---------- install: download zip from the models release, verify sha256 from models.json, unzip ---------- */
     void install(String[] ids) {
-        if (installing) return;
-        installing = true;
+        if (!INSTALLING.compareAndSet(false, true)) return;
         new Thread(() -> {
             try {
                 JSONObject manifest = new JSONObject(fetchText(MODELS_URL + "models.json?t=" + System.currentTimeMillis()));
@@ -140,7 +141,7 @@ class SherpaEngine {
             } catch (Exception e) {
                 Log.w("HSK", "model install failed: " + e);
                 out.emit("install", json("all", 0, "error", e.getClass().getSimpleName() + (e.getMessage() != null ? ": " + e.getMessage() : "")));
-            } finally { installing = false; }
+            } finally { INSTALLING.set(false); }
         }, "hsk-install").start();
     }
     private void progress(String id, double p, String state) { out.emit("install", json(id, p, state, "")); }

@@ -1,0 +1,23 @@
+name: Page tests
+
+# Runs the jsdom page tests on every pull request and on pushes to any branch other than main
+# (main runs them inside build.yml). Make this check required on main under Settings › Branches
+# so a red test blocks a merge instead of failing a release build.
+
+on:
+  pull_request:
+  push:
+    branches-ignore: [main, release, lab-data]
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Page tests (simulated UI in jsdom)
+        run: |
+          cd tests && npm install --no-audit --no-fund >/dev/null
+          ./run.sh ../app/src/main/assets/index.html
