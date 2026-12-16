@@ -1,7 +1,7 @@
 // Grammar: data integrity, Today row, cloze drill (answer, rating, ledger), browse (levels, search, expand, word tap), sentence chips, restore
 const {JSDOM}=require('jsdom');const fs=require('fs');
 const html=fs.readFileSync(process.env.HSK_PAGE||'/home/claude/hsk-reader.html','utf8');
-const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://x.test/',pretendToBeVisual:true,beforeParse(w){w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=function(){};w.HTMLCanvasElement.prototype.getContext=()=>null;
+const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://x.test/',pretendToBeVisual:true,beforeParse(w){w.HSK_DOW=2;w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=function(){};w.HTMLCanvasElement.prototype.getContext=()=>null;
   w.localStorage.setItem('hsk-reader-v1',JSON.stringify({v:1,t:1,cards:{},words:{},set:{lv:[1,2],hskv:"3",per:10,tour:true,ws:"gram",grsub:"drill",auto:false,gate:false}}));}});
 const w=dom.window,d=w.document,errs=[];w.addEventListener('error',e=>errs.push(e.message));
 const click=el=>{const x=typeof el==='string'?d.querySelector(el):el;if(!x)throw new Error('missing '+el);x.dispatchEvent(new w.MouseEvent('click',{bubbles:true}))};

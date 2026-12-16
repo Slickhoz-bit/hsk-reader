@@ -1,6 +1,6 @@
 const {JSDOM}=require('jsdom');const fs=require('fs');
 const html=fs.readFileSync(process.env.HSK_PAGE||'/home/claude/hsk-reader.html','utf8');const spoken=[];let voice='';
-const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://x.test/',beforeParse(w){w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=function(){};
+const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://x.test/',beforeParse(w){w.HSK_DOW=2;w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=function(){};
   w.Android={hasRecognizer:()=>true,ttsReady:()=>true,startListen(){},stopListen(){},speak(t,r){spoken.push(t+'@'+r)},stopSpeak(){},installVoice(){},copy(){},speechCheck(){},systemDark:()=>false,setDark(){},
     voices:()=>JSON.stringify([{name:"cmn-cn-x-ccc-local",locale:"zh_CN",quality:400,network:false,current:true},{name:"cmn-cn-x-ddd-network",locale:"zh_CN",quality:500,network:true,current:false}]),setVoice(n){voice=n;return true},
     pageReady(){},checkUpdates(){},versionInfo:()=>'{"app":"1.9","page":4}',restart(){},openUrl(){},persist(){},loadPersisted:()=>'',exportBackup(){},importBackup(){}};}});

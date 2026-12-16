@@ -1,7 +1,7 @@
 // Handwriting deck: data decode, deck building by level, drawing strokes with pointer events, grading, out-of-order, give-up, Today row, session step, state round-trip
 const {JSDOM}=require('jsdom');const fs=require('fs');
 const html=fs.readFileSync(process.env.HSK_PAGE||'/home/claude/hsk-reader.html','utf8');
-const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://x.test/',pretendToBeVisual:true,beforeParse(w){w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=function(){};w.HTMLCanvasElement.prototype.getContext=()=>null;
+const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://x.test/',pretendToBeVisual:true,beforeParse(w){w.HSK_DOW=2;w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=function(){};w.HTMLCanvasElement.prototype.getContext=()=>null;
   w.localStorage.setItem('hsk-reader-v1',JSON.stringify({v:1,t:1,cards:{},words:{"学生":{s:1,k:1,l:0,last:1}},set:{lv:[1,2],hskv:"3",per:10,tour:true,ws:"write",wrsub:"hand",auto:false}}));}});
 const w=dom.window,d=w.document,errs=[];w.addEventListener('error',e=>errs.push(e.message));
 const click=el=>{if(typeof el==='string'){const x=d.querySelector(el);if(!x)throw new Error('missing '+el);el=x}el.dispatchEvent(new w.MouseEvent('click',{bubbles:true}))};

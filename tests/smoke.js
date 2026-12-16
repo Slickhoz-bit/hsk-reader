@@ -1,6 +1,6 @@
 const {JSDOM}=require('jsdom');const fs=require('fs');
 const html=fs.readFileSync(process.env.HSK_PAGE||'/home/claude/hsk-reader.html','utf8');
-const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://x.test/#listen',beforeParse(w){w.speechSynthesis={cancel(){},speak(){},getVoices:()=>[]};w.SpeechSynthesisUtterance=function(){};w.scrollTo=()=>{}}});
+const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://x.test/#listen',beforeParse(w){w.HSK_DOW=2;w.speechSynthesis={cancel(){},speak(){},getVoices:()=>[]};w.SpeechSynthesisUtterance=function(){};w.scrollTo=()=>{}}});
 const w=dom.window,d=w.document;const errs=[];w.addEventListener('error',e=>errs.push(e.message));
 setTimeout(()=>{
  const click=sel=>{const el=d.querySelector(sel);if(!el)throw new Error('missing '+sel);el.dispatchEvent(new w.MouseEvent('click',{bubbles:true}))};

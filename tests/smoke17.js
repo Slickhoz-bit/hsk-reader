@@ -1,7 +1,7 @@
 // OPI role-plays: list, partner speech via tts events, recognizer replies, alt line on keywords, skip, summary and history
 const {JSDOM}=require('jsdom');const fs=require('fs');
 const html=fs.readFileSync(process.env.HSK_PAGE||'/home/claude/hsk-reader.html','utf8');const calls=[];
-const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://x.test/',pretendToBeVisual:true,beforeParse(w){w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=function(){};w.HTMLCanvasElement.prototype.getContext=()=>null;
+const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://x.test/',pretendToBeVisual:true,beforeParse(w){w.HSK_DOW=2;w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=function(){};w.HTMLCanvasElement.prototype.getContext=()=>null;
   w.localStorage.setItem('hsk-reader-v1',JSON.stringify({v:1,t:1,cards:{},words:{},set:{lv:[1,2],hskv:"3",per:10,tour:true,ws:"say",saysub:"opi",auto:true,target:{fw:"opi",listen:"2",read:"2",speak:"1"}}}));
   w.Android={hasRecognizer:()=>true,ttsReady:()=>true,startListen(){calls.push('listen')},stopListen(){calls.push('stop')},speak(t){calls.push('speak:'+t)},stopSpeak(){calls.push('stopSpeak')},installVoice(){},copy(){},speechCheck(){},systemDark:()=>false,setDark(){},
     pageReady(){},checkUpdates(){},versionInfo:()=>'{"app":"2.1","page":9,"usingDownloaded":true}',restart(){},openUrl(){},persist(){},loadPersisted:()=>'',exportBackup(){},importBackup(){},discardPage(){},pageFailed(){},voices:()=>'[]',setVoice(){}};}});

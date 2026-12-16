@@ -1,6 +1,6 @@
 const {JSDOM}=require('jsdom');const fs=require('fs');
 const html=fs.readFileSync(process.env.HSK_PAGE||'/home/claude/hsk-reader.html','utf8');const calls=[];
-const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://x.test/#progress',beforeParse(w){w.scrollTo=()=>{};
+const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://x.test/#progress',beforeParse(w){w.HSK_DOW=2;w.scrollTo=()=>{};
   w.Android={hasRecognizer:()=>true,ttsReady:()=>true,startListen(){},stopListen(){},speak(){},stopSpeak(){},installVoice(){},copy(){},speechCheck(){},systemDark:()=>false,setDark(){},
     pageReady(){calls.push('pageReady')},checkUpdates(){calls.push('check')},versionInfo:()=>JSON.stringify({app:"1.6",code:7,page:1,builtin:1,downloaded:0,usingDownloaded:false}),restart(){calls.push('restart')},openUrl(u){calls.push('open:'+u)}};}});
 const w=dom.window,d=w.document,errs=[];w.addEventListener('error',e=>errs.push(e.message));

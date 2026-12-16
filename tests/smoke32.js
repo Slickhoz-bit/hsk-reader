@@ -6,7 +6,7 @@ const fail=m=>{console.log('FAIL',m);process.exitCode=1};
 const today=()=>{const d=new Date();return Math.floor((d-d.getTimezoneOffset()*6e4)/864e5)};
 function boot(opts){
   opts=opts||{};const calls=[];let script=null,svc={running:false,paused:false,i:0,t0:0,heard:[]};
-  const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://x.test/'+(opts.hash||''),beforeParse(w){w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=function(){};w.requestAnimationFrame=f=>setTimeout(f,0);
+  const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://x.test/'+(opts.hash||''),beforeParse(w){w.HSK_DOW=2;w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=function(){};w.requestAnimationFrame=f=>setTimeout(f,0);
     w.HTMLCanvasElement.prototype.getContext=()=>({setTransform(){},clearRect(){},beginPath(){},moveTo(){},lineTo(){},stroke(){},fillText(){},fillRect(){},arc(){},fill(){},measureText:()=>({width:10})});
     const st={v:1,t:1,cards:{},words:{},lc:{},set:{lv:[1],hskv:"3",per:10,tour:true,theme:"dark"}};
     const t=today();for(let i=0;i<6;i++)st.lc["s"+i]={ivl:3,ease:2.5,reps:2,lapses:0,due:t-1};   // six sentences due for a hearing

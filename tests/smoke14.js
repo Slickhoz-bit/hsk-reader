@@ -1,7 +1,7 @@
 // Review fixes: safe restore, abandoned recordings, watchdog, shuffled options, pageReady order, discard button
 const {JSDOM}=require('jsdom');const fs=require('fs');
 const html=fs.readFileSync(process.env.HSK_PAGE||'/home/claude/hsk-reader.html','utf8');const calls=[];
-const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://x.test/',beforeParse(w){w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=function(){};
+const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://x.test/',beforeParse(w){w.HSK_DOW=2;w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=function(){};
   w.Android={hasRecognizer:()=>true,ttsReady:()=>true,startListen(){calls.push('start')},stopListen(){calls.push('stop')},speak(){},stopSpeak(){},installVoice(){},copy(){},speechCheck(){},systemDark:()=>false,setDark(){},
     pageReady(){calls.push('ready:'+(w.document.querySelector('#stage .zh')?'built':'empty'))},checkUpdates(){},versionInfo:()=>'{"app":"2.1","page":6,"usingDownloaded":true}',restart(){},openUrl(){},persist(){},loadPersisted:()=>'',exportBackup(){},importBackup(){},discardPage(){calls.push('discard')},pageFailed(m){calls.push('failed:'+m)}};}});
 const w=dom.window,d=w.document,errs=[];w.addEventListener('error',e=>errs.push(e.message));

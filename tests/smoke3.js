@@ -1,7 +1,7 @@
 const {JSDOM}=require('jsdom');const fs=require('fs');
 const html=fs.readFileSync(process.env.HSK_PAGE||'/home/claude/hsk-reader.html','utf8');
 const calls=[];let copied='';
-const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://x.test/',beforeParse(w){
+const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://x.test/',beforeParse(w){w.HSK_DOW=2;
   w.scrollTo=()=>{};
   w.Android={hasRecognizer:()=>true,ttsReady:()=>true,startListen(){calls.push('startListen')},stopListen(){calls.push('stopListen')},
     speak(t,r){calls.push('speak')},stopSpeak(){},installVoice(){},copy(t){copied=t},speechCheck(){calls.push('speechCheck')}};
