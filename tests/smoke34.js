@@ -1,7 +1,7 @@
 // Speak › Tone map: Tonal content — character SRS by frequency, word tone rounds, sandhi round (spoken tones), listening rounds
 const {JSDOM}=require('jsdom');const fs=require('fs');
 const html=fs.readFileSync(process.env.HSK_PAGE||'/home/claude/hsk-reader.html','utf8');const calls=[];
-const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://x.test/',beforeParse(w){w.localStorage.setItem('hsk-reader-v1',JSON.stringify({v:1,t:1,cards:{},words:{},tn:{cards:{"是":{r:2,i:3,e:2.5,d:0,n:2,m:0},"的":{r:9,i:40,e:2.8,d:99999,n:9,m:0},"<x>":{r:1},"一":{r:1,i:1,e:"bad",d:1,n:1,m:0,k:1}},nd:{day:0,n:7},set:{pool:777,per:7},extra:-3},set:{lv:[1,2],hskv:"3",per:10,tour:true,py:true,ws:"say",saysub:"map"}}));w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=function(){};w.requestAnimationFrame=f=>setTimeout(f,0);
+const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://x.test/',beforeParse(w){w.localStorage.setItem('hsk-reader-v1',JSON.stringify({v:1,t:1,cards:{},words:{},tn:{cards:{"是":{r:2,i:3,e:2.5,d:0,n:2,m:0},"的":{r:9,i:40,e:2.8,d:99999,n:9,m:0},"<x>":{r:1},"一":{r:1,i:1,e:"bad",d:1,n:1,m:0,k:1},"人":{r:6,i:30,e:2.6,d:5,n:6,m:0}},nd:{day:0,n:7},set:{pool:777,per:7},extra:-3},set:{lv:[1,2],hskv:"3",per:10,tour:true,py:true,ws:"say",saysub:"map"}}));w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=function(){};w.requestAnimationFrame=f=>setTimeout(f,0);
   w.HTMLCanvasElement.prototype.getContext=()=>({setTransform(){},clearRect(){},beginPath(){},moveTo(){},lineTo(){},stroke(){},fillText(){},fillRect(){},arc(){},fill(){},measureText:()=>({width:10})});
   w.Android={hasRecognizer:()=>true,ttsReady:()=>true,startListen(){},stopListen(){},speak(t){calls.push('speak:'+t)},speakAs(t,r,p,v){calls.push('as:'+t)},stopSpeak(){},installVoice(){},copy(){},speechCheck(){},systemDark:()=>false,setDark(){}}}});
 const w=dom.window,d=w.document,errs=[];w.addEventListener('error',e=>errs.push(e.message));
@@ -33,27 +33,29 @@ const state=()=>JSON.parse(w.localStorage.getItem('hsk-reader-v1'));
   const heads=[...d.querySelectorAll('#rPractice .cmph')].map(x=>x.textContent.trim());console.log('cards:',heads.join(' | '));
   ['Character tones','Word tones','Tone sandhi','Listening','Tone confusion'].forEach(h=>{if(!heads.includes(h))fail('card '+h)});
   const stats=[...d.querySelectorAll('#rPractice .stats .stat b')].map(b=>b.textContent);console.log('stats due/new/mastered/studied:',stats.join(' '));
-  if(stats[0]!=='1'||stats[1]!=='0/10'||stats[2]!=='2'||stats[3]!=='3')fail('counts (是 due, 的 and 一 mastered)');
-  if(!/Start · 11/.test(txt('#tnStart')))fail('start count = 1 due + 10 new');
+  if(stats[0]!=='2'||stats[1]!=='0/10'||stats[2]!=='3'||stats[3]!=='4')fail('counts (是 and interval-mastered 人 due, 的 一 人 mastered)');
+  if(!/Start · 12/.test(txt('#tnStart')))fail('start count = 2 due + 10 new');
   // ---- SRS round
   click('#tnStart');await wait(30);const n0=+((txt('#rPractice .meta').match(/of (\d+)/)||[])[1]||0);console.log('srs round:',txt('#rPractice .meta'));
-  if(n0!==11||w.tfCur().ch!=='是')fail('due review first');
+  if(n0!==12||w.tfCur().ch!=='是')fail('due review first (是 due earlier than 人)');
   // wrong on 是 → requeued 3 later, card reset
   const wrongT=(w.tfCur().exp%5)+1;click(`[data-tft="${wrongT}"]`);await wait(10);console.log('verdict:',txt('#rPractice .verdict'),'| items now:',w.TF?'-':'', (txt('#rPractice .meta').match(/of (\d+)/)||[])[1]);
   const c是=state().tn.cards['是'];if(c是.r!==0||c是.i!==0||c是.e!==2.3||c是.m!==1)fail('wrong answer resets the card: '+JSON.stringify(c是));
-  if(!/of 12/.test(txt('#rPractice .meta')))fail('miss should be requeued');
+  if(!/of 13/.test(txt('#rPractice .meta')))fail('miss should be requeued');
   click('#tfNext');await wait(10);
+  if(w.tfCur().ch!=='人')fail('interval-mastered card still reviews');click(`[data-tft="${w.tfCur().exp}"]`);await wait(5);{const c=state().tn.cards['人'];if(c.i!==78||c.d!==state().tn.nd.day+78)fail('30-day card × 2.6 → 78: '+JSON.stringify(c))}click('#tfNext');await wait(10);
   // next three are new characters in frequency order (skipping 的/一 already studied) — 不 了 人? check they're new cards
   const nxt=w.tfCur();console.log('next:',nxt.ch,nxt.py,'| alts:',JSON.stringify(nxt.alts));if(state().tn.cards[nxt.ch])fail('new card expected');
   click(`[data-tft="${nxt.exp}"]`);await wait(10);const cn=state().tn.cards[nxt.ch];if(!cn||cn.r!==1||cn.i!==1||state().tn.nd.n!==1)fail('right on new: reps 1, ivl 1, new today 1: '+JSON.stringify(cn));
   click('#tfNext');await wait(10);
-  // K marks mastered
-  const km=w.tfCur().ch;d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'k',bubbles:true}));await wait(10);console.log('K:',txt('#rPractice .verdict'));
-  if(!/Marked mastered/.test(txt('#rPractice .verdict'))||!state().tn.cards[km].k)fail('K should master');
-  click('#tfNext');await wait(10);
-  // the requeued 是 appears again within the next items
-  let saw=false;for(let i=0;i<4;i++){const it=w.tfCur();if(!it)break;if(it.ch==='是'&&it.again)saw=true;click(`[data-tft="${it.exp}"]`);await wait(5);click('#tfNext');await wait(5)}
-  console.log('requeued 是 seen:',saw);if(!saw)fail('requeue');
+  // walk on: the requeued 是 must come back (graded as a relearn step: 1 day, no ease bonus); K masters the first fresh card after it
+  let saw=false,kDone=false;for(let i=0;i<8&&w.tfCur();i++){const it=w.tfCur();
+    if(it.ch==='是'&&it.again){saw=true;click(`[data-tft="${it.exp}"]`);await wait(5)}
+    else if(saw&&!kDone&&!it.again){d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'k',bubbles:true}));await wait(10);console.log('K:',txt('#rPractice .verdict'));if(!/Marked mastered/.test(txt('#rPractice .verdict'))||!state().tn.cards[it.ch].k)fail('K should master');kDone=true}
+    else{click(`[data-tft="${it.exp}"]`);await wait(5)}
+    click('#tfNext');await wait(5)}
+  console.log('requeued 是 seen:',saw,'| 是 after relearn:',JSON.stringify(state().tn.cards['是']));if(!saw||!kDone)fail('requeue / K');
+  {const c=state().tn.cards['是'];if(c.r!==1||c.i!==1||c.e!==2.3||c.d!==state().tn.nd.day+1)fail('relearn: 1 day, no ease bonus')}
   click('#tfQuit');await wait(10);
   // multi-reading: 的 accepts dí
   const it的=w.tnCharItem('的');console.log('的 item:',it的.exp,JSON.stringify(it的.alts));if(it的.exp!==5||!it的.alts.includes(2)||!it的.alts.includes(4))fail('any kept reading counts');

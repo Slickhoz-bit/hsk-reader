@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="hsk-page-version" content="34">
+<meta name="hsk-page-version" content="35">
 <title>HSK Reading SRS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Manrope:wght@400;600;700&display=swap">
@@ -5237,7 +5237,7 @@ function tfCur(){return TF&&!TF.done?TF.items[TF.i]:null}
 function tfPlay(slow){const it=tfCur();if(it&&canSpeak())speakVar(it.ki!=null?it.word:it.ch,!!slow,it)}
 function tfAnswer(t){const it=tfCur();if(!it||TF.res||!(t>=1&&t<=5))return;let ok=t===it.exp,sandhi=false,dict=false;if(!ok&&it.alts.includes(t)){ok=true;if(t===3&&it.exp===2||t===2&&it.exp===3)sandhi=true;else dict=true}
   it.pick=t;it.ok=ok;if(ok)TF.ok++;TF.res={ok,sandhi,dict};
-  if(TF.kind==="srs")tnGrade(it.ch,ok);
+  if(TF.kind==="srs"){if(it.again)tnRelearn(it.ch,ok);else tnGrade(it.ch,ok)}
   if(!ok&&TF.requeue&&!it.again){const cp=Object.assign({},it,{pick:undefined,ok:undefined,again:true});TF.items.splice(Math.min(TF.items.length,TF.i+3),0,cp)}
   if(TF.q==="hear"){tcLog("hear",it.ch,it.exp,ok?it.exp:t,it.word,it.py);tdRecord("hear",it.exp,ok?it.exp:t,ok)}
   else{if(it.dictT){if(t!==it.dictT)tcLog("tap",it.ch,it.dictT,ok?it.dictT:t,it.word,it.dictPy)}else tcLog("tap",it.ch,it.exp,ok?it.exp:t,it.word,it.py);wkLog("tap:n");if(ok)wkLog("tap:ok");else wkLog("tone:tap:"+it.exp+">"+t);logReview();save()}
@@ -5313,19 +5313,20 @@ function tnData(){if(TN)return TN;
 const TN_POOLS=[500,1000,1500,2000,3000];
 function tnS(){if(!S.tn)S.tn={cards:{},nd:{day:0,n:0},set:{pool:1000,per:10},extra:0};const T=S.tn;if(T.nd.day!==today()){T.nd={day:today(),n:0};T.extra=0}return T}
 const tnMastered=c=>!!c.k||c.i>=21;
-function tnDue(){const T=tnS(),t=today(),ix=tnData().idx;return Object.entries(T.cards).filter(([h,c])=>!tnMastered(c)&&c.d<=t).sort((a,b)=>a[1].d-b[1].d||(ix[a[0]]||0)-(ix[b[0]]||0)).map(([h])=>h)}
+function tnDue(){const T=tnS(),t=today(),ix=tnData().idx;return Object.entries(T.cards).filter(([h,c])=>!c.k&&c.d<=t).sort((a,b)=>a[1].d-b[1].d||(ix[a[0]]||0)-(ix[b[0]]||0)).map(([h])=>h)}
 function tnNewLeft(){const T=tnS();return Math.max(0,T.set.per+(T.extra||0)-T.nd.n)}
 function tnNew(n){const T=tnS(),D=tnData(),out=[];for(let i=0;i<Math.min(T.set.pool,D.chars.length)&&out.length<n;i++){const h=D.chars[i].h;if(!T.cards[h])out.push(h)}return out}
 function tnCounts(){const T=tnS(),cs=Object.values(T.cards);return{due:tnDue().length,newLeft:tnNewLeft(),newToday:T.nd.n,mastered:cs.filter(tnMastered).length,studied:cs.length}}
 function tnGrade(h,ok){const T=tnS(),c=T.cards[h]||(T.cards[h]={r:0,i:0,e:2.5,d:today(),n:0,m:0});if(!c.n)T.nd.n++;c.n++;
-  if(ok){c.r++;c.i=c.r===1?1:c.r===2?3:Math.max(c.i+1,Math.round(c.i*c.e));c.e=Math.min(2.8,+(c.e+0.05).toFixed(2));c.d=today()+c.i}else{c.m++;c.r=0;c.i=0;c.e=Math.max(1.3,+(c.e-0.2).toFixed(2));c.d=today()}}
+  if(ok){c.r++;c.i=c.r===1?1:c.r===2?3:Math.min(365,Math.max(c.i+1,Math.round(c.i*c.e)));c.e=Math.min(2.8,+(c.e+0.05).toFixed(2));c.d=today()+c.i}else{c.m++;c.r=0;c.i=0;c.e=Math.max(1.3,+(c.e-0.2).toFixed(2));c.d=today()}}
+function tnRelearn(h,ok){const T=tnS(),c=T.cards[h];if(!c)return;if(ok){c.r=1;c.i=1;c.d=today()+1}else{c.r=0;c.i=0;c.d=today()}}
 function tnMaster(h){const T=tnS(),c=T.cards[h]||(T.cards[h]={r:0,i:0,e:2.5,d:today(),n:0,m:0});if(!c.n){T.nd.n++;c.n++}c.k=true;save()}
 /* a tap item for a character from the list: the first kept reading is the answer, the others count too */
 function tnCharItem(h){const D=tnData(),c=D.chars[D.idx[h]];if(!c)return null;const alts=c.rs.slice(1).map(r=>r.t),ap=pyOf(h);if(ap&&!c.rs.some(r=>r.t===pyTone(ap)))alts.push(pyTone(ap));const it=tfItem(h,c.rs[0].py,"",c.g,alts);it.rs=c.rs.concat(ap&&!c.rs.some(r=>r.t===pyTone(ap))?[{py:ap,t:pyTone(ap)}]:[]);return it}
 function tnSpokenAlt(w,k){const r=w.ps[k],nx=w.ps[k+1],ch=[...w.h][k],pv=[...w.h][k-1];if(!nx)return 0;
   if(ch==="一"&&pv!=="第")return nx.t===4?2:(nx.t>=1&&nx.t<=3?4:0);if(ch==="不")return nx.t===4?2:0;if(r.t===3&&nx.t===3)return 2;return 0}
 function tnWordItems(w,spoken){const chs=[...w.h],out=[];chs.forEach((ch,k)=>{const r=w.ps[k];if(ch==="儿"&&/^r$/i.test(pyBase(r.py))&&k>0)return;const t=spoken?+spoken[k]:r.t;
-  const alt=spoken?0:tnSpokenAlt(w,k),wt=WORDS[w.h]&&sylSplit(WORDS[w.h].p,chs.length,w.h),altW=wt&&wt[k]?pyTone(wt[k]):0;
+  const alt=spoken?0:tnSpokenAlt(w,k),wt=!spoken&&WORDS[w.h]&&sylSplit(WORDS[w.h].p,chs.length,w.h),altW=wt&&wt[k]?pyTone(wt[k]):0;
   const it=tfItem(ch,t===r.t?r.py:pyWithTone(r.py,t),w.h,w.g,[alt,altW&&altW!==t?altW:0]);it.ki=k;it.wpy=w.ps.map(x=>x.py).join("");
   if(spoken&&t!==r.t){it.dictT=r.t;it.dictPy=r.py;it.note=ch==="一"?`一 is said ${t===2?"2nd before a 4th tone":"4th before tones 1–3"} (dictionary 1st)`:ch==="不"?"不 is said 2nd before a 4th tone (dictionary 4th)":"a 3rd tone before another 3rd is said as a 2nd"}
   out.push(it)});return out}
@@ -5344,7 +5345,7 @@ function tnListenStart(kind){if(!canSpeak())return;const T=tnS(),D=tnData();let 
 function tnCardsHTML(){const c=tnCounts(),T=tnS();
   const byTone=(()=>{const M=(S.tc&&S.tc.m&&S.tc.m.tap)||{};const out=[];for(let e=1;e<=5;e++){let n=0,ok=0;for(let p=1;p<=5;p++){const v=+M[e+">"+p]||0;n+=v;if(e===p)ok+=v}if(n)out.push(`tone ${e} ${Math.round(100*ok/n)}%`)}return out})();
   return`<div class="card"><div class="cmph">Character tones</div><div class="stats" style="margin:4px 0 8px"><div class="stat"><b>${c.due}</b><span>due</span></div><div class="stat"><b>${c.newToday}/${T.set.per+(T.extra||0)}</b><span>new today</span></div><div class="stat"><b>${c.mastered}</b><span>mastered</span></div><div class="stat"><b>${c.studied}</b><span>studied</span></div></div>
-    <p class="msg" style="text-align:left;margin-top:0">The ${tnData().chars.length.toLocaleString()} most common characters in frequency order: type the tone (1–5, 5 = neutral); any kept reading of a character counts. Reviews come back at 1, 3 days, then longer; a character is mastered at 21 days or with <b>K</b>.${byTone.length?" Typed so far: "+byTone.join(" · ")+".":""}</p>
+    <p class="msg" style="text-align:left;margin-top:0">The ${tnData().chars.length.toLocaleString()} most common characters in frequency order: type the tone (1–5, 5 = neutral); any kept reading of a character counts. Reviews come back at 1, 3 days, then longer (a miss returns three cards later and starts over at 1 day); a character counts as mastered at 21 days but keeps coming back at growing intervals — <b>K</b> retires one for good.${byTone.length?" Typed so far: "+byTone.join(" · ")+".":""}</p>
     <div class="tools" style="justify-content:flex-start"><button class="btn main" id="tnStart">Start · ${Math.min(30,c.due)+tnNew(Math.min(c.newLeft,Math.max(0,30-c.due))).length}</button><button class="btn" id="tnMore">Learn 10 more</button></div>
     <div class="modes" style="justify-content:flex-start;margin:8px 0 0"><span class="lbl">Pool</span>${TN_POOLS.map(p=>`<button class="chip sm${T.set.pool===p?" on":""}" data-tnpool="${p}">${p.toLocaleString()}</button>`).join("")}</div>
     <div class="modes" style="justify-content:flex-start;margin:6px 0 0"><span class="lbl">New per day</span>${[5,10,20].map(p=>`<button class="chip sm${T.set.per===p?" on":""}" data-tnper="${p}">${p}</button>`).join("")}</div></div>
