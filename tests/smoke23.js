@@ -4,7 +4,7 @@ const {JSDOM}=require('jsdom');const fs=require('fs');
 const html=fs.readFileSync(process.env.HSK_PAGE||'/home/claude/hsk-reader.html','utf8');const calls=[];
 const st={lib:true,ready:false,fa:false,loading:false,installing:false,models:{},bytes:0};let engine="auto";const aligns=[];
 const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://x.test/',beforeParse(w){w.localStorage.setItem('hsk-reader-v1',JSON.stringify({v:1,t:1,cards:{},words:{},set:{lv:[1,2],hskv:"3",per:10,tour:true,py:true,ws:"say",saysub:"opi",auto:true,newWords:0,target:{fw:"opi",listen:"2",read:"2",speak:"1"}}}));w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=function(){};w.requestAnimationFrame=f=>setTimeout(f,0);
-  w.HTMLCanvasElement.prototype.getContext=()=>({setTransform(){},clearRect(){},beginPath(){},moveTo(){},lineTo(){},stroke(){},fillText(){},fillRect(){},arc(){},fill(){},measureText:()=>({width:10})});
+  w.HTMLCanvasElement.prototype.getContext=()=>({setTransform(){},setLineDash(){},clearRect(){},beginPath(){},moveTo(){},lineTo(){},stroke(){},fillText(){},fillRect(){},arc(){},fill(){},measureText:()=>({width:10})});
   w.Android={hasRecognizer:()=>true,ttsReady:()=>true,startListen(){calls.push('listen')},stopListen(){calls.push('stop')},speak(t,r){calls.push('speak:'+t)},stopSpeak(){},installVoice(){},copy(t){},speechCheck(){},systemDark:()=>false,setDark(){},
     asrStatus:()=>JSON.stringify(st),asrInstall(){calls.push('asrInstall');st.installing=true},asrRemove(){calls.push('asrRemove');st.models={};st.ready=false;st.fa=false},asrEngine(p){engine=p;calls.push('engine:'+p)},align(t){aligns.push(t)}}}});
 const w=dom.window,d=w.document,errs=[];w.addEventListener('error',e=>errs.push(e.message));
@@ -47,7 +47,7 @@ async function partnerDone(){const sp=lastSpeak();calls.length=0;if(sp)calls.pus
   w.location.hash='#today';await wait(50);
   console.log('start button:',txt('#startSess'),'| hint:',txt('#todayS .hint').slice(0,60));
   click('#startSess');await wait(60);console.log('step 1:',txt('#sessbar').slice(0,60),'| hash:',w.location.hash);
-  click('#sessSkip');await wait(150);console.log('step 2:',txt('#sessbar').slice(0,60),'| hash:',w.location.hash,'| sub:',txt('#rPractice .meta').slice(0,40));
+  for(let i=0;i<6&&!/Tones: hear/.test(txt('#sessbar'));i++){click('#sessSkip');await wait(150)}console.log('speak block:',txt('#sessbar').slice(0,60),'| hash:',w.location.hash,'| sub:',txt('#rPractice .meta').slice(0,40));
   if(!/Tones: hear/.test(txt('#sessbar')))fail('tones step missing');
   // answer the ten items (any option), the drill ends and the session moves on
   for(let i=0;i<10;i++){const o=d.querySelector('#rPractice [data-tdo]');if(!o){fail('no hear item '+i);break}click(o);await wait(20);click('#tdNext');await wait(350)}
