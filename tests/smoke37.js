@@ -24,9 +24,13 @@ const state=()=>JSON.parse(w.localStorage.getItem('hsk-reader-v1'));
   const tn=py=>{const m=[...py.normalize('NFD')].map(c=>({'\u0304':1,'\u0301':2,'\u030c':3,'\u0300':4})[c]).filter(Boolean);return m.length?m[0]:5};let bad=0;sets.forEach(s=>{const [a,b]=s.opts;if(tn(a[1])!==tn(b[1]))bad++});if(bad)fail('sound pairs must share a tone');
   // the phase session
   const steps=w.sessionSteps(w.dueSummary());console.log('steps:',steps.map(s=>s.k+'('+s.n+')').join(' > '));
-  if(steps.map(s=>s.k).join()!=='tones,tpair,tsay,snd')fail('phase session order');
-  click('#startSess');await wait(400);console.log('step 1:',txt('#sessbar').slice(0,40),'|',txt('#rPractice .meta').slice(0,50),'| spoke:',calls.length);
-  if(!/of 20/.test(txt('#rPractice .meta')))fail('hear & pick should have 20 items in phase 0');
+  if(steps.map(s=>s.k).join()!=='lesson,tones,tpair,tsay,snd,sndsay')fail('phase session order');
+  click('#startSess');await wait(400);console.log('step 0:',txt('#sessbar').slice(0,40),'|',txt('#rPractice .meta').slice(0,40));
+  if(!/Lesson 1/.test(txt('#sessbar')))fail('the session should open with lesson 1');
+  while(d.querySelector('#lsNext')){click('#lsNext');await wait(5)}click('#lsCheck');await wait(350);
+  for(let i=0;i<10&&d.querySelector('[data-tdo]');i++){const it=w.tdCurItem();click(`[data-tdo="${it.ti}"]`);await wait(5);click('#tdNext');await wait(5)}
+  await wait(1100);console.log('step 1:',txt('#sessbar').slice(0,40),'|',txt('#rPractice .meta').slice(0,50),'| lessons:',state().ph.lessons);
+  if(!/of 20/.test(txt('#rPractice .meta'))||state().ph.lessons!==1)fail('hear & pick should have 20 items in phase 0 after the lesson');
   for(let i=0;i<20&&d.querySelector('[data-tdo]');i++){const it=w.tdCurItem();click(`[data-tdo="${it.ti}"]`);await wait(5);click('#tdNext');await wait(5)}
   await wait(1100);console.log('step 2:',txt('#sessbar').slice(0,40),'|',txt('#rPractice .meta').slice(0,50));
   if(!/Tone pairs/.test(txt('#sessbar')))fail('tone pairs should follow');
@@ -36,11 +40,11 @@ const state=()=>JSON.parse(w.localStorage.getItem('hsk-reader-v1'));
   click('#sessSkip');await wait(300);console.log('step 4:',txt('#sessbar').slice(0,40),'|',txt('#rPractice .meta').slice(0,50));
   if(!/Which sound did you hear/.test(txt('#rPractice .meta')))fail('sounds drill should start');
   for(let i=0;i<10&&d.querySelector('[data-tdo]');i++){const it=w.tdCurItem();click(`[data-tdo="${it.ti}"]`);await wait(5);click('#tdNext');await wait(5)}
-  await wait(1100);console.log('after:',txt('#sessbar')||'(bar hidden)','| sessions:',state().ph.sess,'| heard logged:',state().ph.h.length,'| wk snd:',JSON.stringify(Object.values(state().wk).reduce((a,o)=>{Object.entries(o).forEach(([k,v])=>{if(k.startsWith('snd'))a[k]=(a[k]||0)+v});return a},{})));
-  if(state().ph.sess!==1||state().ph.h.length!==20)fail('session count and hear log');
+  await wait(1100);console.log('step 5:',txt('#sessbar').slice(0,40));if(!/Say the sounds/.test(txt('#sessbar')))fail('say-sounds step should follow');click('#sessSkip');await wait(1100);console.log('after:',txt('#sessbar')||'(bar hidden)','| sessions:',state().ph.sess,'| heard logged:',state().ph.h.length,'| wk snd:',JSON.stringify(Object.values(state().wk).reduce((a,o)=>{Object.entries(o).forEach(([k,v])=>{if(k.startsWith('snd'))a[k]=(a[k]||0)+v});return a},{})));
+  if(state().ph.sess!==1||state().ph.h.length!==30)fail('session count and hear log (10 lesson + 20 round)');
   // gate: fill the log with right answers → passes; a weak tone keeps it closed
   const P=state().ph;{const st=w.phStats();console.log('gate before:',st.pass,Math.round(100*(st.acc||0))+'%')}
-  for(let i=0;i<100;i++)w.phLogHear(1+(i%4),1+(i%4));w.save();let st=w.phStats();console.log('gate after 100 right:',st.pass);if(!st.pass)fail('gate should pass');
+  for(let i=0;i<100;i++)w.phLogHear(1+(i%4),1+(i%4));for(let i=0;i<60;i++)w.phLogSnd('ini:s|sh',true);w.phS().lessons=6;w.save();let st=w.phStats();console.log('gate after 100 right:',st.pass);if(!st.pass)fail('gate should pass');
   for(let i=0;i<30;i++)w.phLogHear(3,2);w.save();st=w.phStats();console.log('after 30 tone-3 misses:',st.pass,'tone 3:',Math.round(100*st.tones[2].pct)+'%');if(st.pass)fail('a weak tone should keep the gate closed');
   w.location.hash='';await wait(60);click('#phSkip');await wait(60);console.log('after skip:',state().ph.phase,state().ph.skipped,'| learn pool:',w.learnPool().length);
   if(state().ph.phase!=='words'||!state().ph.skipped||!w.learnPool().length)fail('skip should open the words');
