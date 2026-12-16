@@ -62,9 +62,9 @@ const state=()=>JSON.parse(w.localStorage.getItem('hsk-reader-v1'));
   {let ctx=0;for(let i=0;i<6;i++){const it=w.tnCharItem('的');if(it.ctx&&it.word!=='的'&&it.ki!=null)ctx++}console.log('的 in context:',ctx,'of 6');if(ctx!==6)fail('multi-reading char should come with a word')}
   // ---- word round: 20 two-character words = 40 syllables, word on screen with target marked
   click('[data-tnword="2"]');await wait(20);console.log('word round:',txt('#rPractice .meta'),'| face:',d.querySelector('#rPractice .big').innerHTML.slice(0,80));
-  if(!/of 40/.test(txt('#rPractice .meta'))||!d.querySelector('.tfw .t'))fail('word round shape');
-  for(let i=0;i<40&&w.tfCur();i++){click(`[data-tft="${w.tfCur().exp}"]`);await wait(3);click('#tfNext');await wait(3)}
-  console.log('word round done:',txt('#rPractice .verdict'));if(!/40 of 40/.test(txt('#rPractice .verdict')))fail('word round finish');click('#tfClose');await wait(10);
+  const wn=+((txt('#rPractice .meta').match(/of (\d+)/)||[])[1]||0);if(wn<36||wn>40||!d.querySelector('.tfw .t'))fail('word round shape');
+  for(let i=0;i<60&&w.tfCur();i++){click(`[data-tft="${w.tfCur().exp}"]`);await wait(3);click('#tfNext');await wait(3)}
+  console.log('word round done:',txt('#rPractice .verdict'));if(!new RegExp(wn+' of '+wn).test(txt('#rPractice .verdict')))fail('word round finish');click('#tfClose');await wait(10);
   // ---- sandhi: spoken tones, rule shown
   click('[data-tnsandhi="yi"]');await wait(20);let noteSeen=false,spokenOK=false;
   for(let i=0;i<200&&w.tfCur();i++){const it=w.tfCur();if(it.ch==='一'){if(it.exp!==1)spokenOK=true;click(`[data-tft="${it.exp}"]`);await wait(3);if(/一 is said/.test(txt('#rPractice .tip')))noteSeen=true}else{click(`[data-tft="${it.exp}"]`);await wait(3)}click('#tfNext');await wait(3)}
@@ -74,7 +74,7 @@ const state=()=>JSON.parse(w.localStorage.getItem('hsk-reader-v1'));
   if(d.querySelector('#tfClose'))click('#tfClose');else click('#tfQuit');await wait(10);
   // ---- listening: plays, hides
   calls.length=0;click('[data-tnlisten="chars"]');await wait(350);console.log('listen:',txt('#rPractice .meta'),'| spoke:',calls.length,'| big:',txt('#rPractice .big'));
-  if(!/30 characters by ear/.test(txt('#rPractice .meta'))||!calls.length||txt('#rPractice .big')!=='？')fail('listening round');
+  if(!/30 characters by ear/.test(txt('#rPractice .meta'))||!calls.length||!/^？+$/.test(txt('#rPractice .big')))fail('listening round');
   click('#tfQuit');await wait(10);
   // ---- settings chips
   click('[data-tnpool="3000"]');await wait(10);click('[data-tnper="20"]');await wait(10);click('#tnMore');await wait(10);

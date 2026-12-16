@@ -1,7 +1,7 @@
 const {JSDOM}=require('jsdom');const fs=require('fs');
 const html=fs.readFileSync(process.env.HSK_PAGE||'/home/claude/hsk-reader.html','utf8');
 const calls=[];
-const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://x.test/',beforeParse(w){w.scrollTo=()=>{};
+const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://x.test/',beforeParse(w){/* these tests predate the known-words gate and read the file's first sentence */w.localStorage.setItem('hsk-reader-v1',JSON.stringify({v:1,t:1,cards:{},words:{},set:{lv:[1],per:10,gate:false}}));w.scrollTo=()=>{};
   w.Android={hasRecognizer:()=>true,ttsReady:()=>true,startListen(){calls.push('startListen')},stopListen(){calls.push('stopListen')},speak(t,r){calls.push('speak:'+t)},stopSpeak(){},installVoice(){},copy(t){},speechCheck(){}};}});
 const w=dom.window,d=w.document,errs=[];w.addEventListener('error',e=>errs.push(e.message));
 const click=sel=>{const el=d.querySelector(sel);if(!el)throw new Error('missing '+sel);el.dispatchEvent(new w.MouseEvent('click',{bubbles:true}))};

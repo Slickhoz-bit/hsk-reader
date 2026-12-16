@@ -3,7 +3,7 @@
 const {JSDOM}=require('jsdom');const fs=require('fs');
 const html=fs.readFileSync(process.env.HSK_PAGE||'/home/claude/hsk-reader.html','utf8');const calls=[];const posts=[];
 let reply={text:""};let httpStatus=200;
-const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://x.test/',beforeParse(w){w.localStorage.setItem('hsk-reader-v1',JSON.stringify({v:1,t:1,cards:{},words:{},set:{lv:[1],hskv:"3",per:10,tour:true,py:true,auto:false,target:{fw:"opi",listen:"2",read:"2",speak:"1"}}}));w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=function(){};w.requestAnimationFrame=f=>setTimeout(f,0);
+const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://x.test/',beforeParse(w){w.localStorage.setItem('hsk-reader-v1',JSON.stringify({v:1,t:1,cards:{},words:{},set:{lv:[1],hskv:"3",per:10,tour:true,gate:false,py:true,auto:false,target:{fw:"opi",listen:"2",read:"2",speak:"1"}}}));w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=function(){};w.requestAnimationFrame=f=>setTimeout(f,0);
   w.HTMLCanvasElement.prototype.getContext=()=>({setTransform(){},clearRect(){},beginPath(){},moveTo(){},lineTo(){},stroke(){},fillText(){},fillRect(){},arc(){},fill(){},measureText:()=>({width:10})});
   w.fetch=async(url,opt)=>{const fd=opt.body;posts.push({url,auth:opt.headers.Authorization,model:fd.get('model'),lang:fd.get('language'),size:fd.get('file').size});if(httpStatus!==200)return{ok:false,status:httpStatus,text:async()=>'nope'};return{ok:true,status:200,json:async()=>reply}};
   w.Android={hasRecognizer:()=>true,ttsReady:()=>true,startListen(){calls.push('listen')},stopListen(){calls.push('stop')},speak(t){calls.push('speak:'+t)},speakAs(t){calls.push('speak:'+t)},stopSpeak(){},installVoice(){},copy(){},speechCheck(){},systemDark:()=>false,setDark(){},
