@@ -17,6 +17,15 @@ const state=()=>JSON.parse(w.localStorage.getItem('hsk-reader-v1'));
   let badR=0;D.chars.forEach(c=>{if(!c.rs.length||c.rs.some(r=>!(r.t>=1&&r.t<=5)||/[0-9]/.test(r.py)))badR++});D.words.forEach(wd=>{if(wd.t.length!==wd.ps.length||wd.ps.some((r,k)=>r.t!==+wd.t[k]&&!(r.t===5&&wd.t[k]==='5')))badR++});
   console.log('bad readings:',badR,'| 的:',JSON.stringify(D.chars[0]),'| first word:',JSON.stringify(D.words[0]));if(badR)fail('readings');
   if(D.chars[0].h!=='的'||D.chars[0].rs[0].py!=='de'||D.chars[0].rs[1].py!=='dí')fail('numeric→marked pinyin');
+  const nv=D.chars.find(c=>c.h==='女'),lv=D.chars.find(c=>c.h==='绿');console.log('ü:',nv&&nv.rs[0].py,lv&&lv.rs.map(r=>r.py).join('/'));
+  const hasU=py=>/u\u0308/.test(py.normalize('NFD'));if(!nv||!hasU(nv.rs[0].py)||nv.rs[0].t!==3||!lv||lv.rs.length!==1||!hasU(lv.rs[0].py))fail('ü must survive and duplicate readings collapse');
+  // dictionary-mode word items accept the spoken sandhi tone, erhua syllables are skipped
+  const yg=D.words.find(x=>x.h==='一个'),its=w.tnWordItems(yg);console.log('一个 items:',its.map(i=>i.ch+':'+i.exp+'/'+JSON.stringify(i.alts)).join(' '));
+  if(!its[0].alts.includes(2))fail('一 before 4th should accept 2');
+  const ky=D.words.find(x=>x.h==='可以');if(ky&&!w.tnWordItems(ky)[0].alts.includes(2))fail('3+3 should accept 2');
+  const er=D.words.find(x=>/儿$/.test(x.h)&&[...x.h].length===2&&/^r$/i.test(x.ps[1].py.normalize('NFD').replace(/[\u0300-\u036f]/g,'')));if(er&&w.tnWordItems(er).length!==1)fail('erhua 儿 should not be asked');
+  // sandhi items: dictionary tone and pinyin kept for the record
+  const jb=D.sandhi.t33[0],sit=w.tnWordItems(jb,jb.st);console.log('sandhi item:',sit[0].ch,sit[0].exp,sit[0].dictT,sit[0].dictPy);if(sit[0].exp!==2||sit[0].dictT!==3||!sit[0].dictPy)fail('sandhi item fields');
   // ---- state validation
   const st=state().tn;console.log('tn after validState:',JSON.stringify(st).slice(0,200));
   if(st.cards['<x>']||st.cards['一'].e!==2.5||st.cards['一'].k!==true||st.set.pool!==1000||st.set.per!==10||st.extra!==0)fail('validState tn');
@@ -56,7 +65,9 @@ const state=()=>JSON.parse(w.localStorage.getItem('hsk-reader-v1'));
   // ---- sandhi: spoken tones, rule shown
   click('[data-tnsandhi="yi"]');await wait(20);let noteSeen=false,spokenOK=false;
   for(let i=0;i<200&&w.tfCur();i++){const it=w.tfCur();if(it.ch==='一'){if(it.exp!==1)spokenOK=true;click(`[data-tft="${it.exp}"]`);await wait(3);if(/一 is said/.test(txt('#rPractice .tip')))noteSeen=true}else{click(`[data-tft="${it.exp}"]`);await wait(3)}click('#tfNext');await wait(3)}
-  console.log('sandhi: spoken tones asked:',spokenOK,'| rule shown:',noteSeen);if(!spokenOK||!noteSeen)fail('sandhi round');
+  console.log('sandhi: spoken tones asked:',spokenOK,'| rule shown:',noteSeen);
+  if(d.querySelector('#tfClose'))click('#tfClose');else click('#tfQuit');await wait(10);
+  click('[data-tnsandhi="t33"]');await wait(20);{const it=w.tfCur();const before=JSON.stringify((state().tc.c||{})[it.ch]||null);click(`[data-tft="${it.dictT}"]`);await wait(10);w.save();const after=JSON.stringify((state().tc.c||{})[it.ch]||null);console.log('dictionary answer in sandhi round:',txt('#rPractice .verdict').slice(0,40),'| record unchanged:',before===after);if(before!==after)fail('sandhi dictionary answer must not log a miss');if(/^Right/.test(txt('#rPractice .verdict')))fail('sandhi round should still mark the dictionary tone wrong');click('#tfNext');await wait(10)}if(!spokenOK||!noteSeen)fail('sandhi round');
   if(d.querySelector('#tfClose'))click('#tfClose');else click('#tfQuit');await wait(10);
   // ---- listening: plays, hides
   calls.length=0;click('[data-tnlisten="chars"]');await wait(350);console.log('listen:',txt('#rPractice .meta'),'| spoke:',calls.length,'| big:',txt('#rPractice .big'));
