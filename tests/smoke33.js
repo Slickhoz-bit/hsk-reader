@@ -26,7 +26,7 @@ const state=()=>JSON.parse(w.localStorage.getItem('hsk-reader-v1'));
   console.log('fix chips on error rows:',d.querySelectorAll('#rPractice .mlist [data-fxword]').length);if(!d.querySelector('#rPractice .mlist [data-fxword="时间"]'))fail('Fix chip for 时 in 时间');
   // matrix: Said mode shows the seeded counts
   click('[data-tcmode="say"]');await wait(20);
-  const cells=[...d.querySelectorAll('.tcc')];console.log('matrix cells:',cells.length,'| 1>1:',txt('[data-tcell="1>1"]'),'1>4:',txt('[data-tcell="1>4"]'));
+  const cells=[...d.querySelectorAll('[data-tcell]')];console.log('matrix cells:',cells.length,'| 1>1:',txt('[data-tcell="1>1"]'),'1>4:',txt('[data-tcell="1>4"]'));
   if(cells.length!==25||txt('[data-tcell="1>1"]')!=='3'||txt('[data-tcell="1>4"]')!=='2')fail('matrix counts');
   if(!/60% on the diagonal/.test(txt('#rPractice .card .hint')))fail('diagonal share');
   // helpers

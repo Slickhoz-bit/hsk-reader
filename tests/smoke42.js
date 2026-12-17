@@ -23,7 +23,7 @@ function boot(state,pre){
   if(nav.length!==5)fail('bottom nav must have five destinations');
   if(B.d.querySelector('header nav'))fail('top tab row still present');
   if(B.d.getElementById('tProg'))fail('Progress is still a top-level tab');
-  if(!B.d.querySelector('#bnav a.on')||B.txt('#bnav a.on')!=='Today')fail('Today not marked on the bottom bar');
+  if(!B.d.querySelector('#bnav a.on')||B.txt('#bnav a.on span')!=='Today')fail('Today not marked on the bottom bar');
   // 2. Today: the action first, decks before the Progress card, Progress reachable from the card
   const order=[...B.d.querySelectorAll('#todayS .today > *')].map(e=>e.id==='startSess'?'start':e.classList.contains('dlist')?'decks':e.classList.contains('progcard')?'progress':e.classList.contains('tophero')?'hero':'');
   const iStart=order.indexOf('start'),iDecks=order.indexOf('decks'),iProg=order.indexOf('progress');console.log('today order:',order.filter(Boolean).join(' → '));
