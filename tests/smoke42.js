@@ -25,7 +25,7 @@ function boot(state,pre){
   if(B.d.getElementById('tProg'))fail('Progress is still a top-level tab');
   if(!B.d.querySelector('#bnav a.on')||B.txt('#bnav a.on span')!=='Today')fail('Today not marked on the bottom bar');
   // 2. Today: the action first, decks before the Progress card, Progress reachable from the card
-  const order=[...B.d.querySelectorAll('#todayS .today > *')].map(e=>e.id==='startSess'?'start':e.classList.contains('dlist')?'decks':e.classList.contains('progcard')?'progress':e.classList.contains('tophero')?'hero':'');
+  const order=[...B.d.querySelectorAll('#todayS .today > *')].map(e=>(e.id==='startSess'||e.querySelector&&e.querySelector('#startSess'))?'start':e.classList.contains('dlist')?'decks':e.classList.contains('progcard')?'progress':e.classList.contains('tophero')?'hero':'');
   const iStart=order.indexOf('start'),iDecks=order.indexOf('decks'),iProg=order.indexOf('progress');console.log('today order:',order.filter(Boolean).join(' → '));
   if(iStart<0||iDecks<0||iProg<0||!(iStart<iDecks&&iDecks<iProg))fail('Today must run Start → decks → Progress card');
   if(order.indexOf('hero')>=0&&order.indexOf('hero')<iStart)fail('the stat hero sits above the Start button');
@@ -39,8 +39,9 @@ function boot(state,pre){
   if(B.d.querySelectorAll('#speakHub .btn.main').length!==1)fail('exactly one filled button on the hub');
   const locked=[...B.d.querySelectorAll('#speakHub .hubc.locked .hn')].map(e=>e.firstChild.textContent.trim());
   if(!locked.includes('Characters')||!locked.includes('Tone map'))fail('Characters / Tone map should be locked for a new account (phased)');
-  const lockedBtn=B.d.querySelector('#speakHub .hubc.locked [data-saysub]');if(!lockedBtn||!lockedBtn.disabled)fail('locked card button not disabled');
+  const lockedBtn=B.d.querySelector('#speakHub .hubc.locked[data-saysub]');if(!lockedBtn||lockedBtn.getAttribute('aria-disabled')!=='true')fail('locked card not marked disabled');
   B.click(lockedBtn);await wait(30);if(B.w.location.hash!=='#speak')fail('a locked card navigated');
+  if(!B.d.querySelectorAll('#speakHub .hubc[role=button]:not(.locked) .chev, #speakHub .hubc .btn.main').length)fail('open cards need a chevron or the one Start');
   B.click('[data-saysub="drill"]');await wait(60);
   console.log('session:',B.w.location.hash,'| sess class',B.d.body.classList.contains('sess'),'| top:',B.txt('#saySubs summary'),'| back:',B.txt('#saySubs [data-back]'));
   if(B.w.location.hash!=='#speak/drill')fail('card did not open #speak/drill');
