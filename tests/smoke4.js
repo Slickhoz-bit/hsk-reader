@@ -16,8 +16,8 @@ setTimeout(()=>{
   console.log('score:',d.querySelector('.score b').textContent,'|',d.querySelector('.sumline').textContent);
   console.log('classes:',[...d.querySelectorAll('#stage .w')].map(b=>b.textContent+':'+b.className.replace('w ','')).join(' '));
   click('#stage .w[data-i="1"]');
-  console.log('sheet:',d.getElementById('sH').textContent,'|',d.querySelector('.cmpw')?d.querySelector('.cmpw').textContent.replace(/\s+/g,' ').slice(0,160):'NO CMP','| listen btn hidden:',d.getElementById('sSay').hidden);
-  click('#sSay');console.log('calls:',calls.join(','));
+  console.log('sheet:',d.getElementById('sH').textContent,'|',d.querySelector('.cmpw')?d.querySelector('.cmpw').textContent.replace(/\s+/g,' ').slice(0,160):'NO CMP','| listen btn hidden:',d.getElementById('shSay').hidden);
+  click('#shSay');console.log('calls:',calls.join(','));
   click('#stage .w[data-i="2"]');console.log('sheet 2:',d.querySelector('.cmpw').textContent.replace(/\s+/g,' ').slice(0,200));
   click('[data-g="1"]');console.log('next card ok:',!!d.querySelector('#stage .zh'),'| errors:',errs);
 },100);

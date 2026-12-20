@@ -23,3 +23,9 @@ paths at the top of each script before running.
 
 Each module was spliced just before the `/* ---------- tone drills: minimal pairs ---------- */` comment in the page;
 the page is the source of truth for the current code, these files are the history.
+
+## Easy retellings (page 51)
+
+- `stories-easy.json` — an easy retelling (zh/en sentence pairs) of every story at HSK 3 and above (34 stories: t2–t5, t14–t29, t38–t51), written for a reader one or two levels below the original.
+- `stories-easy-gloss.json` — pinyin, gloss and HSK level for words the page's dictionary lacks (names, topic words, numbers, compounds), plus `_ctx` rules that pick the right reading of a word in one passage (只 zhǐ/zhī, 过 guò/guo, 得 dé/de, 还 huán/hái …).
+- `node tools/content/build-easy.js [index.html]` tokenises the retellings against the page's own dictionary, applies the gloss file and the context rules, writes `stories-easy-built.json` and prints the level mix; it fails if any character has no gloss or a context rule matches nothing. Paste the output into the page's `SEASY` constant.
